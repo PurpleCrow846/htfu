@@ -2156,9 +2156,13 @@ function streaks207() {
   const day = new Date(); day.setHours(0, 0, 0, 0);
   let cur = 0;
   const d = new Date(day);
+  // 1.11: a day counts in the streak calendar if it was scheduled or you actually trained that day,
+  // so a workout on an unscheduled day (WYCWYC or an extra session) adds to the streak. Unscheduled
+  // days with no log are still rest days and don't break it; a missed scheduled day still does.
+  const inCal = x => scheduledOn(x) || !!seen[localYmd(x)];
   if (scheduledOn(d) && !seen[localYmd(d)]) d.setDate(d.getDate() - 1);
   for (let i = 0; i < 80000; i++) {
-    if (!scheduledOn(d)) { d.setDate(d.getDate() - 1); continue; }
+    if (!inCal(d)) { d.setDate(d.getDate() - 1); continue; }
     if (!seen[localYmd(d)]) break;
     cur++; d.setDate(d.getDate() - 1);
   }
@@ -2168,7 +2172,7 @@ function streaks207() {
     const s = new Date(keys[0] + "T00:00:00");
     for (let g = 0; g < 80000 && s <= day; g++) {
       const k = localYmd(s);
-      if (scheduledOn(s)) { if (seen[k]) { run++; best = Math.max(best, run); } else if (k !== localYmd(day)) run = 0; }
+      if (inCal(s)) { if (seen[k]) { run++; best = Math.max(best, run); } else if (k !== localYmd(day)) run = 0; }
       s.setDate(s.getDate() + 1);
     }
   }
@@ -2212,7 +2216,7 @@ function renderProgress207() {
   if (!lifts.includes(state.e1Lift)) state.e1Lift = lifts.find(n => liftKey(n)) || lifts[0] || "";
   const fmtW = v => showWeight(v) + " " + weightUnit();
   const off = Number(state.hmOffset207) || 0;
-  const html = `<div class="card" id="streakCard"><div class="tag">Streak</div><div class="row" style="margin-top:6px"><div class="stat"><b>${s.cur}</b><span>current</span></div><div class="stat"><b>${s.best}</b><span>best</span></div><div class="stat"><b>${s.week}/${s.goal}</b><span>this week</span></div></div><p class="note">A streak counts your scheduled workout days in a row. Days off don't break it.</p>${heatmap207(off)}</div>
+  const html = `<div class="card" id="streakCard"><div class="tag">Streak</div><div class="row" style="margin-top:6px"><div class="stat"><b>${s.cur}</b><span>current</span></div><div class="stat"><b>${s.best}</b><span>best</span></div><div class="stat"><b>${s.week}/${s.goal}</b><span>this week</span></div></div><p class="note">A streak counts your scheduled workout days in a row, plus any day you train. Days off don't break it.</p>${heatmap207(off)}</div>
   ${lifts.length ? `<div class="card" id="e1Card"><div class="tag">Estimated 1-rep max</div><p class="note">Epley: weight × (1 + reps ÷ 30), best set each session, sets of 12 reps or fewer.</p><label for="e1Pick">Lift</label><select id="e1Pick">${lifts.map(n => `<option value="${esc(n)}"${n === state.e1Lift ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>${miniChart207(e1[state.e1Lift] || [], fmtW, "Estimated 1-rep max for " + state.e1Lift)}</div>` : ""}
   <div class="card" id="bodyCard"><div class="tag">Body</div>${bodySummary207()}${bodyTrend208()}<div class="btn-row"><button class="btn ghost" id="openBody">Body weight and measurements</button></div></div>`;
   const anchor = app.querySelector("#testHist");
@@ -2666,7 +2670,7 @@ function backOverlay208() {
   const ovs = [...document.querySelectorAll(".ov")].filter(o => o.isConnected && getComputedStyle(o).display !== "none");
   const ov = ovs[ovs.length - 1];
   if (!ov) return false;
-  const x = (ov.id && document.getElementById(ov.id + "X")) || ov.querySelector("[data-close],.ovclose,#closeOvX,#planOvX") || [...ov.querySelectorAll("button")].find(b => /^(close|cancel|not now|keep|done|back)\b/i.test(b.textContent.trim()));
+  const x = (ov.id && document.getElementById(ov.id + "X")) || ov.querySelector("[data-close],.ovclose,#closeOvX,#planOvX,#closeOv") || [...ov.querySelectorAll("button")].find(b => /^(close|cancel|not now|keep|done|back)\b/i.test(b.textContent.trim()));
   if (x) x.click(); else ov.remove();
   if (document.getElementById(ov.id) === ov) ov.remove();
   return true;
@@ -2701,6 +2705,14 @@ function handleBack208() {
   if (ae && ae === userFocus208.el && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); userFocus208.el = null; return true; }
   if (!hasProfile()) return false;
   if (backMenu208()) return true;
+  /* 1.11: "See all plans" from the beginner suggestions opens the catalog list. One Back returns to the
+     suggestions (like the on-screen Back) instead of first closing the list. Anything else open inside the
+     list (a plan overview, an open section) still closes first; a plan overview is closed by backOverlay208. */
+  if (screen === "plans" && state.planPicker && !document.getElementById("ovBack") && state.guideFrom101 === "recs" && guideCanBack101()) {
+    const app = document.getElementById("app");
+    const open = app ? [...app.querySelectorAll("details[open]:not(.p7grp)"), ...app.querySelectorAll("button[aria-expanded=\"true\"]")].filter(el => el.id !== "openPicker") : [];
+    if (!open.length) { guideBackFromPlans101(); return true; }
+  }
   if (backExpanded208()) return true;
   if (session && SESSION_SCREENS.includes(screen)) { askLeave(); return true; }
   if (screen === "today" && beepTimer) {
@@ -3800,9 +3812,12 @@ function renderToday() {
 
 /* ===== 1.01 (versionCode 1010): first-run guide.
    After "Your numbers", a new user is asked Beginner / Experienced / Not sure.
-   - Experienced or Not sure: the normal plan-choosing screen.
-   - Beginner: pick one or more goals (or "I'm not sure", which goes to the normal plan screen),
-     then see 2 to 4 suggested plans that ship with HTFU, each with a one-line reason.
+   - Experienced or Not sure: the normal plan-choosing screen (all plans).
+   - Beginner: pick one focus (strength, endurance, general fitness or weight loss; the list is
+     replaced at runtime by the 1.11 focus block near the end of this file), then see 2 to 4
+     suggested plans that ship with HTFU, each with a one-line reason. "I'm not sure" shows a
+     general suggested set (all four focuses, no focus tags), not the full catalog.
+   - WYCWYC is not part of this guide and is unchanged by it.
    Every step has a Back button and Android Back works the same way.
    Only shown while there is no plan on the home list and no log; anyone who already has a plan
    or a log never sees it. Stored: state.guide101 ("done" when finished), state.guideStep101,
@@ -3880,7 +3895,7 @@ function renderGuide101() {
       <div class="card">
         <h2 style="margin:0 0 4px">Are you a beginner or experienced?</h2>
         <p class="note">This only changes how you pick your first plan. Every plan stays open to you.</p>
-        ${opt("g101Beg", "Beginner", "New to training, or back after a long break. Tell us your goals and we'll suggest plans.")}
+        ${opt("g101Beg", "Beginner", "New to training, or back after a long break. Tell us your focus and we'll suggest plans.")}
         ${opt("g101Exp", "Experienced", "You know what you want. Go straight to all plans.")}
         ${opt("g101Unsure", "Not sure", "See all plans and choose for yourself.")}
       </div>
@@ -3924,11 +3939,12 @@ function renderGuide101() {
     document.getElementById("g101NotSure").onclick = () => guideToPlans101("goals");
   } else {
     const recs = guideRecs101(goals);
+    const general101 = goals.length === GOALS101.length && GOALS101.every(g => goals.indexOf(g.id) >= 0);
     $(`
       ${head("Suggested for you", "Plans for you")}
       <p class="sub">Based on your goals. Start one now. You can add or switch plans any time with +.</p>
       ${recs.map(r => `<div class="card">
-        <div class="g101tags">${r.goals.map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>
+        ${general101 ? "" : `<div class="g101tags">${r.goals.map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>`}
         <h2 style="margin:8px 0 4px">${esc(planLabel(r.id))}</h2>
         <p class="note">${esc(why101(r.id))}</p>
         <div class="btn-row"><button class="btn primary" data-g101-start="${esc(r.id)}">Start ${esc(planLabel(r.id))}</button></div>

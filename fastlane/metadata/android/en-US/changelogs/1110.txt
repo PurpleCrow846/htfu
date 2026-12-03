@@ -1,0 +1,4 @@
+- Beginner first run: pick one focus (strength, endurance, general fitness, weight loss) or "I'm not sure" for a general set of suggested plans.
+- Streaks: a workout on a day that isn't on your schedule (WYCWYC or an extra session) now counts toward your streak.
+- "I'm not sure" suggestions no longer show focus tags.
+- One Back press from "See all plans" returns to your suggestions.
