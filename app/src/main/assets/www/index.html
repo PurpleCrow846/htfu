@@ -14663,6 +14663,61 @@ function tourReplayBtn221() {
   }
 })();
 
+/* Beginner first-run: after Beginner, ask a single focus (strength, endurance,
+   general fitness, weight loss) and suggest only the matching plans. "I'm not sure"
+   shows a general suggested set, not the full catalog. Experienced, Not sure on the
+   experience screen, and WYCWYC are unchanged. */
+(function () {
+  const FOCUS111 = [
+    { id: "strength", label: "Strength", sub: "Lift heavier with a barbell", plans: ["sl", "c:ss", "c:gzclp"] },
+    { id: "endurance", label: "Endurance", sub: "Running and conditioning to build stamina", plans: ["c:c25k", "c:b210k", "c:wod"] },
+    { id: "fitness", label: "General fitness", sub: "A mix of strength and everyday conditioning", plans: ["c:mix", "c:full", "c:wod"] },
+    { id: "weightloss", label: "Weight loss", sub: "Burn calories and build stamina", plans: ["c:wod", "c:c25k", "c:mix"] }
+  ];
+  GOALS101.splice(0, GOALS101.length);
+  FOCUS111.forEach(g => GOALS101.push(g));
+  const renderGuide101_111 = renderGuide101;
+  renderGuide101 = function () {
+    const st = ["level", "goals", "recs"].indexOf(state.guideStep101) >= 0 ? state.guideStep101 : "level";
+    const goals = (Array.isArray(state.guideGoals101) ? state.guideGoals101 : []).filter(id => GOALS101.some(g => g.id === id));
+    if (st === "recs" && !guideRecs101(goals).length) { state.guideStep101 = "goals"; return renderGuide101(); }
+    if (st !== "goals") {
+      const r = renderGuide101_111.apply(this, arguments);
+      if (st === "recs") {
+        const sub = document.querySelector("#app .sub");
+        if (sub) {
+          const general = goals.length === GOALS101.length && GOALS101.every(g => goals.indexOf(g.id) >= 0);
+          sub.textContent = (general ? "A few plans to start with." : "Based on your focus.") + " Start one now. You can add or switch plans any time with +.";
+        }
+      }
+      return r;
+    }
+    const back = `<button class="iconbtn" id="g101Back" aria-label="Back">‹</button>`;
+    const head = (kicker, title) => `${stepperHtml(2)}<div class="top">${back}<div class="hd" style="flex:1"><div class="kicker">${kicker}</div><h1 class="title">${title}</h1></div></div>`;
+    const opt = (id, title, sub) => `<button class="menu-item g101" id="${id}"><span class="g101t">${title}<span class="note">${sub}</span></span></button>`;
+    $(`
+      ${head("Beginner", "Your focus")}
+      <div class="card">
+        <h2 style="margin:0 0 4px">What do you want to train or focus on?</h2>
+        <p class="note">Pick one. We'll suggest plans that match.</p>
+        <div role="group" aria-label="Focus">${GOALS101.map(g => opt("g101G-" + g.id, esc(g.label), esc(g.sub))).join("")}</div>
+        <div class="btn-row"><button class="btn ghost" id="g101NotSure">I'm not sure</button></div>
+      </div>
+    `);
+    GOALS101.forEach(g => {
+      document.getElementById("g101G-" + g.id).onclick = () => {
+        state.guideGoals101 = [g.id];
+        guideGo101("recs");
+      };
+    });
+    document.getElementById("g101NotSure").onclick = () => {
+      state.guideGoals101 = GOALS101.map(g => g.id);
+      guideGo101("recs");
+    };
+    document.getElementById("g101Back").onclick = guideBack101;
+  };
+})();
+
 </script>
 <script id="foodcat110" type="application/x-htfu-food">
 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
