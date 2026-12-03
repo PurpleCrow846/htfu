@@ -13500,15 +13500,38 @@ const Scan110 = (function () {
   }
   function rot(o) { const { g, w, h } = o, r = new Float64Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) r[x * h + (h - 1 - y)] = g[y * w + x]; return { g: r, w: h, h: w }; }
   /* Short symbols (EAN-8, UPC-E; marked "s") can be read out of noise or part of a longer code, so they need three
-     agreeing lines and no full-length code in the picture. A full-length code needs two agreeing lines. */
-  function vote(all, known) {
+     agreeing lines and no full-length code in the picture. A full-length code needs two agreeing lines.
+     The food list never overrules the lines: it can only (a) break a tie between candidates of the same kind (both
+     full-length or both short) that each have two or more lines, or (b) accept a code when it is the ONLY thing the
+     whole picture produced (one or more lines, no other candidate of any kind). A lone line never wins against a
+     different code, and a single line can never return a different symbology or length than the other lines. */
+  function vote(all, known, final) {
     const c = {}; all.forEach(x => c[x] = (c[x] || 0) + 1);
-    const longs = Object.keys(c).filter(k => k[0] !== "s").sort((a, b) => c[b] - c[a]);
-    const shorts = Object.keys(c).filter(k => k[0] === "s").sort((a, b) => c[b] - c[a]);
-    if (longs.length && c[longs[0]] >= 2 && !(longs[1] && c[longs[1]] === c[longs[0]])) return longs[0];
-    if (!longs.length && shorts.length && c[shorts[0]] >= 3 && !(shorts[1] && c[shorts[1]] >= c[shorts[0]] - 1)) return shorts[0].slice(1);
-    const k = longs.concat(shorts).find(x => known && known(x[0] === "s" ? x.slice(1) : x));
-    return k ? (k[0] === "s" ? k.slice(1) : k) : null;
+    const keys = Object.keys(c).sort((a, b) => c[b] - c[a]);
+    const longs = keys.filter(k => k[0] !== "s"), shorts = keys.filter(k => k[0] === "s");
+    const isKnown = k => !!(known && known(k[0] === "s" ? k.slice(1) : k));
+    const out = k => k[0] === "s" ? k.slice(1) : k;
+    const shortOk = shorts.length && c[shorts[0]] >= 3 && !(shorts[1] && c[shorts[1]] >= c[shorts[0]] - 1);
+    const longOk = longs.length && c[longs[0]] >= 2 && !(longs[1] && c[longs[1]] === c[longs[0]]);
+    /* a long and a short code both found: the one with more than twice the other's lines wins, otherwise nothing
+       (a short code in the picture must not be outvoted by a chance long read, nor the other way round) */
+    if (longs.length && shorts.length && c[shorts[0]] >= 2) {
+      const nl = c[longs[0]], ns = c[shorts[0]];
+      if (longOk && nl > 2 * ns) return longs[0];
+      if (shortOk && ns > 2 * nl) return out(shorts[0]);
+      return null;
+    }
+    if (longOk) return longs[0];
+    if (!longs.length && shorts.length && c[shorts[0]] >= 3 && !(shorts[1] && c[shorts[1]] >= c[shorts[0]] - 1)) return out(shorts[0]);
+    /* tie between same-kind candidates with two or more lines each: the food list may pick one (and only one) */
+    for (const grp of [longs, shorts]) {
+      if (!grp.length || (grp === shorts && longs.length)) continue;
+      const top = c[grp[0]]; if (top < 2) continue;
+      const tied = grp.filter(k => c[k] === top), hit = tied.filter(isKnown);
+      if (tied.length > 1 && hit.length === 1) return out(hit[0]);
+    }
+    if (final && keys.length === 1 && isKnown(keys[0])) return out(keys[0]);
+    return null;
   }
   function fromImage(img, known) {
     let found = [];
@@ -13517,11 +13540,11 @@ const Scan110 = (function () {
       const o = gray(img, md), all = [];
       scanGray(o.g, o.w, o.h, all);
       const t = rot(o); scanGray(t.g, t.w, t.h, all);
-      const r = vote(all, known); if (r) return r;
+      const r = vote(all, known, false); if (r) return r;
       found = found.concat(all);
       if (big <= md && md !== 800) continue;
     }
-    return vote(found, known);
+    return vote(found, known, true);
   }
   function loadImage(file) {
     return new Promise((res, rej) => {
@@ -13573,7 +13596,7 @@ const Scan110 = (function () {
       return c ? { code: normalize(c), how: "js" } : null;
     } finally { try { img.onload = img.onerror = null; img.removeAttribute("src"); } catch (e) {} }
   }
-  return { fromFile, fromImage, normalize, valid, upcEtoA, check13, check8, _decodeRuns: decodeRuns };
+  return { _vote: vote, fromFile, fromImage, normalize, valid, upcEtoA, check13, check8, _decodeRuns: decodeRuns };
 })();
 
 /* ===== HTFU 1.10: Nutrition. search "110" =====
@@ -13704,12 +13727,60 @@ function nutOffFood110(cat, i) {
   const code = String(cat.codes[i]);
   return { id: "o" + code, nm: cat.names[i], br: cat.brands[cat.br[i]] || "", src: "o", ca: cat.fl[i][0] === "c", per: ml ? "ml" : "g", n: r.slice(0, 5).map(v => v === "" ? 0 : Number(v)), noSugar: r[4] === "", sv, bc: code.length < 12 ? code.padStart(8, "0") : code.padStart(12, "0") };
 }
+/* CNF household measures arrive as "100ml", "250ml chopped or diced", "1 food guide serving", "1 medium" ... (grams per measure).
+   Show them in plain units with grams: 5 ml = 1 tsp, 15 ml = 1 tbsp, 30 ml = 2 tbsp, 60 ml = 1/4 cup, 125 ml = 1/2 cup,
+   250 ml = 1 cup. Solid foods start at grams (100 g default, oz next) with the household measures as extra units;
+   liquids (milk, juice, oil, water, soup ...) start at the cup / tbsp measure and also get an ml unit. */
+const NUT_VOL110 = { 5: "1 tsp", 10: "2 tsp", 15: "1 tbsp", 30: "2 tbsp", 45: "3 tbsp", 60: "1/4 cup", 80: "1/3 cup", 125: "1/2 cup", 175: "3/4 cup", 250: "1 cup", 500: "2 cups" };
+const NUT_LIQ110 = /(^|\s)(milk|juices?|oils?|water|beverages?|soups?|broths?|bouillon|cream|coffee|tea|wine|beer|liquor|vinegar|drinks?|punch|lemonade)$/i; /* the first part of the name, before the comma */
+function nutGfmt110(g) { return String(g >= 10 ? Math.round(g) : Math.round(g * 10) / 10); }
+function nutTidyMeasure110(t) {
+  t = t.replace(/\s*-\s*1 food guide \w*/i, "").replace(/food guide servings?/i, x => /s$/i.test(x) ? "servings" : "serving");
+  t = t.replace(/\s*\((?![^)]*\b(ml|g|oz)\b)[^)]*\)?/g, ""); /* size notes like "(15cm to 17.5cm long)", also ones cut off at 30 letters */
+  if (t.indexOf("(") < 0) t = t.replace(/\)/g, "");
+  return t.replace(/\s+/g, " ").trim();
+}
+function nutCnfMeasures110(name, raw) {
+  const head = name.split(",")[0].trim(), liquid = NUT_LIQ110.test(head), oil = /oils?$/i.test(head);
+  const ms = [], seen = {};
+  raw.forEach(x => {
+    const t = String(x[0]).trim(), g = Number(x[1]); if (!(g > 0)) return;
+    let lab, vol = 0, m;
+    if ((m = /^(\d+(?:\.\d+)?)\s*ml[,\s]*(.*)$/i.exec(t))) {
+      const q = nutTidyMeasure110(m[2]);
+      vol = Number(m[1]); lab = (NUT_VOL110[vol] || (vol + " ml")) + (q ? " " + q : "") + " (" + nutGfmt110(g) + " g)";
+    } else if ((m = /^(\d+(?:\.\d+)?)\s*g$/i.exec(t))) { lab = m[1] + " g"; }
+    else {
+      lab = nutTidyMeasure110(t);
+      if (lab.indexOf("(") < 0) lab += " (" + nutGfmt110(g) + " g)";
+    }
+    if (seen[lab]) return; seen[lab] = 1;
+    ms.push({ lab, g, vol });
+  });
+  const cnt = ms.filter(x => !x.vol), vols = ms.filter(x => x.vol).sort((a, b) => a.vol - b.vol);
+  const den = vols.length ? vols[0].g / vols[0].vol : 0; /* grams per ml, from the smallest volume measure */
+  let sv;
+  if (liquid && vols.length) {
+    const cup = vols.find(x => x.vol === (oil ? 15 : 250)) || vols.find(x => x.vol === 250) || vols[0];
+    sv = [[cup.lab, cup.g]].concat(vols.filter(x => x !== cup).map(x => [x.lab, x.g]), [["ml", den]], cnt.map(x => [x.lab, x.g]));
+  } else {
+    sv = [["g", 1], ["oz", 28.3495]].concat(cnt.map(x => [x.lab, x.g]), vols.map(x => [x.lab, x.g]));
+  }
+  return sv.slice(0, 10);
+}
 function nutCnfFood110(cat, i) {
   const r = cat.cnf[i];
-  const sv = (r[6] || "").split("|").filter(Boolean).map(x => { const k = x.lastIndexOf("="); return [x.slice(0, k), Number(x.slice(k + 1))]; }).filter(x => x[1] > 0);
-  const rank = x => /^\d+(\.\d+)?\s*ml\b/i.test(x[0]) ? 2 : /^\d+(\.\d+)?\s*g\b/i.test(x[0]) ? 1 : 0; /* "1 medium", "1 cup" before grams, before a bare millilitre measure */
-  sv.sort((a, b) => rank(a) - rank(b));
-  return { id: "n" + i, nm: r[0], br: "", src: "n", ca: true, per: "g", n: r.slice(1, 6).map(v => v === "" ? 0 : Number(v)), noSugar: r[5] === "", sv };
+  const raw = (r[6] || "").split("|").filter(Boolean).map(x => { const k = x.lastIndexOf("="); return [x.slice(0, k), Number(x.slice(k + 1))]; }).filter(x => x[1] > 0);
+  return { id: "n" + i, nm: r[0], br: "", src: "n", ca: true, per: "g", n: r.slice(1, 6).map(v => v === "" ? 0 : Number(v)), noSugar: r[5] === "", sv: nutCnfMeasures110(r[0], raw) };
+}
+/* an amount for the log and search rows: "2 tbsp (32 g)", "150 g", "1 serving (75 g)", "2 × 1 slice (30 g)" */
+function nutAmtText110(q, ul) {
+  q = nutR110(Number(q), 2);
+  if (/^(g|ml|oz|fl oz)$/.test(ul)) return q + " " + ul;
+  const m = /^1 (tsp|tbsp|cups?|serving)\b(.*?)(?: \(([\d.]+) g\))?$/.exec(ul);
+  if (q === 1) return ul;
+  if (m && !m[2]) { const w = m[1] === "cup" ? "cups" : m[1] === "serving" ? "servings" : m[1]; return q + " " + w + (m[3] ? " (" + nutGfmt110(q * Number(m[3])) + " g)" : ""); }
+  return q + " × " + ul;
 }
 function nutByCode110(cat, code) {
   if (!cat.byCode) { const m = new Map(); for (let i = 0; i < cat.codes.length; i++) m.set(cat.codes[i], i); cat.byCode = m; }
@@ -13761,10 +13832,10 @@ function nutUnits110(f) {
   (f.sv || []).forEach(s => { if (Number(s[1]) > 0) u.push([s[0], Number(s[1]) / 100]); });
   if (f.per === "ml") { u.push(["ml", 0.01]); u.push(["fl oz", 0.295735]); u.push(["cup (250 ml)", 2.5]); }
   else { u.push(["g", 0.01]); u.push(["oz", 0.283495]); u.push(["100 g", 1]); }
-  return u;
+  const seen = {}; return u.filter(x => seen[x[0]] ? false : (seen[x[0]] = 1));
 }
 function nutDefault110(f) { const u = nutUnits110(f)[0]; return { ul: u[0], uf: u[1], q: (u[0] === "g" || u[0] === "ml") ? 100 : 1 }; }
-function nutSnap110(f) { const o = { id: f.id, nm: f.nm, br: f.br || "", src: f.src, per: f.per, n: f.n.map(v => nutR110(v, 2)), sv: (f.sv || []).slice(0, 6) }; if (f.ca) o.ca = 1; if (f.bc) o.bc = f.bc; if (f.noSugar) o.noSugar = 1; return o; }
+function nutSnap110(f) { const o = { id: f.id, nm: f.nm, br: f.br || "", src: f.src, per: f.per, n: f.n.map(v => nutR110(v, 2)), sv: (f.sv || []).slice(0, 10) }; if (f.ca) o.ca = 1; if (f.bc) o.bc = f.bc; if (f.noSugar) o.noSugar = 1; return o; }
 function nutRemember110(f) {
   const s = nutW110(), sn = nutSnap110(f);
   s.recent = [sn].concat(s.recent.filter(x => x.id !== f.id)).slice(0, 30);
@@ -13841,7 +13912,7 @@ function renderNutrition110() {
   const meals = NUT_MEALS110.map((m, mi) => {
     const es = list.filter(e => Number(e.m) === mi), s = nutSum110(es), y = nutDayLog110(nutShift110(d, -1)).filter(e => Number(e.m) === mi);
     return `<div class="card nutmeal110" id="nutMeal110_${mi}"><div class="nutmealh110"><div class="tag">${m}</div><span class="note">${es.length ? nutFmt110(s[0]) + " kcal" : ""}</span></div>
-      ${es.map(e => { const x = nutTot110(e); return `<button class="nutrow110" data-nutedit110="${esc(e.id)}"><span class="nutrown110"><b>${esc(e.nm)}</b><span class="note">${esc((e.br ? e.br + " · " : "") + (Number(e.q) === 1 && !/^(g|ml|oz|fl oz)$/.test(e.ul) ? e.ul : nutR110(e.q, 2) + (/^(g|ml|oz|fl oz)$/.test(e.ul) ? " " : " × ") + e.ul))}</span></span><span class="nutrowk110"><b>${nutFmt110(x[0])}</b><span class="note">P ${nutFmt110(x[1])} · F ${nutFmt110(x[2])} · C ${nutFmt110(x[3])}</span></span></button>`; }).join("")}
+      ${es.map(e => { const x = nutTot110(e); return `<button class="nutrow110" data-nutedit110="${esc(e.id)}"><span class="nutrown110"><b>${esc(e.nm)}</b><span class="note">${esc((e.br ? e.br + " · " : "") + nutAmtText110(e.q, e.ul))}</span></span><span class="nutrowk110"><b>${nutFmt110(x[0])}</b><span class="note">P ${nutFmt110(x[1])} · F ${nutFmt110(x[2])} · C ${nutFmt110(x[3])}</span></span></button>`; }).join("")}
       <div class="btn-row"><button class="btn ghost" data-nutadd110="${mi}">+ Add food</button>${!es.length && y.length ? `<button class="btn ghost" data-nutcopy110="${mi}">Copy yesterday</button>` : ""}</div></div>`;
   }).join("");
   $(`
@@ -13902,7 +13973,7 @@ function nutCloseAll110() { document.querySelectorAll("#nutAddOv110,#nutFoodOv11
 function nutSrcLabel110(f) { return f.src === "u" ? "Your food" : f.src === "n" ? "Canadian Nutrient File" : (f.ca ? "Sold in Canada · Open Food Facts" : "US product · Open Food Facts"); }
 function nutResRow110(f, i) {
   const u = nutDefault110(f), k = f.n[0] * u.q * u.uf;
-  return `<button class="nutrow110" data-nutpick110="${i}"><span class="nutrown110"><b>${esc(f.nm)}</b><span class="note">${esc([f.br, nutSrcLabel110(f)].filter(Boolean).join(" · "))}</span></span><span class="nutrowk110"><b>${nutFmt110(k)}</b><span class="note">kcal / ${esc(u.q === 1 ? u.ul : u.q + " " + u.ul)}</span></span></button>`;
+  return `<button class="nutrow110" data-nutpick110="${i}"><span class="nutrown110"><b>${esc(f.nm)}</b><span class="note">${esc([f.br, nutSrcLabel110(f)].filter(Boolean).join(" · "))}</span></span><span class="nutrowk110"><b>${nutFmt110(k)}</b><span class="note">kcal / ${esc(nutAmtText110(u.q, u.ul))}</span></span></button>`;
 }
 let nutAddMeal110 = 0, nutAddTab110 = "recent", nutResults110 = [];
 function nutOpenAdd110(mi) {
@@ -14129,8 +14200,12 @@ render = function () {
    template. The deload week (week 4) skips BBB, the usual practice, so the deload stays a deload.
    The listed accessories stay as they are (the book's BBB days use one assistance lift; Edit a day to drop one).
    BBB sets never change the training max: only the main sets (and the plus set) drive 5/3/1 progression.
-   Stored: plan.bbb110 = true on the 5/3/1 plan object in state.customs (missing = off). ===== */
-function bbbOn110(c) { return !!(c && c.bbb110 && engineOf(c) === "w531"); }
+   Stored by plan id in state.bbb110 = { "531": true } (missing = off), not on the plan object, so it survives
+   Reset progress and removing / re-adding the 5/3/1 plan. ===== */
+function bbbOn110(c) { return !!(c && state.bbb110 && state.bbb110[c.id] && engineOf(c) === "w531"); }
+function bbbText110(c, name) {
+  return w531Week(c) === 4 ? " · Boring But Big skipped on the deload week" : " · then Boring But Big 5×10 at " + showWeight(plateRound(c.tm[liftKey(name)] * 0.5)) + " " + weightUnit();
+}
 const buildCustomItems0_110 = buildCustomItems0;
 buildCustomItems0 = function (c, day) {
   const items = buildCustomItems0_110.apply(this, arguments);
@@ -14151,7 +14226,7 @@ engineText0 = function (c, day, ex) {
   const t = engineText0_110.apply(this, arguments);
   try {
     if (bbbOn110(c) && c.tm && ex === engineMain(c, day) && c.tm[liftKey(ex.name)] != null) {
-      return t + (w531Week(c) === 4 ? " · Boring But Big skipped on the deload week" : " · then Boring But Big 5×10 at " + showWeight(plateRound(c.tm[liftKey(ex.name)] * 0.5)) + " " + weightUnit());
+      return t + bbbText110(c, ex.name);
     }
   } catch (e) {}
   return t;
@@ -14161,11 +14236,21 @@ renderPlan = function () {
   const r = renderPlan_110.apply(this, arguments);
   try {
     const c = customPlan();
-    if (!c || engineOf(c) !== "w531" || document.getElementById("bbb110") || state.planOverview) return r;
-    const top = document.querySelector("#app > .top"); if (!top) return r;
+    if (!c || engineOf(c) !== "w531" || state.planOverview) return r;
     const on = bbbOn110(c);
+    if (on && c.tm) { /* the BBB line on each day's main lift, as Today shows it */
+      document.querySelectorAll("[data-edit-day]").forEach(btn => {
+        const day = c.days[Number(btn.getAttribute("data-edit-day"))], main = day && engineMain(c, day);
+        if (!main || c.tm[liftKey(main.name)] == null) return;
+        const card = btn.closest(".card"); if (!card || card.querySelector("[data-bbbline110]")) return;
+        const b = Array.from(card.querySelectorAll("p.note > b")).find(x => x.textContent === main.name); if (!b) return;
+        b.parentNode.insertAdjacentHTML("afterend", `<p class="note" style="margin:2px 0 0" data-bbbline110="1"><b>${esc(main.name)}</b>${esc(bbbText110(c, main.name))}</p>`);
+      });
+    }
+    if (document.getElementById("bbb110")) return r;
+    const top = document.querySelector("#app > .top"); if (!top) return r;
     top.insertAdjacentHTML("afterend", `<div class="card" id="bbbCard110">${sw108("bbb110", "Boring But Big", on ? "On. After the main lift's 5/3/1 sets: the same lift, 5×10 at 50% of its training max. Skipped on the deload week. Accessories stay as listed." : "Off. Turn on to add 5×10 of the main lift at 50% of its training max after the 5/3/1 sets (skipped on the deload week).", on)}</div>`);
-    document.getElementById("bbb110").onclick = () => { const p = customPlan(); if (!p) return; if (p.bbb110) delete p.bbb110; else p.bbb110 = true; save(); render(); };
+    document.getElementById("bbb110").onclick = () => { const p = customPlan(); if (!p) return; state.bbb110 = state.bbb110 || {}; if (state.bbb110[p.id]) delete state.bbb110[p.id]; else state.bbb110[p.id] = true; if (!Object.keys(state.bbb110).length) delete state.bbb110; save(); render(); };
   } catch (e) {}
   return r;
 };
