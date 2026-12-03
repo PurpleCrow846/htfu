@@ -1,0 +1,155 @@
+# Build a signed HTFU release APK when a version tag is pushed, and attach it to the GitHub Release.
+# Does not create the tag. If the Release does not exist yet, it is created; existing notes are left alone.
+#
+# Required Actions secrets (never commit the keystore or passwords):
+#   SIGNING_KEYSTORE_BASE64  base64 of the 1.0 keystore (the same key that signed 1.0–1.10)
+#   SIGNING_STORE_PASSWORD
+#   SIGNING_KEY_ALIAS
+#   SIGNING_KEY_PASSWORD
+# The signed APK must use certificate SHA-256
+#   8d3be6c3b10916d34411928fc8e975df404e90eda9c013698a1b13d3c655d5b9
+# A different key would not install over the existing app.
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_CERT_SHA256: 8d3be6c3b10916d34411928fc8e975df404e90eda9c013698a1b13d3c655d5b9
+    steps:
+      - name: Check signing secrets are set
+        run: |
+          missing=0
+          for s in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "Missing secret: $s"; missing=1; fi
+          done
+          if [ "$missing" = 1 ]; then
+            echo "Set the four signing secrets from the existing 1.0 key. Do not generate a new keystore."
+            exit 1
+          fi
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+      - uses: actions/checkout@v4
+
+      - name: Read version from tag and build.gradle
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          if echo "$VER" | grep -Eq '^[0-9]+\.[0-9][0-9]$'; then
+            MAJOR="${VER%%.*}"
+            HUND="${VER#*.}"
+            CODE=$((MAJOR * 1000 + 10#$HUND * 10))
+          elif echo "$VER" | grep -Eq '^[0-9]+\.0$'; then
+            MAJOR="${VER%%.*}"
+            CODE=$((MAJOR * 1000))
+          else
+            echo "Tag $TAG is not a version like v1.10 (or v1.0)"
+            exit 1
+          fi
+          G_CODE=$(sed -n 's/^[[:space:]]*versionCode[[:space:]]\([0-9][0-9]*\).*/\1/p' app/build.gradle)
+          G_NAME=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle)
+          if [ "$G_NAME" != "$VER" ] || [ "$G_CODE" != "$CODE" ]; then
+            echo "Tag v$VER expects versionName $VER versionCode $CODE, but app/build.gradle has $G_NAME / $G_CODE"
+            exit 1
+          fi
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "apk=HTFU-${VER}.apk" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned SDK packages
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build unsigned release APK
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Sign with the 1.0 key (apksigner v2+v3)
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -e
+          KS="${RUNNER_TEMP}/htfu.jks"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$KS"
+          UNSIGNED="app/build/outputs/apk/release/${{ steps.ver.outputs.apk }}"
+          SIGNED="${RUNNER_TEMP}/${{ steps.ver.outputs.apk }}"
+          APKSIGNER="${ANDROID_HOME}/build-tools/34.0.0/apksigner"
+          "$APKSIGNER" sign \
+            --ks "$KS" \
+            --ks-pass "pass:$SIGNING_STORE_PASSWORD" \
+            --ks-key-alias "$SIGNING_KEY_ALIAS" \
+            --key-pass "pass:$SIGNING_KEY_PASSWORD" \
+            --v1-signing-enabled false \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED" \
+            "$UNSIGNED"
+          rm -f "$KS"
+          "$APKSIGNER" verify --print-certs --verbose "$SIGNED"
+          CERT=$("$APKSIGNER" verify --print-certs "$SIGNED" | awk '/SHA-256 digest:/{print $NF; exit}')
+          if [ "$CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "Signer certificate SHA-256 $CERT does not match the 1.0 key $EXPECTED_CERT_SHA256"
+            exit 1
+          fi
+
+      - name: Check package, version and exactly four permissions
+        run: |
+          set -e
+          SIGNED="${RUNNER_TEMP}/${{ steps.ver.outputs.apk }}"
+          AAPT="${ANDROID_HOME}/build-tools/34.0.0/aapt"
+          BAD=$("$AAPT" dump badging "$SIGNED")
+          echo "$BAD"
+          echo "$BAD" | grep -q "package: name='app.htfu'"
+          echo "$BAD" | grep -q "versionCode='${{ steps.ver.outputs.code }}'"
+          echo "$BAD" | grep -q "versionName='${{ steps.ver.outputs.ver }}'"
+          PERMS=$(echo "$BAD" | sed -n "s/^uses-permission: name='\(android.permission.[A-Z_]*\)'.*/\1/p" | sort)
+          EXPECT=$(printf '%s\n' android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED android.permission.SCHEDULE_EXACT_ALARM android.permission.VIBRATE)
+          if [ "$PERMS" != "$EXPECT" ]; then
+            echo "Permissions were not exactly the four allowed:"
+            echo "$PERMS"
+            exit 1
+          fi
+          echo "$PERMS" | grep -q INTERNET && { echo "INTERNET must not be present"; exit 1; }
+          echo "$PERMS" | grep -q CAMERA && { echo "CAMERA must not be present"; exit 1; }
+          # assets/www must be only index.html and splash.webp
+          LIST=$(unzip -Z1 "$SIGNED" | grep '^assets/www/' | sort)
+          if [ "$LIST" != "$(printf '%s\n' assets/www/index.html assets/www/splash.webp)" ]; then
+            echo "Unexpected assets/www contents:"
+            echo "$LIST"
+            exit 1
+          fi
+
+      - name: Attach APK to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="${GITHUB_REF_NAME}"
+          SIGNED="${RUNNER_TEMP}/${{ steps.ver.outputs.apk }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "HTFU ${{ steps.ver.outputs.ver }}" --generate-notes --verify-tag
+          fi
+          gh release upload "$TAG" "$SIGNED#${{ steps.ver.outputs.apk }}" --clobber
