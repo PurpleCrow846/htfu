@@ -1,0 +1,4 @@
+- New Nutrition tab: log food by meal, search a built-in offline food list (Canadian products first) or read a barcode from a photo, all offline.
+- Add your own foods, favourites, recents, copy yesterday.
+- Calorie and macro targets from your stats and goal; macro pie, week chart, history.
+- 5/3/1: optional Boring But Big (5x10 at 50%).
