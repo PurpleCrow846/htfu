@@ -67,7 +67,7 @@ Food values are a guide; labels vary and Open Food Facts is filled in by volunte
 
 ## License
 
-Copyright (C) 2026 PurpleCrow
+Copyright (C) 2026 PurpleCrow846
 
 HTFU is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
 
