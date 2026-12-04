@@ -117,6 +117,7 @@ public class ExportProvider extends ContentProvider {
         }
         String lastPathSegment = uri.getLastPathSegment();
         if (lastPathSegment != null && lastPathSegment.endsWith(".csv")) return "text/csv";
+        if (lastPathSegment != null && lastPathSegment.endsWith(".png")) return "image/png"; // 1.13: share as picture
         return (lastPathSegment == null || !lastPathSegment.endsWith(".json")) ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/json";
     }
 

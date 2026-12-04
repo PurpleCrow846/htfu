@@ -797,6 +797,17 @@ public class MainActivity extends Activity {
             });
         }
 
+        /* 1.13: share a picture (PNG, base64) of a log */
+        @JavascriptInterface
+        public void sharePng(final String png, final String name, final String title, final String caption) {
+            MainActivity.this.runOnUiThread(new Runnable() {
+                @Override // java.lang.Runnable
+                public final void run() {
+                    LogExporter.sharePng(MainActivity.this, png, name, title, caption);
+                }
+            });
+        }
+
         public /* synthetic */ void lambda$backup$2(String str, String str2) {
             LogExporter.backup(MainActivity.this, str, str2);
         }

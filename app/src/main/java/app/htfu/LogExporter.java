@@ -65,6 +65,63 @@ public class LogExporter {
         }
     }
 
+    /* 1.13: share a picture of a log. The page draws a PNG on a canvas and passes it as base64 (with or
+       without a "data:image/png;base64," prefix). The decoded bytes go to cache/exports, the same folder
+       ExportProvider already serves, and are shared as image/png with the caption as text. */
+    static String pngName(String str) {
+        String n = (str == null || str.isEmpty()) ? "htfu.png" : safeName(str);
+        if (!n.toLowerCase(java.util.Locale.ROOT).endsWith(".png")) {
+            int dot = n.lastIndexOf('.');
+            n = (dot > 0 ? n.substring(0, dot) : n) + ".png";
+        }
+        return n;
+    }
+
+    static String stripDataUrl(String str) {
+        if (str == null) return "";
+        int comma = str.startsWith("data:") ? str.indexOf(',') : -1;
+        return comma >= 0 ? str.substring(comma + 1) : str;
+    }
+
+    static boolean isPng(byte[] b) {
+        return b != null && b.length > 8 && (b[0] & 0xff) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G'
+                && b[4] == 0x0d && b[5] == 0x0a && b[6] == 0x1a && b[7] == 0x0a;
+    }
+
+    /** Pure-Java part of sharePng (tested off-device): writes PNG bytes as a direct child of dir. */
+    static File writePng(File dir, String name, byte[] data) throws java.io.IOException {
+        if (!isPng(data)) throw new java.io.IOException("not a PNG");
+        if (!dir.exists()) dir.mkdirs();
+        File f = new File(dir, pngName(name));
+        FileOutputStream out = new FileOutputStream(f);
+        try {
+            out.write(data);
+        } finally {
+            out.close();
+        }
+        return f;
+    }
+
+    public static void sharePng(MainActivity mainActivity, String base64Png, String name, String title, String caption) {
+        try {
+            byte[] data = android.util.Base64.decode(stripDataUrl(base64Png), android.util.Base64.DEFAULT);
+            File f = writePng(new File(mainActivity.getCacheDir(), "exports"), name, data);
+            Uri uri = Uri.parse("content://app.htfu.export/" + f.getName());
+            Intent intent = new Intent("android.intent.action.SEND");
+            intent.setType("image/png");
+            intent.putExtra("android.intent.extra.STREAM", uri);
+            if (caption != null && !caption.isEmpty()) {
+                intent.putExtra("android.intent.extra.TEXT", caption);
+                intent.putExtra("android.intent.extra.SUBJECT", caption);
+            }
+            intent.addFlags(1);
+            mainActivity.startActivity(Intent.createChooser(intent, (title == null || title.isEmpty()) ? "Share" : title));
+        } catch (Exception e) {
+            Log.e(TAG, "sharePng failed", e);
+            Toast.makeText(mainActivity, "Could not share the picture.", 0).show();
+        }
+    }
+
     public static void share(MainActivity mainActivity, String str) {
         try {
             if (str == null) {

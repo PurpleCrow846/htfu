@@ -15477,6 +15477,348 @@ function tr112(root) {
 })();
 try { if (screen === "nutrition" || screen === "progress" || screen === "settings") render(); } catch (e) {}
 /* ===== end HTFU 1.12 ===== */
+/* ===== HTFU 1.13 (versionCode 1130): welcome tour covers the current
+   app, and Share as picture. search "113". Nothing new is stored: the tour still only sets state.tourSeen221, and
+   pictures are drawn on a canvas from the log already saved. =====
+   Tour steps are in the approved order. Steps whose card isn't on screen are left out by the 1.02 engine
+   (numbers stay 1..N). */
+TOUR_TAB226.nutrition = "nutrition";
+TOUR_TABNAME226.nutrition = "Nutrition";
+TOUR_STEPS221.length = 0;
+TOUR_STEPS221.push(
+  { s: "today", t: ["#start", "#makeSl", "#goPlans", "#app .card"], h: "Today", b: "Your next workout lives here. Tap Start session and the app walks you through it: log each set as you finish it and it is saved to your history." },
+  { s: "today", t: ["#rest112"], h: "Rest recommended", b: "This shows when a main muscle of your next workout is under 60% recovered. Consider a lighter day, another workout, or rest." },
+  { s: "today", t: [".nav"], h: "Six tabs", b: "Today, Plan, Log, Progress, Nutrition and Settings. You can jump between them at any time." },
+  { s: "today", t: ["#menu"], h: "Programs", b: "This button opens your programs: 100 Pushups, Stronglifts 5x5, Couch to 5K, Push Pull Legs, fitness tests and more. Switch between the ones you have added." },
+  { s: "plan", t: ["#here", "#app .card"], h: "Your plan", b: "Every week and day of the current program, with where you are now. Some programs let you edit days here." },
+  { s: "plans", t: ["#openPicker"], h: "Add a program or build your own", b: "Tap + to browse every program, or choose Create custom workout to build your own from a searchable list of exercises." },
+  { s: "plans", t: ["#split112card"], h: "Build a muscle split", b: "Below the programs, plan 1 to 7 days. Each day can be muscles you name (exercises picked to fit My equipment), your most recovered muscles, or a copy of a workout you saved. Up to 2 focus muscles get an extra exercise, and up to 4 can be left out. Olympic and strongman lifts are never picked for you." },
+  { s: "plan", t: ["#opt112"], h: "Weights and deloads", b: "Turn on next weight from estimated 1RM to set each weight from your last session and how you rated its sets. You can also schedule a deload for dates you pick, at 50\u201390% of the weight. Built-in deloads still happen as usual." },
+  { s: "today", t: ["#start", "#makeSl", "#goPlans", "#app .card"], h: "During a set", b: "Log each set. For a weighted set you can add a drop set at 80% of the weight, rounded down to what you can load (not for bodyweight, timed or distance sets). Swap changes the exercise to another one for the same main muscle that fits your equipment, for the rest of today's sets of it. If next weight from estimated 1RM is on, rate the set Easy, Ideal or Hard." },
+  { s: "log", t: ["#app .logitem", "#app .card", "#scopePlan"], h: "History", b: "Every session you finish is logged here. Tap \u22ef on a session to see it, edit it, share it as a file or as a picture, or delete it." },
+  { s: "log", t: ["#exportBox113", "#exportCsv", "#export", "#exportHint102"], h: "Export", b: "Export your whole history as a CSV or Excel file to keep it or open it in a spreadsheet. Share all sends every session as a file, or a summary as a picture.",
+    alt102: { sel: "#exportHint102", b: "Once you have logged sessions, you can export your whole history here as a CSV or Excel file, or share it all as a file or a picture." } },
+  { s: "progress", t: ["#streakCard", "#app .card"], h: "Progress", b: "Charts of your best sets and your personal bests are here, with your streak: scheduled days in a row, plus any day you train. Days off don't break it. You get 1 streak freeze a month, up to 2 saved. A freeze turns a missed scheduled day from the last 7 days into a rest day." },
+  { s: "progress", t: ["#ss112"], h: "Strength Score", b: "Your estimated 1RM divided by your body weight for the squat, bench press and deadlift, as a percentile among drug-tested, unequipped powerlifting meet results for your sex and weight class. Muscles without a published standard say so." },
+  { s: "progress", t: ["#rec112"], h: "Muscle recovery", b: "Each set from the last 72 hours counts against its main and secondary muscles, and that fades over 72 hours. Ready to train lists the muscles at least 80% recovered that have gone the longest without work." },
+  { s: "progress", t: ["#muscleCard217"], h: "Muscles", b: "Sets per muscle group each week on a body map, so you can see what you have trained and what you have missed." },
+  { s: "progress", t: ["#msCard217"], h: "Achievements", b: "Records and achievements you have earned, from your first session onwards." },
+  { s: "progress", t: ["#bodyCard"], h: "Body", b: "Log your body weight, waist, chest and arms, plus body fat if you measure it. Each one shows as a trend over time." },
+  { s: "nutrition", t: ["#nutSum110", "#app .card"], h: "Nutrition", b: "Log food by meal and see calories, protein, fat and carbs against your targets. Change them with Targets & goal." },
+  { s: "nutrition", t: ["#water112"], h: "Water and supplements", b: "Log drinks here. The target is about 1 mL per kcal of your maintenance calories, as total water from drinks and food. Supplements below are counted per unit and kept out of food totals." },
+  { s: "settings", t: ['details[data-sect="work"]'], h: "Rest timer and workout options", b: "Between sets a rest timer counts down, with a notification and vibration when it ends. Set the rest length, warm-ups and voice cues here." },
+  { s: "settings", t: ['details[data-sect="rem"]'], h: "Reminders", b: "Turn on a phone notification for your workout days and choose the time." },
+  { s: "settings", t: ['details[data-sect="look"]'], h: "Themes", b: "Pick a theme and Light, Dark or System mode. The home-screen widget follows your theme." },
+  { s: "settings", t: ['details[data-sect="data"]'], h: "Backup and restore", b: "Save a backup of all your plans, logs and settings to a file, and restore it on this or a new phone." },
+  { s: "settings", t: ["#replayTour221"], h: "That's the tour", b: "You can replay it any time from here in Settings." }
+);
+
+/* ---------- Share as picture ---------- */
+function picTheme113() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n, d) => (cs.getPropertyValue(n) || "").trim() || d;
+  const dark = document.documentElement.getAttribute("data-theme") !== "light";
+  return { bg: v("--bg", dark ? "#121212" : "#ffffff"), card: v("--card", dark ? "#1e1e1e" : "#f3f3f3"), ink: v("--ink", dark ? "#ffffff" : "#111111"), muted: v("--muted", dark ? "#bbbbbb" : "#555555"), accent: v("--accent", "#E85D04"), onaccent: v("--onaccent", "#ffffff"), line: v("--line", dark ? "#444444" : "#cccccc"),
+    font: (getComputedStyle(document.body).fontFamily || "system-ui, sans-serif") };
+}
+function picNum113(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
+function picDur113(sec) { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h ? h + " h " + String(m).padStart(2, "0") + " min" : m + " min"; }
+function picStrip113(name, s) { s = String(s || ""); name = String(name || ""); if (name && s.indexOf(name + ": ") === 0) return s.slice(name.length + 2); if (name && s.indexOf(name + " ") === 0) return s.slice(name.length + 1); return s; }
+function picRuns113(sets, unitW) {
+  const runs = [];
+  sets.forEach(s => { const w = Number(s.w) > 0 ? Number(s.w) : 0, r = Number(s.reps) || 0, d = !!s.drop112, last = runs[runs.length - 1]; if (last && last.w === w && last.r === r && last.d === d) last.n++; else runs.push({ w, r, d, n: 1 }); });
+  return runs.map(x => x.n + " × " + x.r + (x.w ? " × " + unitW(x.w) : " reps") + (x.d ? " (drop set)" : "")).join(" · ");
+}
+/* one line per exercise: { name, detail, pr } */
+function picLines113(l) {
+  const out = [];
+  if (!l) return out;
+  const wlb = w => showWeight(w) + " " + weightUnit();
+  if (l.lifts && l.lifts.length && l.kind !== "test") {
+    const q = {};
+    (Array.isArray(l.sets215) ? l.sets215 : []).forEach(s => { if (s && s.name) (q[s.name] = q[s.name] || []).push(s); });
+    l.lifts.forEach(g => {
+      if (!g) return;
+      const m = metricFor(g.name, g.metric), reps = (g.reps || []).map(n => Number(n) || 0);
+      const mine = (q[g.name] || []).splice(0, reps.length);
+      const pr = mine.some(s => s && s.pr);
+      let detail;
+      if (m === "weight" && mine.length === reps.length && mine.some(s => Number(s.w) > 0)) detail = picRuns113(mine, wlb);
+      else if ((m === "weight" || g.unit === "lb" || g.unit === "kg") && Number(g.w) > 0) {
+        const W = weightLabel(g.w, g.unit || "lb");
+        detail = reps.length && reps.every(n => n === reps[0]) ? reps.length + " × " + reps[0] + " × " + W : W + " × " + reps.join(", ");
+      } else if (m === "reps" || m === "weight") detail = !reps.length ? "" : reps.every(n => n === reps[0]) ? reps.length + " × " + reps[0] + " reps" : reps.join(" · ") + " reps";
+      else detail = picStrip113(g.name, logLine(g));
+      out.push({ name: g.name || "Exercise", detail, pr });
+    });
+    return out;
+  }
+  if (l.lifts && l.lifts.length) { l.lifts.forEach(g => out.push({ name: g.name || "Event", detail: picStrip113(g.name, logLine(g)) })); return out; }
+  if (l.weights && l.weights.length) {
+    slLogLines(l).forEach(g => { const reps = (g.reps || []).map(n => Number(n) || 0), W = weightLabel(g.w, g.unit || "lb"); out.push({ name: g.name, detail: reps.length && reps.every(n => n === reps[0]) ? reps.length + " × " + reps[0] + " × " + W : W + " × " + reps.join(", ") }); });
+    return out;
+  }
+  if (l.sets && l.sets.length) out.push({ name: "Sets", detail: l.sets.map(n => Number(n) || 0).join(" · ") + " reps" });
+  return out;
+}
+function picTitle113(l, plan) {
+  const label = String((l && (l.label || l.plan)) || "Workout");
+  if (plan && label.indexOf(plan + " · ") === 0) return label.slice(plan.length + 3);
+  return label;
+}
+function picStats113(l, friend) {
+  const st = [];
+  if (l.score) st.push([String(l.score), "score"]);
+  const lb = totalLb(l);
+  if (lb != null && Number(l.total) > 0) st.push([picNum113(showWeight(lb)) + " " + weightUnit(), "total weight"]);
+  else if (l.totalUnit !== "none" && Number(l.total) > 0 && !l.score) st.push([picNum113(l.total), "total reps"]);
+  const n = Array.isArray(l.sets215) && l.sets215.length ? l.sets215.length : (l.lifts && l.lifts.length ? l.lifts.reduce((a, g) => a + ((g && g.reps) || []).length, 0) : (l.sets || []).length);
+  if (n) st.push([String(n), n === 1 ? "set" : "sets"]);
+  const ts = timeSummary(l);
+  if (Number(l.dur211) >= 120) st.push([picDur113(l.dur211), "session time"]);
+  else if (ts) st.push([formatTime(ts.total), "total time"]);
+  if (!friend && !l.nok211) { const k = kcalFor211(l); if (k) st.push(["≈ " + picNum113(k.kcal) + " kcal", "estimate"]); }
+  return st.slice(0, 4);
+}
+/* text helpers on a 2D context */
+function picFit113(c, s, w) { s = String(s); if (c.measureText(s).width <= w) return s; let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.measureText(s.slice(0, m) + "…").width <= w) lo = m; else hi = m - 1; } return s.slice(0, lo).trimEnd() + "…"; }
+function picWrap113(c, s, w, max) {
+  const words = String(s).split(/\s+/).filter(Boolean), lines = [];
+  let cur = "";
+  words.forEach(wd => { const t = cur ? cur + " " + wd : wd; if (c.measureText(t).width <= w || !cur) cur = t; else { lines.push(cur); cur = wd; } });
+  if (cur) lines.push(cur);
+  if (lines.length > max) { const keep = lines.slice(0, max); keep[max - 1] = picFit113(c, lines.slice(max - 1).join(" "), w); return keep.map(x => picFit113(c, x, w)); }
+  return lines.map(x => picFit113(c, x, w));
+}
+function picRound113(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const PIC_W113 = 1080, PIC_MAXH113 = 2600;
+/* spec: { kicker, title, sub, badge, stats:[[value,label]], rows:[{a,b,c,pr}], more, caption } -> canvas */
+function picDraw113(spec) {
+  const T = picTheme113(), W = PIC_W113, P = 64, IW = W - 2 * P, F = (sz, wt) => (wt || 400) + " " + sz + "px " + T.font;
+  const cv = document.createElement("canvas"), c = cv.getContext("2d");
+  const pass = draw => {
+    let y = 0;
+    if (draw) { c.fillStyle = T.bg; c.fillRect(0, 0, W, cv.height); c.fillStyle = T.accent; c.fillRect(0, 0, W, 16); }
+    y = 16 + 66;
+    c.font = F(44, 800); if (draw) { c.fillStyle = T.accent; c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillText("HTFU", P, y); }
+    if (spec.date) { c.font = F(54, 800); if (draw) { c.fillStyle = T.muted; c.textAlign = "right"; c.fillText(spec.date, W - P, y); c.textAlign = "left"; } }
+    y += 64;
+    if (spec.kicker) { c.font = F(40, 600); if (draw) { c.fillStyle = T.muted; c.fillText(picFit113(c, spec.kicker, IW), P, y); } y += 22; }
+    c.font = F(84, 800);
+    const tl = picWrap113(c, spec.title || "Workout", IW, 2);
+    tl.forEach(t => { y += 94; if (draw) { c.fillStyle = T.ink; c.fillText(t, P, y); } });
+    if (spec.sub || spec.badge) {
+      y += 58; let x = P;
+      if (spec.badge) { c.font = F(32, 800); const bw = c.measureText(spec.badge).width + 36; if (draw) { c.fillStyle = T.accent; picRound113(c, x, y - 38, bw, 50, 25); c.fill(); c.fillStyle = T.onaccent; c.fillText(spec.badge, x + 18, y - 2); } x += bw + 18; }
+      if (spec.sub) { c.font = F(38, 600); if (draw) { c.fillStyle = T.ink; c.fillText(picFit113(c, spec.sub, W - P - x), x, y); } }
+    }
+    y += 40;
+    const st = spec.stats || [];
+    if (st.length) {
+      const cols = st.length === 1 ? 1 : 2, gap = 24, tw = (IW - gap * (cols - 1)) / cols, th = 150;
+      st.forEach((s, i) => {
+        const cx = P + (i % cols) * (tw + gap), cy = y + Math.floor(i / cols) * (th + gap);
+        if (draw) { c.fillStyle = T.card; picRound113(c, cx, cy, tw, th, 22); c.fill(); c.strokeStyle = T.line; c.lineWidth = 2; c.stroke(); c.fillStyle = T.accent; c.fillRect(cx + 24, cy + 22, 48, 6); }
+        c.font = F(60, 800); if (draw) { c.fillStyle = T.ink; c.fillText(picFit113(c, s[0], tw - 48), cx + 24, cy + 96); }
+        c.font = F(30, 600); if (draw) { c.fillStyle = T.muted; c.fillText(picFit113(c, s[1], tw - 48), cx + 24, cy + 132); }
+      });
+      y += Math.ceil(st.length / cols) * (th + gap) - gap + 32;
+    }
+    const rows = spec.rows || [];
+    if (rows.length || spec.empty) {
+      const top = y, pad = 28, rw = IW - 2 * pad;
+      let yy = top + 8;
+      const items = [];
+      if (!rows.length) { yy += 70; items.push({ empty: 1, y: yy }); yy += 30; }
+      rows.forEach((r, i) => {
+        const it = { r, y0: yy };
+        if (r.c != null) {
+          // summary row: date | name | total
+          yy += 74;
+          it.y = yy; yy += 26;
+        } else {
+          c.font = F(42, 800); it.name = picFit113(c, r.a, rw - (r.pr ? 110 : 0));
+          c.font = F(36, 500); it.lines = r.b ? picWrap113(c, r.b, rw, 3) : [];
+          yy += 66; it.y = yy; it.ly = []; it.lines.forEach(() => { yy += 48; it.ly.push(yy); }); yy += 26;
+        }
+        it.last = i === rows.length - 1;
+        items.push(it);
+      });
+      if (spec.more) { yy += 56; items.push({ more: spec.more, y: yy }); yy += 20; }
+      const h = yy - top + 8;
+      if (draw) {
+        c.fillStyle = T.card; picRound113(c, P, top, IW, h, 26); c.fill(); c.strokeStyle = T.line; c.lineWidth = 2; c.stroke();
+        items.forEach(it => {
+          const x = P + pad;
+          if (it.empty) { c.font = F(38, 600); c.fillStyle = T.muted; c.fillText(spec.empty, x, it.y); return; }
+          if (it.more) { c.font = F(34, 600); c.fillStyle = T.muted; c.fillText(picFit113(c, it.more, rw), x, it.y); return; }
+          const r = it.r;
+          if (r.c != null) {
+            c.font = F(34, 600); c.fillStyle = T.muted; c.fillText(r.a, x, it.y);
+            c.font = F(34, 800); const cw = r.c ? c.measureText(r.c).width : 0;
+            c.fillStyle = T.ink; c.textAlign = "right"; if (r.c) c.fillText(r.c, P + IW - pad, it.y); c.textAlign = "left";
+            c.font = F(38, 700); c.fillStyle = T.ink; c.fillText(picFit113(c, r.b, rw - 170 - cw - 24), x + 170, it.y);
+          } else {
+            c.font = F(42, 800); c.fillStyle = T.ink; c.fillText(it.name, x, it.y);
+            if (r.pr) { const nw = c.measureText(it.name).width; c.font = F(28, 800); const bw = c.measureText("PR").width + 28; c.fillStyle = T.accent; picRound113(c, x + nw + 16, it.y - 34, bw, 42, 21); c.fill(); c.fillStyle = T.onaccent; c.fillText("PR", x + nw + 30, it.y - 3); }
+            c.font = F(36, 500); c.fillStyle = T.ink; it.lines.forEach((t, k) => c.fillText(t, x, it.ly[k]));
+          }
+          if (!it.last && !(items[items.indexOf(it) + 1] || {}).more) { c.fillStyle = T.line; c.fillRect(x, (it.ly && it.ly.length ? it.ly[it.ly.length - 1] : it.y) + 26 - 1, rw, 2); }
+        });
+      }
+      y = top + h + 36;
+    }
+    if (spec.caption) { c.font = F(30, 500); const cl = picWrap113(c, spec.caption, IW, 2); cl.forEach(t => { y += 40; if (draw) { c.fillStyle = T.muted; c.fillText(t, P, y); } }); y += 16; }
+    y += 52;
+    c.font = F(36, 800); if (draw) { c.fillStyle = T.ink; c.fillText("HTFU", P, y); const hw = c.measureText("HTFU").width; c.fillStyle = T.accent; c.fillText(" · ", P + hw, y); const dw = c.measureText(" · ").width; c.font = F(36, 600); c.fillStyle = T.ink; c.fillText("htfu.app", P + hw + dw, y); }
+    y += 48;
+    return y;
+  };
+  cv.width = W; cv.height = 10;
+  let h = pass(false);
+  // keep under the cap: drop rows from the end and say how many are left out
+  while (h > PIC_MAXH113 && spec.rows && spec.rows.length > 3) { const cut = spec.rows.pop(); spec.cut = (spec.cut || 0) + 1; spec.more = spec.moreFn ? spec.moreFn(spec.cut) : "+ " + spec.cut + " more"; void cut; h = pass(false); }
+  cv.height = Math.ceil(Math.min(h, PIC_MAXH113));
+  pass(true);
+  return cv;
+}
+function picSession113(l, from, opt) {
+  opt = opt || {};
+  const plan = String(l.plan || opt.plan || "").trim();
+  const title = picTitle113(l, plan);
+  const lines = picLines113(l);
+  const MAXR = 12;
+  const rows = lines.slice(0, MAXR).map(x => ({ a: x.name, b: x.detail, pr: !!x.pr }));
+  const extra = lines.length - rows.length;
+  const spec = {
+    date: fmtDate(l.t, { weekday: true }),
+    kicker: [from, plan && plan !== title ? plan : ""].filter(Boolean).join(" · "),
+    title, badge: l.deload112 ? "Deload" : "", sub: l.deload112 ? "lighter weights this week" : "",
+    stats: picStats113(l, !!opt.friend), rows, empty: "No sets recorded.",
+    more: extra > 0 ? "+ " + extra + " more exercise" + (extra === 1 ? "" : "s") : "",
+    caption: opt.caption || ""
+  };
+  spec.moreFn = n => "+ " + (n + Math.max(0, extra)) + " more exercise" + (n + Math.max(0, extra) === 1 ? "" : "s");
+  if (!spec.sub) delete spec.sub;
+  return picDraw113(spec);
+}
+function picAll113(logs, from, caption) {
+  const ord = logs.slice().sort((a, b) => b.t - a.t), N = 14, show = ord.slice(0, N);
+  const days = {}; ord.forEach(l => { days[localYmd(new Date(l.t))] = 1; });
+  const lbSum = ord.reduce((a, l) => { const v = totalLb(l); return a + (v != null && Number(l.total) > 0 ? v : 0); }, 0);
+  const first = ord[ord.length - 1], last = ord[0];
+  const range = first && last ? (localYmd(new Date(first.t)) === localYmd(new Date(last.t)) ? fmtDate(last.t) : fmtDate(first.t) + " – " + fmtDate(last.t)) : "";
+  const stats = [[String(ord.length), ord.length === 1 ? "session" : "sessions"], [String(Object.keys(days).length), Object.keys(days).length === 1 ? "day trained" : "days trained"]];
+  if (lbSum > 0) stats.push([picNum113(showWeight(lbSum)) + " " + weightUnit(), "total weight"]);
+  const rowTot = l => { if (l.score) return "Score " + l.score; const lb = totalLb(l); if (lb != null && Number(l.total) > 0) return picNum113(showWeight(lb)) + " " + weightUnit(); const ts = timeSummary(l); if (ts) return formatTime(ts.total); if (l.totalUnit !== "none" && Number(l.total) > 0) return picNum113(l.total) + " reps"; return ""; };
+  const rows = show.map(l => { const plan = String(l.plan || "").trim(); const t = picTitle113(l, plan); return { a: fmtDate(l.t), b: (l.deload112 ? "Deload · " : "") + t, c: rowTot(l) }; });
+  const extra = ord.length - show.length;
+  const spec = { date: fmtDate(Date.now()), kicker: from, title: "Training log", sub: range, stats, rows, empty: "No sessions yet.",
+    more: extra > 0 ? "+ " + extra + " earlier session" + (extra === 1 ? "" : "s") + " not shown" : "", caption };
+  spec.moreFn = n => "+ " + (n + extra) + " earlier session" + (n + extra === 1 ? "" : "s") + " not shown";
+  return picDraw113(spec);
+}
+function picWho113(name) { return String(name || "me").toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") || "me"; }
+/* send the picture: Android bridge, else the browser share sheet with a file, else a download */
+function picSend113(cv, file, title, caption) {
+  const url = cv.toDataURL("image/png");
+  if (window.AndroidExport && typeof AndroidExport.sharePng === "function") { AndroidExport.sharePng(url.slice(url.indexOf(",") + 1), file, title, caption || ""); return "android"; }
+  const bin = atob(url.slice(url.indexOf(",") + 1)), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const blob = new Blob([u8], { type: "image/png" });
+  let f = null; try { f = new File([blob], file, { type: "image/png" }); } catch (e) {}
+  const down = () => {
+    const a = document.createElement("a"), href = URL.createObjectURL(blob);
+    a.href = href; a.download = file; a.style.display = "none"; document.body.appendChild(a);
+    // the 2.09 link guard (document, capture) cancels clicks on any non-# link, which would also cancel a download; let this one pass
+    const pass = ev => { if (ev.target === a) ev.stopImmediatePropagation(); };
+    window.addEventListener("click", pass, true); try { a.click(); } finally { window.removeEventListener("click", pass, true); }
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(href); }, 4000);
+    let copied = false;
+    try { if (caption && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(caption).then(() => {}, () => {}); copied = true; } } catch (e) {}
+    try { toast215(copied ? "Picture saved. Caption copied." : "Picture saved.", 3000); } catch (e) {}
+  };
+  try {
+    if (f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], text: caption || "", title: title }).catch(e => { if (!e || e.name !== "AbortError") down(); });
+      return "share";
+    }
+  } catch (e) {}
+  down();
+  return "download";
+}
+function sharePicLog113(l, from, opt) {
+  if (!l) return;
+  opt = opt || {};
+  const who = from || state.nickname || "Me";
+  const caption = shareCaption(l, opt.friend ? who : undefined);
+  const cv = picSession113(l, who, { plan: opt.plan, friend: opt.friend, caption });
+  return picSend113(cv, picWho113(who) + "-" + localYmd(new Date(l.t || Date.now())) + "-session.png", "Share picture", caption);
+}
+function sharePicAll113() {
+  const logs = logSource();
+  if (!logs.length) { alert("No sessions to share yet."); return; }
+  const who = state.nickname || "Me";
+  const caption = who + "'s workout logs · " + logs.length + " session" + (logs.length === 1 ? "" : "s") + " · " + localYmd(new Date());
+  return picSend113(picAll113(logs, who, caption), picWho113(state.nickname) + "-" + localYmd(new Date()) + "-logs.png", "Share picture", caption);
+}
+const picIcon113 = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
+/* Log: "Share as picture" in each session's ⋯ menu, "Share all as picture" next to Share all, and a Picture button on the leaderboard */
+const renderLog_113 = renderLog;
+renderLog = function () {
+  const r = renderLog_113.apply(this, arguments);
+  try {
+    if (screen !== "log") return r;
+    const ordered = logSource().slice().sort((a, b) => state.logOrder === "asc" ? a.t - b.t : b.t - a.t);
+    document.querySelectorAll("[data-share-log]").forEach(btn => {
+      const i = btn.getAttribute("data-share-log");
+      if (document.querySelector(`[data-share-pic113="${i}"]`)) return;
+      btn.insertAdjacentHTML("afterend", `<button class="menu-item" data-share-pic113="${i}">${picIcon113} Share as picture</button>`);
+    });
+    document.querySelectorAll("[data-share-pic113]").forEach(b => b.onclick = () => { const l = ordered[Number(b.getAttribute("data-share-pic113"))]; if (l) sharePicLog113(l, state.nickname || "Me", { plan: l.plan || planName() }); });
+    // Export Excel and Export CSV stay on one row; Share all and Share all as picture go on a row below
+    const sa = document.getElementById("shareAll"), row = sa && sa.closest(".btn-row");
+    if (sa && row && !document.getElementById("shareAllPic113")) {
+      const box = document.createElement("div"); box.id = "exportBox113";
+      row.parentNode.insertBefore(box, row); box.appendChild(row);
+      box.insertAdjacentHTML("beforeend", `<div class="btn-row" id="shareRow113"></div>`);
+      const sr = document.getElementById("shareRow113");
+      sr.appendChild(sa);
+      sr.insertAdjacentHTML("beforeend", `<button class="btn ghost" id="shareAllPic113">Share all as picture</button>`);
+      document.getElementById("shareAllPic113").onclick = sharePicAll113;
+    }
+    document.querySelectorAll("[data-share-board]").forEach(btn => {
+      const i = btn.getAttribute("data-share-board");
+      if (document.querySelector(`[data-share-board-pic113="${i}"]`)) return;
+      btn.insertAdjacentHTML("afterend", `<button class="btn ghost" data-share-board-pic113="${i}" style="width:auto;display:block;margin:8px 0 0 auto" aria-label="Share as picture">Picture</button>`);
+    });
+    document.querySelectorAll("[data-share-board-pic113]").forEach(b => b.onclick = () => {
+      const row = boardRows[Number(b.getAttribute("data-share-board-pic113"))];
+      if (!row || !row.log) return;
+      const mine = row.from === (state.nickname || "Me") && (state.logs || []).indexOf(row.log) >= 0;
+      sharePicLog113(row.log, row.from || "Friend", { plan: row.log.plan || (mine ? planName() : ""), friend: !mine });
+    });
+  } catch (e) {}
+  return r;
+};
+/* Fitness tests: "Share as picture" next to Share this result */
+const renderTests_113 = renderTests;
+renderTests = function () {
+  const r = renderTests_113.apply(this, arguments);
+  try {
+    const mine = allLogs().filter(isTestLog).map(testEntry).filter(Boolean).filter(e => e.test === state.testType).sort((a, b) => a.t - b.t);
+    const newest = mine.slice().reverse();
+    document.querySelectorAll("[data-test-share]").forEach(btn => {
+      const i = btn.getAttribute("data-test-share");
+      if (document.querySelector(`[data-test-share-pic113="${i}"]`)) return;
+      btn.insertAdjacentHTML("afterend", `<button class="menu-item" data-test-share-pic113="${i}">${picIcon113} Share as picture</button>`);
+    });
+    document.querySelectorAll("[data-test-share-pic113]").forEach(b => b.onclick = () => { const e = newest[Number(b.getAttribute("data-test-share-pic113"))]; if (e && e.log) sharePicLog113(e.log, state.nickname || "Me", { plan: e.log.plan || planName() }); });
+  } catch (e) {}
+  return r;
+};
+try { if (screen === "log") render(); } catch (e) {}
+/* ===== end HTFU 1.13 ===== */
 
 </script>
 <script id="foodcat110" type="application/x-htfu-food">

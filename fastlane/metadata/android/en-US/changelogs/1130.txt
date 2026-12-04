@@ -1,0 +1,3 @@
+- Updated welcome tour: 24 steps in a logical order covering the six tabs (now with Nutrition), muscle splits, weights and deloads, Strength Score, recovery, body, water and supplements. Replay it in Settings.
+- Share as picture: a 1080px image of a session, a fitness-test result, or your latest 14 sessions, in your current theme, with the caption.
+- Excel, CSV and backup sharing are unchanged. No new permissions.
