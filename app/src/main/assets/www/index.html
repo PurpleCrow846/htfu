@@ -14734,6 +14734,750 @@ function tourReplayBtn221() {
   };
 })();
 
+/* ===== HTFU 1.12 (versionCode 1120): drop sets, same-muscle swap, next weight from estimated 1RM (optional),
+   Strength Score, muscle recovery, muscle splits with focus/exclude, scheduled deloads, streak freezes and
+   XP levels (optional), water, supplements, body fat trend, French (partial), library fill for typed exercises.
+   search "112". Everything is local and lives in state.x112 (added on first use; nothing older is changed). =====
+   Rules written down (shown in the app's help text as well):
+   - Drop set: 80% of the set's weight, rounded DOWN to a weight you can load (your plates and bar for barbell
+     lifts; 5 lb / 2.5 kg per dumbbell; your machine step for machines and cables; 4 kg bell steps for
+     kettlebells). Not offered for bodyweight, timed, distance or empty-bar sets.
+   - Next weight from estimated 1RM (off unless you turn it on for a plan; on for new muscle splits): best
+     Epley 1RM (sets of 1-12 reps) from the last non-deload session of that exercise, +2.5% if its last rated set
+     was Easy, -2.5% if Hard, 0 for Ideal or unrated; weight for the target reps = 1RM / (1 + reps / 30); never
+     more than 10% above or below the last weight used; then rounded to a loadable weight. Targets above 12 reps:
+     last weight, one loadable step up for Easy, one down for Hard. Lifts a program sets from a training max
+     (percentages) are never changed.
+   - Recovery: each set logged in the last 72 h adds 10 points to its main muscles and 5 to its secondary
+     muscles; points fade in a straight line to 0 over 72 h. Recovery = 100 - points (never below 0).
+     "Rest recommended" when a main muscle of the next workout is below 60%.
+   - Streak freeze: 1 per calendar month, up to 2 saved. A freeze turns one missed scheduled day (in the last
+     7 days) into a rest day for the streak. It doesn't add to the count.
+   - XP (optional, off by default, unlocks nothing): 10 XP per workout + 1 XP per logged set.
+     Level L needs 50 x L x (L - 1) XP in total (level 2 at 100, level 3 at 300, level 4 at 600 ...).
+   - Water target: 1 mL per kcal of your maintenance calories (Nutrition targets, Mifflin-St Jeor x activity),
+     as total water from drinks and food. National Research Council, Recommended Dietary Allowances, 10th ed.,
+     1989, ch. 11 (https://www.ncbi.nlm.nih.gov/books/NBK234935/).
+   - Strength Score: van den Hoek DJ et al. Normative data for the squat, bench press and deadlift exercises in
+     powerlifting. J Sci Med Sport 2024. https://doi.org/10.1016/j.jsams.2024.07.005 (CC BY 4.0), Tables 5 and 6:
+     lift / bodyweight at the 10th..90th percentile of drug-tested, unequipped competition entries, by sex and
+     IPF weight class. STD112[sex][class] = [squat[9], bench[9], deadlift[9]]. */
+const STD112 = {"f":{"43":[[1.0,1.13,1.23,1.33,1.43,1.53,1.64,1.76,2.01],[0.63,0.7,0.76,0.82,0.87,0.93,1.0,1.11,1.25],[1.33,1.52,1.65,1.78,1.87,1.98,2.09,2.24,2.48]],"47":[[1.22,1.4,1.55,1.67,1.79,1.92,2.05,2.19,2.4],[0.74,0.83,0.91,0.98,1.07,1.15,1.24,1.36,1.58],[1.64,1.86,2.03,2.16,2.29,2.42,2.57,2.72,2.96]],"52":[[1.27,1.45,1.59,1.69,1.8,1.92,2.03,2.18,2.39],[0.74,0.83,0.91,0.97,1.04,1.11,1.19,1.29,1.45],[1.66,1.86,2.0,2.13,2.25,2.36,2.5,2.65,2.88]],"57":[[1.26,1.44,1.57,1.68,1.78,1.88,1.99,2.13,2.32],[0.72,0.82,0.89,0.95,1.02,1.08,1.16,1.25,1.4],[1.64,1.83,1.97,2.09,2.2,2.32,2.44,2.58,2.77]],"63":[[1.22,1.4,1.52,1.63,1.73,1.83,1.93,2.07,2.24],[0.7,0.79,0.86,0.92,0.98,1.04,1.12,1.2,1.33],[1.59,1.76,1.89,2.0,2.1,2.22,2.33,2.46,2.65]],"69":[[1.18,1.35,1.47,1.57,1.67,1.76,1.86,1.98,2.16],[0.67,0.75,0.82,0.88,0.93,0.99,1.06,1.14,1.27],[1.52,1.68,1.8,1.9,2.01,2.1,2.21,2.33,2.52]],"76":[[1.15,1.32,1.43,1.53,1.62,1.71,1.82,1.94,2.1],[0.64,0.73,0.79,0.85,0.9,0.96,1.03,1.11,1.24],[1.46,1.62,1.73,1.84,1.93,2.02,2.13,2.25,2.42]],"84":[[1.06,1.22,1.32,1.42,1.51,1.6,1.69,1.81,1.97],[0.6,0.67,0.73,0.78,0.84,0.89,0.96,1.03,1.15],[1.36,1.5,1.61,1.7,1.78,1.86,1.96,2.07,2.23]],"84+":[[0.85,1.0,1.11,1.2,1.29,1.38,1.47,1.59,1.73],[0.5,0.56,0.61,0.66,0.7,0.75,0.8,0.87,0.98],[1.07,1.21,1.31,1.39,1.47,1.56,1.65,1.76,1.9]]},"m":{"53":[[1.13,1.31,1.44,1.55,1.64,1.76,1.89,2.05,2.27],[0.76,0.85,0.94,1.0,1.08,1.15,1.23,1.34,1.51],[1.55,1.74,1.88,2.0,2.12,2.25,2.38,2.52,2.77]],"59":[[1.46,1.7,1.86,2.02,2.18,2.34,2.5,2.68,2.95],[1.03,1.19,1.31,1.43,1.54,1.66,1.79,1.97,2.29],[1.9,2.17,2.38,2.55,2.71,2.87,3.06,3.24,3.49]],"66":[[1.59,1.84,2.02,2.17,2.3,2.43,2.58,2.73,2.95],[1.09,1.25,1.37,1.47,1.56,1.65,1.76,1.88,2.06],[2.03,2.31,2.5,2.66,2.8,2.93,3.08,3.24,3.47]],"74":[[1.69,1.93,2.08,2.21,2.33,2.45,2.57,2.71,2.91],[1.15,1.3,1.41,1.5,1.58,1.66,1.75,1.86,2.01],[2.1,2.35,2.51,2.64,2.77,2.89,3.02,3.17,3.38]],"83":[[1.71,1.92,2.06,2.18,2.29,2.39,2.51,2.64,2.83],[1.16,1.3,1.4,1.48,1.56,1.64,1.72,1.82,1.96],[2.08,2.3,2.44,2.56,2.68,2.79,2.91,3.05,3.24]],"93":[[1.66,1.86,2.0,2.1,2.2,2.3,2.41,2.54,2.72],[1.14,1.27,1.36,1.44,1.52,1.59,1.67,1.76,1.89],[1.99,2.19,2.32,2.44,2.54,2.64,2.75,2.88,3.06]],"105":[[1.58,1.77,1.9,2.0,2.1,2.2,2.3,2.43,2.59],[1.09,1.22,1.31,1.39,1.46,1.54,1.61,1.7,1.83],[1.86,2.05,2.18,2.28,2.38,2.48,2.58,2.7,2.87]],"120":[[1.47,1.66,1.78,1.89,1.98,2.07,2.17,2.28,2.45],[1.02,1.16,1.26,1.33,1.4,1.47,1.54,1.63,1.75],[1.69,1.87,2.0,2.1,2.18,2.27,2.37,2.49,2.64]],"120+":[[1.25,1.45,1.58,1.68,1.78,1.88,1.97,2.09,2.24],[0.87,1.01,1.11,1.19,1.26,1.33,1.4,1.48,1.59],[1.38,1.56,1.7,1.8,1.89,1.98,2.08,2.18,2.33]]}};
+function x112() { if (!state.x112 || typeof state.x112 !== "object" || Array.isArray(state.x112)) state.x112 = {}; return state.x112; }
+function x112get() { const s = state && state.x112; return s && typeof s === "object" && !Array.isArray(s) ? s : {}; }
+function ymd112(t) { return localYmd(t == null ? new Date() : new Date(t)); }
+function k112(n) { return String(n || "").trim().toLowerCase(); }
+function planKey112(c) { return c ? "c:" + c.id : String(state.plan || ""); }
+/* ---------- loadable weights ---------- */
+function mstep112() { const s = x112get().mstep; const u = isMetric() ? "kg" : "lb"; const v = s && Number(s[u]); return v > 0 ? v : (u === "kg" ? 2.5 : 5); }
+function loadKind112(name) {
+  const l = k112(name);
+  if (/kettlebell/.test(l)) return "kb";
+  if (/dumbbell|\bdb\b/.test(l)) return "db";
+  const need = eqNeeds108(name);
+  if (need.length === 1 && need[0] === "mc") return "mc";
+  if (isBarbell(name) || /barbell|ez-bar|trap bar|landmine|smith/.test(l)) return "bb";
+  if (need.indexOf("mc") >= 0) return "mc";
+  return "free";
+}
+/* lb in, lb out. dir: -1 down, 0 nearest, +1 up. Returns null when nothing loadable (e.g. below the empty bar). */
+function snap112(name, lb, dir) {
+  lb = Number(lb) || 0; dir = dir || 0;
+  const met = isMetric(), u = met ? "kg" : "lb", v = met ? lb * LB_KG : lb;
+  const kind = loadKind112(name);
+  const toLb = x => met ? x / LB_KG : x;
+  if (kind === "bb") {
+    const bar = barWeight(u), plates = ownedPlates(u);
+    if (v < bar - 1e-9) return dir < 0 ? null : toLb(bar);
+    const r = plateLoad(v, u);
+    let tot = r.total;
+    if (dir < 0 && tot > v + 1e-6) { const smallest = plates.length ? plates[plates.length - 1] : 0; if (!smallest) return toLb(bar); const r2 = plateLoad(Math.max(bar, v - smallest), u); tot = r2.total > v + 1e-6 ? bar : r2.total; }
+    if (dir > 0 && tot < v - 1e-6) { const smallest = plates.length ? plates[plates.length - 1] : 0; if (smallest) tot = plateLoad(v + smallest, u).total; }
+    return toLb(tot);
+  }
+  if (kind === "kb") {
+    const kg = lb * LB_KG; let best = null;
+    KB207.forEach(b => { if (dir < 0 ? b <= kg + 1e-6 : dir > 0 ? b >= kg - 1e-6 : true) { if (best == null || Math.abs(b - kg) < Math.abs(best - kg)) best = b; } });
+    return best == null ? null : best / LB_KG;
+  }
+  const step = kind === "mc" ? mstep112() : (met ? 2.5 : 5);
+  const q = v / step;
+  const n = dir < 0 ? Math.floor(q + 1e-9) : dir > 0 ? Math.ceil(q - 1e-9) : Math.round(q);
+  if (n <= 0) return dir < 0 ? null : toLb(step);
+  return toLb(n * step);
+}
+function step112(name, lb, up) { const s = snap112(name, Number(lb) + (up ? 0.01 : -0.01), up ? 1 : -1); return s; }
+/* ---------- history (sets in lb) ---------- */
+function sets112(l) {
+  if (!l) return [];
+  if (l.sets215 && l.sets215.length) return l.sets215.map(s => ({ name: s.name, w: Number(s.w) || 0, reps: Number(s.reps) || 0, metric: s.metric || "", rate: s.rate112 || "" }));
+  const out = [];
+  (l.lifts || []).forEach(g => { const w = Number(g.w) || 0; const m = g.metric || ""; (g.reps || []).forEach(r => out.push({ name: g.name, w: g.unit === "kg" ? w / LB_KG : (g.unit === "lb" ? w : 0), reps: Number(r) || 0, metric: m, rate: "" })); });
+  return out;
+}
+function hist112(name, skipDeload) {
+  const k = k112(name), out = [];
+  let logs = []; try { logs = allLogs(); } catch (e) { logs = state.logs || []; }
+  logs.forEach(l => { if (!l || !l.t || (skipDeload && l.deload112)) return; const s = sets112(l).filter(x => k112(x.name) === k && x.w > 0 && x.reps >= 1); if (s.length) out.push({ t: l.t, sets: s }); });
+  return out.sort((a, b) => b.t - a.t);
+}
+/* next working weight (lb) for target reps from the 1.12 rule above; null without usable history */
+function e1Next112(name, target) {
+  const h = hist112(name, true);
+  if (!h.length) return null;
+  const last = h[0].sets;
+  const lastW = last[last.length - 1].w;
+  const rated = last.filter(s => s.rate); const rate = rated.length ? rated[rated.length - 1].rate : "";
+  target = Math.max(1, Math.round(Number(target) || 1));
+  if (target > 12) { if (rate === "easy") return step112(name, lastW, true) || lastW; if (rate === "hard") return step112(name, lastW, false) || lastW; return snap112(name, lastW, 0) || lastW; }
+  let best = 0; last.forEach(s => { best = Math.max(best, e1rm215(s.w, s.reps)); });
+  if (!(best > 0)) return null;
+  const adj = rate === "easy" ? 1.025 : rate === "hard" ? 0.975 : 1;
+  let w = best * adj / (target === 1 ? 1 : (1 + target / 30));
+  w = Math.min(lastW * 1.1, Math.max(lastW * 0.9, w));
+  return snap112(name, w, 0) || lastW;
+}
+function e1On112(c) { const s = x112get().e1 || {}; const k = planKey112(c); if (s[k] != null) return !!s[k]; return !!(c && c.split112); }
+/* ---------- scheduled deload ---------- */
+function deload112(c) { const d = (x112get().deload || {})[planKey112(c)]; if (!d || !d.from || !d.to) return null; const t = ymd112(); return t >= d.from && t <= d.to ? d : null; }
+const buildCustomItems_112 = buildCustomItems;
+buildCustomItems = function (c, day) {
+  if (day && day.auto112 && c && c.split112) { try { day.exercises = gen112(c, day, true); } catch (e) {} }
+  const items = buildCustomItems_112.apply(this, arguments) || [];
+  try {
+    const dl = deload112(c), e1 = e1On112(c), cache = {};
+    items.forEach(it => {
+      const isW = it.kind === "weight" || it.metric === "weight";
+      if (!isW) return;
+      if (e1 && !it.pct && !it.lift && !dl) { const key = it.name + "|" + it.target; if (!(key in cache)) cache[key] = e1Next112(it.name, it.target); if (cache[key] > 0) { it.w = cache[key]; it.wTarget = cache[key]; it.e1112 = 1; } }
+      if (dl && Number(it.w) > 0) { const w = snap112(it.name, Number(it.w) * (Number(dl.pct) || 0.6), -1); if (w != null) { it.w = w; it.wTarget = w; } it.dl112 = 1; }
+    });
+  } catch (e) {}
+  return items;
+};
+/* ---------- the set screen: rating, drop set, swap ---------- */
+const RATE112 = [["easy", "Easy"], ["ideal", "Ideal"], ["hard", "Hard"]];
+function swaps112(item) {
+  const mm = muscles217(item.name); if (!mm || !mm.p || !mm.p.length) return [];
+  const main = mm.p[0], isW = item.kind === "weight" || item.metric === "weight", k = k112(item.name);
+  const pref = (SUB108[item.name] || []).map(k112);
+  const out = [];
+  EX219.forEach(e => {
+    const n = e[0]; if (k112(n) === k) return;
+    const r = allow225(n); if (!r || !(r.mets.includes("weight") || r.mets.includes("reps"))) return;
+    if (!e[1].some(cat => STRENGTH225.includes(cat))) return;
+    const m2 = muscles217(n); if (!m2 || !m2.p || m2.p[0] !== main) return;
+    if (!eqOk108(n)) return;
+    const w = r.mets.includes("weight");
+    out.push({ n, w, pr: pref.indexOf(k112(n)) >= 0 ? pref.indexOf(k112(n)) : 99, h: hist112(n).length ? 0 : 1, same: w === isW ? 0 : 1 });
+  });
+  return out.sort((a, b) => a.pr - b.pr || a.same - b.same || a.h - b.h || a.n.localeCompare(b.n)).slice(0, 12);
+}
+function ov112(id, html) {
+  const old = document.getElementById(id); if (old) old.remove();
+  const d = document.createElement("div"); d.id = id; d.className = "ov112"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+  d.innerHTML = `<div class="ovb112 card">${html}</div>`; document.body.appendChild(d); tr112(d); return d;
+}
+function swapTo112(name) {
+  if (!session || !session.items) return;
+  const cur = session.items[session.i]; if (!cur) return;
+  const old = cur.name, r = allow225(name), w = !!(r && r.mets.includes("weight"));
+  for (let j = session.i; j < session.items.length; j++) {
+    const it = session.items[j]; if (it.name !== old) continue;
+    it.sw112 = it.sw112 || old; it.name = name;
+    if (!w) { it.kind = "bw"; it.metric = "reps"; it.w = 0; it.wTarget = 0; continue; }
+    it.kind = "weight"; it.metric = "weight"; delete it.pct; delete it.lift;
+    const nx = e1Next112(name, it.target);
+    const first = loadKind112(name) === "bb" ? barWeightLb() : snap112(name, 0.01, 1);
+    it.w = nx > 0 ? nx : (first || 0); it.wTarget = it.w;
+  }
+  session.reps = session.items[session.i].target;
+  saveSession(); renderCustomSet();
+  toast215(esc(old) + " → " + esc(name), 2500);
+}
+const renderCustomSet_112 = renderCustomSet;
+renderCustomSet = function () {
+  renderCustomSet_112.apply(this, arguments);
+  try {
+    if (screen !== "cset" || !session || !session.items) return;
+    const item = session.items[session.i]; if (!item) return;
+    const c = customPlan();
+    if (isMil(c)) return;
+    const m = metricFor(item.name, item.metric);
+    const isW = (item.kind === "weight" || m === "weight") && Number(item.w) > 0;
+    const card = document.querySelector("#app .sesscard"); if (!card) return;
+    const tags = [];
+    if (item.dl112) tags.push(`<span class="tag tag112">Deload</span>`);
+    if (item.drop112) tags.push(`<span class="tag tag112">Drop set</span>`);
+    if (item.sw112) tags.push(`<span class="note">Swapped from ${esc(item.sw112)}</span>`);
+    if (item.e1112 && !item.drop112) tags.push(`<span class="note">Weight from your estimated 1RM</span>`);
+    const mm = muscles217(item.name);
+    const canSwap = mm && mm.p && mm.p.length;
+    const dropW = isW && !item.dl112 ? snap112(item.name, Number(item.w) * 0.8, -1) : null;
+    const showDrop = dropW != null && dropW < Number(item.w) - 1e-6 && (m === "weight" || item.kind === "weight");
+    card.insertAdjacentHTML("beforeend", `<div class="row112" id="tools112">${tags.join(" ")}<div class="btn-row" style="flex-wrap:wrap">${canSwap ? `<button class="btn ghost chip" id="swap112">Swap exercise</button>` : ""}${showDrop ? `<button class="btn ghost chip" id="drop112" aria-label="Add a drop set at ${showWeight(dropW)} ${weightUnit()}">Add drop set · ${showWeight(dropW)} ${weightUnit()}</button>` : ""}</div></div>`);
+    if (e1On112(c) && (m === "weight" || m === "reps")) {
+      const cur = session.rate112 || "";
+      const fin = document.getElementById("finishset");
+      const row = fin && (fin.closest(".btn-row") || fin);
+      const h = `<div id="rate112" style="margin:8px 0 4px"><div class="note" style="margin-bottom:4px">How did this set feel? (sets the next weight)</div><div class="chiprow" role="group" aria-label="Set rating" style="gap:6px">${RATE112.map(r => `<button class="btn ${cur === r[0] ? "primary" : "ghost"} chip" data-rate112="${r[0]}" aria-pressed="${cur === r[0]}">${r[1]}</button>`).join("")}</div></div>`;
+      const rpe = document.getElementById("rpe215");
+      if (rpe) rpe.insertAdjacentHTML("beforebegin", h); else if (row) row.insertAdjacentHTML("beforebegin", h);
+      document.querySelectorAll("[data-rate112]").forEach(b => b.onclick = () => {
+        const v = b.getAttribute("data-rate112"); session.rate112 = session.rate112 === v ? "" : v;
+        document.querySelectorAll("[data-rate112]").forEach(o => { const on = o.getAttribute("data-rate112") === session.rate112; o.classList.toggle("primary", on); o.classList.toggle("ghost", !on); o.setAttribute("aria-pressed", on ? "true" : "false"); });
+        try { saveSession(); } catch (e) {}
+      });
+    }
+    const fin = document.getElementById("finishset");
+    if (fin && !fin.wrap112) {
+      const o = fin.onclick; fin.wrap112 = 1;
+      fin.onclick = function (ev) {
+        const sess = session, n0 = sess && sess.log ? sess.log.length : 0, it = sess && sess.items ? sess.items[sess.i] : null, rate = sess ? sess.rate112 : "";
+        if (sess) sess.rate112 = "";
+        const r = o ? o.call(this, ev) : undefined;
+        if (sess && sess.log && sess.log.length > n0) { const x = sess.log[n0]; if (rate) x.rate112 = rate; if (it && it.drop112) x.drop112 = 1; if (it && it.sw112) x.sw112 = it.sw112; if (it && it.dl112) x.dl112 = 1; }
+        return r;
+      };
+    }
+    const sw = document.getElementById("swap112");
+    if (sw) sw.onclick = () => {
+      const L = swaps112(item);
+      const d = ov112("swapOv112", `<div class="tag">Swap ${esc(item.name)}</div><p class="note">Same main muscle (${esc(MGN217[mm.p[0]] || "")}), from the exercise library, with your equipment. Changes the rest of this exercise's sets today only; your plan stays the same.</p>${L.length ? L.map(x => `<button class="btn ghost" data-sw112="${esc(x.n)}" style="text-align:left">${esc(x.n)}<span class="note"> · ${x.w ? "weighted" : "bodyweight"}${x.h ? "" : " · you've done it before"}</span></button>`).join("") : `<p class="note">No other library exercise matches this muscle and your equipment.</p>`}<div class="btn-row"><button class="btn ghost" id="swClose112">Cancel</button></div>`);
+      d.querySelectorAll("[data-sw112]").forEach(b => b.onclick = () => { d.remove(); swapTo112(b.getAttribute("data-sw112")); });
+      d.querySelector("#swClose112").onclick = () => d.remove();
+      const f = d.querySelector("button"); if (f) f.focus();
+    };
+    const dr = document.getElementById("drop112");
+    if (dr) dr.onclick = () => {
+      const nx = Object.assign({}, item, { w: dropW, wTarget: dropW, amrap: true, drop112: 1 });
+      delete nx.e1112; delete nx.rest207;
+      session.items.splice(session.i + 1, 0, nx);
+      saveSession(); renderCustomSet();
+      toast215("Drop set added after this set: " + showWeight(dropW) + " " + weightUnit() + ", as many reps as you can", 3000);
+    };
+    tr112(document.getElementById("app"));
+  } catch (e) {}
+};
+/* completion: ratings, drop/deload marks on the saved log; a deload session doesn't move the plan's weights */
+const completeCustom_112 = completeCustom;
+completeCustom = function () {
+  const sess = session, before = state.logs && state.logs[0];
+  const c = customPlan();
+  const dl = !!(sess && sess.items && sess.items.some(it => it.dl112));
+  const snap = dl && c ? JSON.stringify(c) : null;
+  const r = completeCustom_112.apply(this, arguments);
+  try {
+    const e = state.logs && state.logs[0];
+    if (e && e !== before && sess) {
+      if (dl) e.deload112 = 1;
+      if (e.sets215 && sess.log && e.sets215.length === sess.log.length) sess.log.forEach((x, i) => { const s = e.sets215[i]; if (!s) return; if (x.rate112) s.rate112 = x.rate112; if (x.drop112) s.drop112 = 1; });
+      if (snap) { const live = (state.customs || []).find(q => q.id === c.id); if (live) { const old = JSON.parse(snap); const keep = { next: live.next, rep: live.rep, finished: live.finished }; Object.keys(live).forEach(k => delete live[k]); Object.assign(live, old, keep); } }
+      xpAdd112(e);
+      save();
+    }
+  } catch (er) {}
+  return r;
+};
+/* ---------- recovery ---------- */
+function recovery112(now) {
+  now = now || Date.now();
+  const pts = {}, last = {}; MG217.forEach(g => { pts[g] = 0; last[g] = 0; });
+  logsWithPlan217().forEach(({ l, id }) => {
+    exSets217(l, id).forEach(s => {
+      if (!s || !(Number(s.reps) > 0)) return;
+      const mm = muscles217(s.name); if (!mm || mm.none) return;
+      mm.p.concat(mm.s).forEach(g => { if (l.t > last[g]) last[g] = l.t; });
+      const h = (now - l.t) / 36e5; if (h < 0 || h >= 72) return;
+      const f = 1 - h / 72;
+      mm.p.forEach(g => { pts[g] += 10 * f; });
+      mm.s.forEach(g => { pts[g] += 5 * f; });
+    });
+  });
+  const out = {}; MG217.forEach(g => { out[g] = { rec: Math.max(0, Math.round(100 - pts[g])), last: last[g] }; });
+  return out;
+}
+function recBar112(g, r) { return `<div class="rec112"><span>${esc(MGN217[g])}</span><span class="recb112" aria-hidden="true"><i style="width:${r.rec}%"></i></span><b>${r.rec}%</b></div>`; }
+/* recovered enough (80%+) and longest without work, fewer sets this week first on ties */
+function recSuggest112(n, excl) {
+  const r = recovery112(), wk = muscleWeek217(0).v, ex = excl || [];
+  return MG217.filter(g => r[g].rec >= 80 && ex.indexOf(g) < 0).sort((a, b) => (r[a].last || 0) - (r[b].last || 0) || (wk[a] || 0) - (wk[b] || 0)).slice(0, n || 3);
+}
+/* ---------- strength score ---------- */
+const SS_LIFTS112 = [["sq", "Squat", ["barbell squat", "squat", "back squat"]], ["bp", "Bench press", ["bench press", "pause bench press", "bench"]], ["dl", "Deadlift", ["deadlift", "sumo deadlift"]]];
+function ssClass112(sex, kg, age) {
+  const lim = sex === "f" ? [43, 47, 52, 57, 63, 69, 76, 84] : [53, 59, 66, 74, 83, 93, 105, 120];
+  const junior = Number(age) <= 23;
+  for (let i = 0; i < lim.length; i++) { if (i === 0 && !junior) continue; if (kg <= lim[i]) return String(lim[i]); }
+  return lim[lim.length - 1] + "+";
+}
+function pct112(ratio, dec) {
+  if (ratio < dec[0]) return { p: 10, txt: "below the 10th" };
+  if (ratio >= dec[8]) return { p: 90, txt: "90th or above" };
+  for (let i = 0; i < 8; i++) if (ratio < dec[i + 1]) { const p = 10 * (i + 1) + 10 * (ratio - dec[i]) / (dec[i + 1] - dec[i]); return { p, txt: Math.round(p) + "th" }; }
+  return { p: 90, txt: "90th" };
+}
+function strength112() {
+  const sex = state.sex, kg = Number(state.weight);
+  if (!(sex === "m" || sex === "f") || !(kg > 0)) return { need: true };
+  const cls = ssClass112(sex, kg, state.age), T = STD112[sex] && STD112[sex][cls];
+  if (!T) return { need: true };
+  const since = Date.now() - 365 * 864e5;
+  const lifts = SS_LIFTS112.map((L, i) => {
+    let best = 0, name = "";
+    L[2].forEach(n => hist112(n, true).forEach(h => { if (h.t < since) return; h.sets.forEach(s => { const e = e1rm215(s.w, s.reps); if (e > best) { best = e; name = s.name; } }); }));
+    if (!(best > 0)) return { id: L[0], label: L[1], none: true };
+    const ratio = best * LB_KG / kg, pc = pct112(ratio, T[i]);
+    return { id: L[0], label: L[1], e1: best, ratio, pc, name };
+  });
+  const have = lifts.filter(x => !x.none);
+  const score = have.length ? Math.round(have.reduce((a, x) => a + x.pc.p, 0) / have.length) : null;
+  return { cls, sex, kg, lifts, score };
+}
+function ssMuscles112(S) {
+  const by = {}; MG217.forEach(g => { by[g] = []; });
+  S.lifts.forEach(L => { if (L.none) return; const mm = muscles217(L.id === "sq" ? "Barbell squat" : L.id === "bp" ? "Bench press" : "Deadlift"); (mm && mm.p || []).forEach(g => by[g].push(L)); });
+  return by;
+}
+const SS_SRC112 = `van den Hoek et al. (2024), J Sci Med Sport, doi:10.1016/j.jsams.2024.07.005, Tables 5 and 6 (CC BY 4.0)`;
+function ssCard112() {
+  const S = strength112();
+  if (S.need) return `<div class="card" id="ss112"><div class="tag">Strength Score</div><p class="note">Add your sex and body weight in Settings › Your numbers to see it.</p></div>`;
+  const by = ssMuscles112(S);
+  const unit = weightUnit();
+  return `<div class="card" id="ss112"><div class="tag">Strength Score</div>
+    ${S.score == null ? `<p class="note">Log a barbell squat, bench press or deadlift (12 reps or fewer) to get a score.</p>` : `<div class="row" style="margin-top:6px"><div class="stat"><b>${S.score}</b><span>of 100</span></div></div>`}
+    <p class="note">Your estimated 1RM ÷ body weight, as a percentile among drug-tested, unequipped powerlifting competition entries of your sex in the ${esc(S.cls)} kg class. The score is the average of the lifts you have (best in the last 12 months, deloads left out). Percentiles under the 10th count as 10 and over the 90th as 90.</p>
+    ${S.lifts.map(L => `<p class="note"><b>${esc(L.label)}</b> · ${L.none ? "not logged yet" : `${showWeight(L.e1)} ${unit} est. 1RM (${esc(L.name)}) · ${L.ratio.toFixed(2)} × body weight · ${esc(L.pc.txt)} percentile`}</p>`).join("")}
+    <details class="det112"><summary>By muscle</summary>${MGP218.map(([head, gs]) => `<p class="note" style="margin-top:6px"><b>${esc(hd112(head))}</b></p>` + gs.map(g => `<p class="note">${esc(MGN217[g])}: ${by[g].length ? Math.round(by[g].reduce((a, L) => a + L.pc.p, 0) / by[g].length) + " (" + by[g].map(L => L.label).join(", ") + ")" : "no published standard"}</p>`).join("")).join("")}<p class="note">Muscles count only for lifts where they are a main muscle in the app's muscle list.</p></details>
+    <p class="note">Source: ${esc(SS_SRC112)}. Competition lifts were judged to strict rules; your numbers are estimates from logged sets.</p></div>`;
+}
+/* ---------- muscle splits (generator) ---------- */
+function libFor112(g) {
+  return EX219.filter(e => {
+    const r = allow225(e[0]); if (!r || !(r.mets.includes("weight") || r.mets.includes("reps"))) return false;
+    if (!e[1].some(cat => STRENGTH225.includes(cat)) || e[1].indexOf("FB") >= 0 || e[1].indexOf("SM") >= 0) return false;
+    const mm = muscles217(e[0]); return mm && mm.p && mm.p[0] === g && eqOk108(e[0]);
+  }).map(e => e[0]);
+}
+function gen112(c, day, fresh) {
+  const sp = c.split112 || {}, excl = sp.exclude || [], focus = sp.focus || [];
+  let mus = (day.auto112 ? recSuggest112(3, excl) : (day.mus112 || [])).filter(g => excl.indexOf(g) < 0);
+  focus.forEach(g => { if (day.auto112 && mus.indexOf(g) < 0 && excl.indexOf(g) < 0 && recovery112()[g].rec >= 60) mus.push(g); });
+  const per = Math.max(1, Math.min(3, Number(sp.per) || 2));
+  const used = {}, out = [];
+  mus.forEach(g => {
+    const n = per + (focus.indexOf(g) >= 0 ? 1 : 0);
+    const L = libFor112(g).filter(x => !used[x]);
+    const pref = Object.keys(SUB108);
+    L.sort((a, b) => (hist112(b).length ? 1 : 0) - (hist112(a).length ? 1 : 0) || (pref.indexOf(a) < 0 ? 1 : 0) - (pref.indexOf(b) < 0 ? 1 : 0) || ((muscles217(b).p.length) - (muscles217(a).p.length)) || a.localeCompare(b));
+    L.slice(0, n).forEach(name => {
+      used[name] = 1;
+      const r = allow225(name), w = r.mets.includes("weight");
+      const reps = w ? 8 : 10;
+      let weight = 0;
+      if (w) { const nx = e1Next112(name, reps); weight = nx > 0 ? nx : (loadKind112(name) === "bb" ? barWeightLb() : (snap112(name, 0.01, 1) || 0)); }
+      out.push({ name, kind: w ? "weight" : "bw", metric: w ? "weight" : "reps", sets: 3, reps, weight, g112: g });
+    });
+  });
+  return out;
+}
+let split112 = null;
+function renderSplit112() {
+  const d = split112 || (split112 = { name: "", n: 3, per: 2, focus: [], exclude: [], days: [] });
+  while (d.days.length < d.n) d.days.push({ type: "mus", mus: [], src: "" });
+  d.days.length = d.n;
+  const srcs = []; (state.customs || []).forEach(c => (c.days || []).forEach((dd, i) => { if ((dd.exercises || []).length && !c.split112) srcs.push([c.id + "|" + i, c.name + " · " + (dd.name || "Day " + (i + 1))]); }));
+  const chips = (sel, attr, i) => MG217.map(g => `<button class="btn ${sel.indexOf(g) >= 0 ? "primary" : "ghost"} chip" data-${attr}="${g}"${i != null ? ` data-i="${i}"` : ""} aria-pressed="${sel.indexOf(g) >= 0}">${esc(MGN217[g])}</button>`).join("");
+  $(`<div class="top"><button class="iconbtn" id="spBack" aria-label="Back">←</button><div style="flex:1"><div class="kicker">New plan</div><h1 class="title">Muscle split</h1></div></div>
+    <div class="card"><label for="spName">Plan name</label><input id="spName" value="${esc(d.name)}" placeholder="e.g. My split" />
+      <label for="spN" style="margin-top:10px">Days in the split (1–7)</label><input id="spN" type="number" min="1" max="7" value="${d.n}" />
+      <label for="spPer" style="margin-top:10px">Exercises per muscle (1–3)</label><input id="spPer" type="number" min="1" max="3" value="${d.per}" />
+      <p class="note">Each day is either muscles you name (the app picks library exercises that fit My equipment, starting from your history), the most recovered muscles (picked when you start), or a copy of a workout you already saved. Olympic and strongman lifts are never picked. A lift you have never logged starts at the empty bar or the smallest step: set your own weight on the first set.</p></div>
+    ${d.days.map((x, i) => `<div class="card"><div class="tag">Day ${i + 1}</div><div class="seg" role="group" aria-label="Day ${i + 1} type"><button data-dt="${i}|mus" aria-pressed="${x.type === "mus"}">Muscles</button><button data-dt="${i}|auto" aria-pressed="${x.type === "auto"}">Recovered</button><button data-dt="${i}|copy" aria-pressed="${x.type === "copy"}"${srcs.length ? "" : " disabled"}>Saved workout</button></div>
+      ${x.type === "mus" ? `<div class="chiprow" style="flex-wrap:wrap;gap:6px;margin-top:8px">${chips(x.mus, "dm", i)}</div>` : x.type === "auto" ? `<p class="note">Picks 3 muscles that are at least 80% recovered and have gone longest without work.</p>` : `<label for="dsrc${i}">Workout</label><select id="dsrc${i}" data-src="${i}"><option value="">Choose…</option>${srcs.map(s => `<option value="${esc(s[0])}"${s[0] === x.src ? " selected" : ""}>${esc(s[1])}</option>`).join("")}</select>`}</div>`).join("")}
+    <div class="card"><div class="tag">Focus (up to 2)</div><p class="note">Focus muscles get one more exercise wherever they appear.</p><div class="chiprow" style="flex-wrap:wrap;gap:6px">${chips(d.focus, "fo")}</div>
+      <div class="tag" style="margin-top:12px">Leave out (up to 4)</div><p class="note">Never picked on Muscles or Recovered days. Saved workouts you copy are kept as they are.</p><div class="chiprow" style="flex-wrap:wrap;gap:6px">${chips(d.exclude, "xo")}</div></div>
+    <p class="note warnline" id="spMsg" aria-live="polite"></p>
+    <div class="btn-row"><button class="btn primary" id="spSave">Save plan</button></div>`);
+  const rd = () => { d.name = document.getElementById("spName").value; };
+  document.getElementById("spBack").onclick = () => { split112 = null; screen = "plans"; render(); };
+  document.getElementById("spN").onchange = e => { rd(); d.n = Math.max(1, Math.min(7, Number(e.target.value) || 1)); renderSplit112(); };
+  document.getElementById("spPer").onchange = e => { d.per = Math.max(1, Math.min(3, Number(e.target.value) || 2)); };
+  document.querySelectorAll("[data-dt]").forEach(b => b.onclick = () => { rd(); const [i, t] = b.getAttribute("data-dt").split("|"); d.days[i].type = t; renderSplit112(); });
+  const tog = (arr, g, max) => { const i = arr.indexOf(g); if (i >= 0) arr.splice(i, 1); else if (!max || arr.length < max) arr.push(g); else return false; return true; };
+  document.querySelectorAll("[data-dm]").forEach(b => b.onclick = () => { rd(); tog(d.days[b.getAttribute("data-i")].mus, b.getAttribute("data-dm")); renderSplit112(); });
+  document.querySelectorAll("[data-fo]").forEach(b => b.onclick = () => { rd(); const g = b.getAttribute("data-fo"); if (d.exclude.indexOf(g) >= 0 || !tog(d.focus, g, 2)) { document.getElementById("spMsg").textContent = d.exclude.indexOf(g) >= 0 ? "That muscle is left out." : "Up to 2 focus muscles."; return; } renderSplit112(); });
+  document.querySelectorAll("[data-xo]").forEach(b => b.onclick = () => { rd(); const g = b.getAttribute("data-xo"); if (d.focus.indexOf(g) >= 0 || !tog(d.exclude, g, 4)) { document.getElementById("spMsg").textContent = d.focus.indexOf(g) >= 0 ? "That muscle is a focus muscle." : "Up to 4 muscles can be left out."; return; } renderSplit112(); });
+  document.querySelectorAll("[data-src]").forEach(s => s.onchange = () => { d.days[s.getAttribute("data-src")].src = s.value; });
+  document.getElementById("spSave").onclick = () => {
+    rd();
+    const msg = document.getElementById("spMsg");
+    const bad = d.days.findIndex(x => (x.type === "mus" && !x.mus.filter(g => d.exclude.indexOf(g) < 0).length) || (x.type === "copy" && !x.src));
+    if (bad >= 0) { msg.textContent = "Day " + (bad + 1) + ": pick at least one muscle (not left out) or a workout."; return; }
+    const id = "sp" + Date.now();
+    const c = { id, name: (d.name || "").trim() || "Muscle split", next: 0, started: true, split112: { per: d.per, focus: d.focus.slice(), exclude: d.exclude.slice() }, days: [] };
+    d.days.forEach((x, i) => {
+      if (x.type === "copy") { const [cid, di] = x.src.split("|"); const src = (state.customs || []).find(q => q.id === cid); const sd = src && src.days[Number(di)]; c.days.push({ name: (sd && sd.name) || "Day " + (i + 1), exercises: JSON.parse(JSON.stringify((sd && sd.exercises) || [])) }); return; }
+      const day = x.type === "auto" ? { name: "Recovered muscles", auto112: 1, exercises: [] } : { name: x.mus.map(g => MGN217[g]).join(", "), mus112: x.mus.slice(), exercises: [] };
+      day.exercises = gen112(c, day, true);
+      if (!day.exercises.length && !day.auto112) day.exercises = [];
+      c.days.push(day);
+    });
+    if (c.days.some(dd => !dd.auto112 && !dd.exercises.length)) { msg.textContent = "No library exercise fits one of the days with your equipment. Change the muscles or Settings › Workout › My equipment."; return; }
+    state.customs = state.customs || []; state.customs.push(c);
+    state.homePlans = state.homePlans || []; state.homePlans.push("c:" + id);
+    split112 = null; usePlan("c:" + id); screen = "today"; render();
+  };
+}
+/* auto days need exercises for the Today preview */
+function autoFill112(c) { if (!c || !c.split112) return; (c.days || []).forEach(d => { if (d.auto112 && !(d.exercises || []).length) d.exercises = gen112(c, d, true); }); }
+/* ---------- streak freezes ---------- */
+function fz112() { const x = x112(); if (!x.fz || typeof x.fz !== "object") x.fz = { start: ymd112().slice(0, 7), used: [] }; if (!Array.isArray(x.fz.used)) x.fz.used = []; return x.fz; }
+function fzFrozen112() { const x = x112get(); const o = {}; ((x.fz && x.fz.used) || []).forEach(u => { if (u && u.day) o[u.day] = 1; }); return o; }
+function fzAvail112() {
+  const f = x112get().fz; const start = f && f.start ? f.start : ymd112().slice(0, 7);
+  const now = ymd112().slice(0, 7), used = (f && f.used) || [];
+  let bank = 0, y = Number(start.slice(0, 4)), m = Number(start.slice(5, 7));
+  for (let g = 0; g < 1200; g++) {
+    const key = y + "-" + String(m).padStart(2, "0");
+    bank = Math.min(2, bank + 1);
+    bank -= used.filter(u => String(u.on || "").slice(0, 7) === key).length;
+    bank = Math.max(0, bank);
+    if (key >= now) break;
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  return bank;
+}
+function fzMissed112() {
+  const seen = logDays207(), fr = fzFrozen112(), out = [];
+  const keys = Object.keys(seen).sort(); if (!keys.length) return out;
+  for (let i = 1; i <= 7; i++) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); const k = localYmd(d); if (k < keys[0]) break; if (scheduledOn(d) && !seen[k] && !fr[k]) out.push(k); }
+  return out;
+}
+/* same as 1.11, except that a frozen day is a rest day */
+streaks207 = function () {
+  const seen = logDays207(), fr = fzFrozen112();
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  let cur = 0;
+  const d = new Date(day);
+  const sch = x => scheduledOn(x) && !fr[localYmd(x)];
+  const inCal = x => sch(x) || !!seen[localYmd(x)];
+  if (sch(d) && !seen[localYmd(d)]) d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 80000; i++) { if (!inCal(d)) { d.setDate(d.getDate() - 1); continue; } if (!seen[localYmd(d)]) break; cur++; d.setDate(d.getDate() - 1); }
+  const keys = Object.keys(seen).sort();
+  let best = cur, run = 0;
+  if (keys.length) { const s = new Date(keys[0] + "T00:00:00"); for (let g = 0; g < 80000 && s <= day; g++) { const k = localYmd(s); if (inCal(s)) { if (seen[k]) { run++; best = Math.max(best, run); } else if (k !== localYmd(day)) run = 0; } s.setDate(s.getDate() + 1); } }
+  const mon = new Date(day); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const sun = new Date(mon); sun.setDate(sun.getDate() + 7);
+  const week = allLogs().filter(l => l && l.t >= mon.getTime() && l.t < sun.getTime()).length;
+  let planned = 0; for (let i = 0; i < 7; i++) { const q = new Date(mon); q.setDate(q.getDate() + i); if (scheduledOn(q)) planned++; }
+  const goal = Number(state.weekGoal) > 0 ? Number(state.weekGoal) : (planned || 3);
+  return { cur, best, week, goal };
+};
+/* ---------- XP (optional) ---------- */
+function xpAdd112() {}
+function xpTotal112() { let xp = 0; try { allLogs().forEach(l => { if (!l || !l.t) return; xp += 10 + (sets112(l).length || (Array.isArray(l.sets) ? l.sets.length : 0)); }); } catch (e) {} return xp; }
+function xpLevel112(xp) { return Math.floor((1 + Math.sqrt(1 + 4 * xp / 50)) / 2); }
+/* ---------- custom exercises: library fill ---------- */
+function cmp112(s) { return norm219(s).replace(/[^a-z0-9]/g, "").replace(/es$|s$/, ""); }
+function match112(q) {
+  const k = cmp112(q); if (!k) return null;
+  const hits = {};
+  EX219.forEach(e => { [e[0]].concat(e[5]).forEach(t => { if (cmp112(t) === k) hits[e[0]] = 1; }); });
+  const L = Object.keys(hits);
+  return L.length === 1 ? EX219_BY[L[0].toLowerCase()] : null;
+}
+const muscles217_112 = muscles217;
+muscles217 = function (name) {
+  const r = muscles217_112(name);
+  if (r && !r.guess) return r;
+  const my = (x112get().myex || {})[k112(name)];
+  if (my && my.lib && k112(my.lib) !== k112(name)) { const q = muscles217_112(my.lib); if (q) return q; }
+  if (my && Array.isArray(my.p) && my.p.length) return { p: my.p.filter(g => MGN217[g]), s: [] };
+  if (!r) { const e = match112(name); if (e) return muscles217_112(e[0]); }
+  return r;
+};
+let fill112 = null;
+const renderCustom_112 = renderCustom;
+renderCustom = function () {
+  const d = state.customDraft;
+  if (d && d.adding && d.query && !allow225(d.query) && fill112 !== d.query) {
+    const e = match112(d.query);
+    if (e) { d.kind = CUSTOM_WEIGHTED[e[0]] ? "weight" : "bw"; d.metric = exMetric219(e[0]); fill112 = d.query; }
+  }
+  renderCustom_112.apply(this, arguments);
+  try {
+    const q = document.getElementById("exQuery"); if (!q || !d) return;
+    const name = (d.query || "").trim(); if (!name) return;
+    const e = EX219_BY[name.toLowerCase()] || match112(name);
+    const cats = c => (c || []).map(x => (CAT219.find(y => y[0] === x) || [x, x])[1]).join(", ");
+    let h;
+    if (e) {
+      const mm = muscles217_112(e[0]) || { p: [], s: [] };
+      h = `<div class="card inset112" id="lib112"><div class="tag">From the exercise library${k112(e[0]) !== k112(name) ? ": " + esc(e[0]) : ""}</div><p class="note">Category: ${esc(cats(e[1]))}</p><p class="note">Main muscles: ${esc(mm.none ? "not counted" : mm.p.map(g => MGN217[g]).join(", ") || "–")}${mm.s && mm.s.length ? " · also " + esc(mm.s.map(g => MGN217[g]).join(", ")) : ""}</p><p class="note">Load and what you log are set from the library.</p></div>`;
+    } else {
+      const my = (x112get().myex || {})[k112(name)] || {};
+      h = `<div class="card inset112" id="lib112"><div class="tag">Not in the exercise library</div><p class="note">Optional: tell the app what it trains so recovery, swaps and muscle charts can count it.</p><label for="myCat112">Category</label><select id="myCat112"><option value="">Not set</option>${CAT219.map(c => `<option value="${c[0]}"${my.cat === c[0] ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select><label for="myMus112">Main muscle</label><select id="myMus112"><option value="">Not set</option>${MG217.map(g => `<option value="${g}"${my.p && my.p[0] === g ? " selected" : ""}>${esc(MGN217[g])}</option>`).join("")}</select></div>`;
+    }
+    const anchor = document.getElementById("findEx"); const row = anchor && anchor.closest(".btn-row");
+    if (row) row.insertAdjacentHTML("afterend", h);
+    const add = document.getElementById("addEx");
+    if (add) add.addEventListener("click", () => {
+      const nm = (document.getElementById("exQuery").value || "").trim(); if (!nm) return;
+      const lib = EX219_BY[nm.toLowerCase()] ? null : match112(nm);
+      let v = null;
+      if (lib) v = { lib: lib[0] };
+      else if (!EX219_BY[nm.toLowerCase()]) { const c = document.getElementById("myCat112"), m = document.getElementById("myMus112"); if (c && m && (c.value || m.value)) v = { cat: c.value || "", p: m.value ? [m.value] : [] }; }
+      if (!v) return;
+      const x = x112(); x.myex = x.myex || {}; x.myex[k112(nm)] = v; save();
+    }, true);
+  } catch (er) {}
+};
+/* ---------- screens ---------- */
+const render_112 = render;
+render = function () {
+  if (screen === "split112" && hasProfile()) {
+    document.querySelectorAll(".nav button").forEach(b => { b.classList.remove("on"); b.removeAttribute("aria-current"); });
+    renderSplit112(); tr112(); return;
+  }
+  const r = render_112.apply(this, arguments);
+  tr112();
+  return r;
+};
+const renderPlans_112 = renderPlans;
+renderPlans = function () {
+  renderPlans_112.apply(this, arguments);
+  try {
+    if (screen !== "plans" || state.planPicker || state.pickerOverview || document.getElementById("split112card")) return;
+    const app = document.getElementById("app");
+    app.insertAdjacentHTML("beforeend", `<div class="card" id="split112card"><div class="tag">Muscle split</div><p class="note">Build a 1–7 day split. A day can be muscles you name, your most recovered muscles, or a workout you already saved. Uses My equipment and your history.</p><div class="btn-row"><button class="btn ghost" id="split112go">Build a muscle split</button></div></div>`);
+    document.getElementById("split112go").onclick = () => { split112 = null; screen = "split112"; render(); window.scrollTo(0, 0); };
+  } catch (e) {}
+};
+const renderProgress_112 = renderProgress;
+renderProgress = function () {
+  renderProgress_112.apply(this, arguments);
+  try {
+    const sc = document.getElementById("streakCard");
+    if (sc && !document.getElementById("fz112")) {
+      const av = fzAvail112(), miss = fzMissed112();
+      sc.insertAdjacentHTML("beforeend", `<div id="fz112"><p class="note"><b>Streak freezes: ${av}</b> · you get 1 each month, up to 2 saved. A freeze turns one missed scheduled day from the last 7 days into a rest day, so the streak carries on (it doesn't add a day).</p>${av > 0 && miss.length ? miss.slice(0, 3).map(k => `<button class="btn ghost chip" data-fz112="${k}">Use a freeze on ${esc(fmtDate(k))}</button>`).join(" ") : ""}</div>`);
+      document.querySelectorAll("[data-fz112]").forEach(b => b.onclick = () => { if (fzAvail112() < 1) return; const f = fz112(); f.used.push({ day: b.getAttribute("data-fz112"), on: ymd112() }); save(); renderProgress(); });
+    }
+    const anchor = document.getElementById("bodyCard") || null;
+    const R = recovery112(), sug = recSuggest112(4);
+    let html = ssCard112();
+    html += `<div class="card" id="rec112"><div class="tag">Muscle recovery</div><p class="note">From the sets you logged: each set adds 10 points to its main muscles and 5 to the others, fading to 0 over 72 hours. Recovery is 100 minus the points. Under 60% means rest is recommended.</p>${MGP218.map(([head, gs]) => `<p class="note" style="margin-top:6px"><b>${esc(hd112(head))}</b></p>` + gs.map(g => recBar112(g, R[g])).join("")).join("")}
+      <div class="tag" style="margin-top:12px">Ready to train</div><p class="note">${sug.length ? "At least 80% recovered and longest without work: " + esc(sug.map(g => MGN217[g]).join(", ")) + "." : "No muscle is 80% recovered yet."}</p></div>`;
+    if (x112get().xp) { const xp = xpTotal112(), L = xpLevel112(xp), nx = 50 * (L + 1) * L; html += `<div class="card" id="xp112"><div class="tag">Level</div><div class="row" style="margin-top:6px"><div class="stat"><b>${L}</b><span>level</span></div><div class="stat"><b>${xp}</b><span>XP</span></div></div><p class="note">${nx - xp} XP to level ${L + 1}. 10 XP per workout and 1 per set. Levels don't unlock anything. Turn them off in Settings.</p></div>`; }
+    if (anchor) anchor.insertAdjacentHTML("beforebegin", html); else document.getElementById("app").insertAdjacentHTML("beforeend", html);
+  } catch (e) {}
+};
+const renderCustomToday_112 = renderCustomToday;
+renderCustomToday = function () {
+  const c = customPlan();
+  try { autoFill112(c); } catch (e) {}
+  renderCustomToday_112.apply(this, arguments);
+  try {
+    if (!c || !c.days || !c.days.length || document.getElementById("rest112")) return;
+    const day = c.days[(Number(c.next) || 0) % c.days.length];
+    const first = document.querySelector("#app .card"); if (!first) return;
+    const dl = deload112(c); let h = "";
+    if (dl) h += `<div class="card" id="dl112"><div class="tag tag112">Deload</div><p class="note">Scheduled deload until ${esc(fmtDate(dl.to))}: weights at ${Math.round((Number(dl.pct) || 0.6) * 100)}%, rounded down to what you can load. Deload sessions don't raise the plan's weights or count toward the Strength Score.</p></div>`;
+    const R = recovery112(), low = {};
+    dayExercises(c, day).forEach(ex => { const mm = muscles217(ex.name); (mm && mm.p || []).forEach(g => { if (R[g].rec < 60) low[g] = R[g].rec; }); });
+    const L = Object.keys(low);
+    if (L.length) h += `<div class="card" id="rest112"><div class="tag">Rest recommended</div><p class="note">${esc(L.map(g => MGN217[g] + " " + low[g] + "%").join(", "))} recovered. Consider a lighter day, another workout, or rest.</p></div>`;
+    if (h) first.insertAdjacentHTML("beforebegin", h);
+  } catch (e) {}
+};
+const renderCustomPlan_112 = renderCustomPlan;
+renderCustomPlan = function () {
+  renderCustomPlan_112.apply(this, arguments);
+  try {
+    const c = customPlan(); if (!c || state.planOverview || isMil(c) || document.getElementById("opt112")) return;
+    const k = planKey112(c), on = e1On112(c), dl = (x112get().deload || {})[k] || null;
+    const named = isBuiltin(c.id) || !!c.p107;
+    const sp = c.split112;
+    const chips = (sel, attr) => MG217.map(g => `<button class="btn ${sel.indexOf(g) >= 0 ? "primary" : "ghost"} chip" data-${attr}="${g}" aria-pressed="${sel.indexOf(g) >= 0}">${esc(MGN217[g])}</button>`).join("");
+    const h = `<div class="card" id="opt112"><div class="tag">Weights and deloads</div>
+      <div class="btn-row"><button class="btn ${on ? "primary" : "ghost"}" style="white-space:normal;height:auto" id="e1t112" aria-pressed="${on}">Next weight from estimated 1RM: ${on ? "on" : "off"}</button></div>
+      <p class="note">Rate sets Easy, Ideal or Hard. Next time the weight is your best Epley 1RM from the last session (+2.5% if Easy, −2.5% if Hard) worked back to the target reps, at most 10% from the last weight, rounded to what you can load.${named ? " This program keeps its own rules for every lift it sets from a training max; turning this on changes the other weighted lifts." : ""}</p>
+      <div class="tag" style="margin-top:12px">Scheduled deload</div>
+      <label for="dlF112">From</label><input id="dlF112" type="date" value="${esc(dl ? dl.from : "")}" /><label for="dlT112">To</label><input id="dlT112" type="date" value="${esc(dl ? dl.to : "")}" />
+      <label for="dlP112">Weights at</label><select id="dlP112">${[0.5, 0.6, 0.7, 0.8, 0.9].map(p => `<option value="${p}"${(dl ? Number(dl.pct) : 0.6) === p ? " selected" : ""}>${Math.round(p * 100)}%</option>`).join("")}</select>
+      <p class="note">During these dates weighted sets are lowered and badged Deload. Deload sessions don't raise the plan's weights or count toward the Strength Score or 1RM-based weights. Built-in deloads (like 5/3/1 week 4) still happen as usual.</p>
+      <p class="note warnline" id="dlMsg112" aria-live="polite"></p>
+      <div class="btn-row"><button class="btn ghost" id="dlS112">Save deload</button>${dl ? `<button class="btn ghost" id="dlC112">Remove</button>` : ""}</div>
+      ${sp ? `<div class="tag" style="margin-top:12px">Split focus (up to 2)</div><div class="chiprow" style="flex-wrap:wrap;gap:6px">${chips(sp.focus || [], "pf112")}</div><div class="tag" style="margin-top:12px">Leave out (up to 4)</div><div class="chiprow" style="flex-wrap:wrap;gap:6px">${chips(sp.exclude || [], "px112")}</div><p class="note">Applies to Muscles and Recovered days. Saved workouts copied into the split are not changed.</p><div class="btn-row"><button class="btn ghost" id="regen112">Pick exercises again</button></div>` : ""}</div>`;
+    document.getElementById("app").insertAdjacentHTML("beforeend", h);
+    document.getElementById("e1t112").onclick = () => { const x = x112(); x.e1 = x.e1 || {}; x.e1[k] = !on; save(); renderCustomPlan(); };
+    document.getElementById("dlS112").onclick = () => {
+      const f = document.getElementById("dlF112").value, t = document.getElementById("dlT112").value, p = Number(document.getElementById("dlP112").value);
+      if (!validYmd222(f) || !validYmd222(t) || t < f) { document.getElementById("dlMsg112").textContent = "Pick a start date and an end date on or after it."; return; }
+      if (session) { document.getElementById("dlMsg112").textContent = "Finish the workout in progress first."; return; }
+      const x = x112(); x.deload = x.deload || {}; x.deload[k] = { from: f, to: t, pct: p }; save(); render();
+    };
+    const cl = document.getElementById("dlC112"); if (cl) cl.onclick = () => { const x = x112(); if (x.deload) delete x.deload[k]; save(); render(); };
+    const tog = (arr, g, max, other) => { const i = arr.indexOf(g); if (i >= 0) arr.splice(i, 1); else if (arr.length < max && other.indexOf(g) < 0) arr.push(g); };
+    document.querySelectorAll("[data-pf112]").forEach(b => b.onclick = () => { sp.focus = sp.focus || []; tog(sp.focus, b.getAttribute("data-pf112"), 2, sp.exclude || []); save(); render(); });
+    document.querySelectorAll("[data-px112]").forEach(b => b.onclick = () => { sp.exclude = sp.exclude || []; tog(sp.exclude, b.getAttribute("data-px112"), 4, sp.focus || []); save(); render(); });
+    const rg = document.getElementById("regen112");
+    if (rg) rg.onclick = () => { if (session) return; c.days.forEach(d => { if (d.mus112 || d.auto112) { const nx = gen112(c, d, true); if (nx.length || d.auto112) d.exercises = nx; } }); save(); render(); toast215("Exercises picked again", 2000); };
+  } catch (e) {}
+};
+/* ---------- body fat ---------- */
+const renderBody_112 = renderBody;
+renderBody = function () {
+  renderBody_112.apply(this, arguments);
+  try {
+    const arms = document.getElementById("bArms");
+    if (arms && !document.getElementById("bBf112")) arms.insertAdjacentHTML("afterend", `<label for="bBf112">Body fat (%)</label><input id="bBf112" type="number" min="2" max="70" step="0.1" inputmode="decimal" /><p class="note">Body fat is a number you enter (from a scale, calipers or a scan). The app doesn't estimate it.</p>`);
+    const pts = (state.body207 || []).filter(e => Number(e.bf) > 0).map(e => ({ t: e.t, v: Number(e.bf) }));
+    const cards = document.querySelectorAll("#app .card");
+    const trendCard = cards[1];
+    const h = `<div class="card" id="bf112"><div class="tag">Body fat trend</div>${pts.length ? miniChart207(pts, v => (Math.round(v * 10) / 10) + "%", "Body fat trend") : `<p class="note">No body fat entries yet.</p>`}${pts.length ? `<p class="note">Latest ${esc(fmtDate(localYmd(new Date(pts[pts.length - 1].t))))}: ${pts[pts.length - 1].v}%</p>` : ""}</div>`;
+    if (trendCard) trendCard.insertAdjacentHTML("afterend", h);
+    const sv = document.getElementById("bSave");
+    if (sv && !sv.wrap112) {
+      const o = sv.onclick; sv.wrap112 = 1;
+      sv.onclick = function (ev) {
+        const raw = (document.getElementById("bBf112") || {}).value, bf = Number(raw);
+        const ok = raw !== "" && raw != null && Number.isFinite(bf) && bf >= 2 && bf <= 70;
+        const n0 = (state.body207 || []).length, last0 = (state.body207 || [])[n0 - 1];
+        const others = ["bWt", "bWaist", "bChest", "bArms"].some(id => { const e = document.getElementById(id); return e && e.value !== ""; }) || ["bPhoto", "bCam"].some(id => { const e = document.getElementById(id); return e && e.files && e.files.length; });
+        if (raw !== "" && raw != null && !ok) { const m = document.getElementById("bodyMsg"); if (m) m.textContent = "Body fat should be between 2 and 70%."; return; }
+        if (ok && !others) { v207Defaults(); state.body207.push({ t: Date.now(), bf: Math.round(bf * 10) / 10 }); save(); renderBody(); return; }
+        const r = o ? o.call(this, ev) : undefined;
+        const fin = () => { const b = state.body207 || []; const last = b[b.length - 1]; if (ok && last && last !== last0 && Date.now() - last.t < 60000) { last.bf = Math.round(bf * 10) / 10; save(); if (screen === "body") renderBody(); } };
+        fin(); setTimeout(fin, 1500);
+        return r;
+      };
+    }
+  } catch (e) {}
+};
+/* ---------- nutrition: water and supplements ---------- */
+function nday112() { try { return nutToday110(); } catch (e) { return ymd112(); } }
+function waterTarget112() { try { const a = nutAuto110(); return a && a.tdee ? Math.round(a.tdee / 50) * 50 : null; } catch (e) { return null; } }
+function mlTxt112(ml) { return isMetric() ? (ml >= 1000 ? (Math.round(ml / 100) / 10) + " L" : Math.round(ml) + " mL") : Math.round(ml / 29.5735) + " fl oz"; }
+function waterCard112() {
+  const x = x112get(), d = nday112(), arr = ((x.water || {})[d]) || [], tot = arr.reduce((a, b) => a + (Number(b) || 0), 0), tg = waterTarget112();
+  const S = x.supp || {}, list = S.list || [], lg = ((S.log || {})[d]) || {};
+  const amts = isMetric() ? [[250, "+250 mL"], [500, "+500 mL"]] : [[236.6, "+8 fl oz"], [473.2, "+16 fl oz"]];
+  return `<div class="card" id="water112"><div class="tag">Water</div><div class="row" style="margin-top:6px"><div class="stat"><b>${mlTxt112(tot)}</b><span>today</span></div>${tg ? `<div class="stat"><b>${mlTxt112(tg)}</b><span>target</span></div>` : ""}</div>
+    <div class="btn-row">${amts.map(a => `<button class="btn ghost" data-w112="${a[0]}">${a[1]}</button>`).join("")}${arr.length ? `<button class="btn ghost" id="wUndo112">Undo</button>` : ""}</div>
+    <p class="note">${tg ? `Target: about 1 mL per kcal of your maintenance calories (${Math.round(nutAuto110().tdee)} kcal), as total water from drinks and food. Source: National Research Council, Recommended Dietary Allowances, 10th ed. (1989), ch. 11. Hot weather and hard training raise it.` : "Add your numbers in Settings to get a target."}</p></div>
+    <div class="card" id="supp112"><div class="tag">Supplements</div><p class="note">Counted per unit and kept apart from food, so they don't change calories or daily averages.</p>
+    ${list.length ? list.map(s => `<div class="bodyrow"><div><b>${esc(s.name)}</b><span class="note">${Number(lg[s.id]) || 0} × ${esc(s.unit || "unit")} today</span></div><button class="btn ghost chip" data-sp112="${esc(s.id)}" aria-label="Add one ${esc(s.unit || "unit")} of ${esc(s.name)}">+1</button><button class="btn ghost chip" data-sm112="${esc(s.id)}" aria-label="Remove one ${esc(s.unit || "unit")} of ${esc(s.name)}"${Number(lg[s.id]) ? "" : " disabled"}>−1</button><button class="btn ghost chip" data-sd112="${esc(s.id)}" aria-label="Delete ${esc(s.name)} from the list">Delete</button></div>`).join("") : `<p class="note">None yet.</p>`}
+    <div class="row"><div><label for="spN112">Name</label><input id="spN112" maxlength="40" placeholder="e.g. Creatine" /></div><div><label for="spU112">Unit</label><input id="spU112" maxlength="20" placeholder="e.g. 5 g scoop" /></div></div>
+    <div class="btn-row"><button class="btn ghost" id="spAdd112">Add supplement</button></div></div>`;
+}
+function bindWater112(rer) {
+  const d = nday112();
+  document.querySelectorAll("[data-w112]").forEach(b => b.onclick = () => { const x = x112(); x.water = x.water || {}; (x.water[d] = x.water[d] || []).push(Number(b.getAttribute("data-w112"))); save(); rer(); });
+  const u = document.getElementById("wUndo112"); if (u) u.onclick = () => { const x = x112(); if (x.water && x.water[d]) x.water[d].pop(); save(); rer(); };
+  const S = () => { const x = x112(); x.supp = x.supp || { list: [], log: {} }; x.supp.list = x.supp.list || []; x.supp.log = x.supp.log || {}; return x.supp; };
+  document.querySelectorAll("[data-sp112]").forEach(b => b.onclick = () => { const s = S(); const l = s.log[d] = s.log[d] || {}; const id = b.getAttribute("data-sp112"); l[id] = (Number(l[id]) || 0) + 1; save(); rer(); });
+  document.querySelectorAll("[data-sm112]").forEach(b => b.onclick = () => { const s = S(); const l = s.log[d] = s.log[d] || {}; const id = b.getAttribute("data-sm112"); l[id] = Math.max(0, (Number(l[id]) || 0) - 1); save(); rer(); });
+  document.querySelectorAll("[data-sd112]").forEach(b => b.onclick = () => { if (!confirm("Delete this supplement from the list? Past counts are kept.")) return; const s = S(); s.list = s.list.filter(q => q.id !== b.getAttribute("data-sd112")); save(); rer(); });
+  const a = document.getElementById("spAdd112"); if (a) a.onclick = () => { const n = document.getElementById("spN112").value.trim(); if (!n) return; const s = S(); s.list.push({ id: "s" + Date.now(), name: n, unit: document.getElementById("spU112").value.trim() || "unit" }); save(); rer(); };
+}
+if (typeof renderNutrition110 === "function") {
+  const renderNutrition_112 = renderNutrition110;
+  renderNutrition110 = function () {
+    renderNutrition_112.apply(this, arguments);
+    try { if (screen !== "nutrition" || document.getElementById("water112")) return; const app = document.getElementById("app"); app.insertAdjacentHTML("beforeend", waterCard112()); bindWater112(() => renderNutrition110()); tr112(app); } catch (e) {}
+  };
+}
+/* ---------- settings ---------- */
+const renderSettings_112 = renderSettings;
+renderSettings = function () {
+  renderSettings_112.apply(this, arguments);
+  try {
+    if (document.getElementById("set112")) return;
+    const x = x112get(), u = weightUnit(), ms = mstep112();
+    document.getElementById("app").insertAdjacentHTML("beforeend", `<div class="card" id="set112"><div class="tag">More options</div>
+      <label for="lang112">Language</label><select id="lang112"><option value="en"${x.lang !== "fr" ? " selected" : ""}>English</option><option value="fr"${x.lang === "fr" ? " selected" : ""}>Français (partiel)</option></select>
+      <p class="note">French covers the main buttons, tabs and the newest screens. Other text, exercise names and the how-to cues stay in English so search and history keep working.</p>
+      <label for="mst112">Machine and cable weight step (${u})</label><input id="mst112" type="number" min="0.5" max="50" step="0.5" value="${ms}" />
+      <p class="note">Used to round drop sets and 1RM-based weights on machines and cables. Default ${u === "kg" ? "2.5 kg" : "5 lb"}. Barbell lifts use your plates; dumbbells move in ${u === "kg" ? "2.5 kg" : "5 lb"} steps.</p>
+      <div class="btn-row"><button class="btn ${x.xp ? "primary" : "ghost"}" id="xp112t" aria-pressed="${!!x.xp}">XP levels: ${x.xp ? "on" : "off"}</button></div>
+      <p class="note">Optional levels on Progress: 10 XP per workout and 1 per set. They don't unlock anything.</p></div>`);
+    document.getElementById("lang112").onchange = e => { x112().lang = e.target.value === "fr" ? "fr" : "en"; save(); location.reload(); };
+    document.getElementById("mst112").onchange = e => { const n = Number(e.target.value); if (!(n > 0 && n <= 50)) return; const y = x112(); y.mstep = y.mstep || {}; y.mstep[u] = n; save(); };
+    document.getElementById("xp112t").onclick = () => { const y = x112(); y.xp = !y.xp; save(); renderSettings(); };
+  } catch (e) {}
+};
+/* ---------- French (partial): whole text nodes only, so a sentence is never half translated.
+   Exercise names, how-to cues and plan names stay in English (search and history match on them). ---------- */
+const FR112 = {
+  "Today": "Aujourd'hui", "Plan": "Plan", "Log": "Journal", "Progress": "Progrès", "Nutrition": "Nutrition", "Settings": "Réglages",
+  "Start session": "Commencer la séance", "Resume workout": "Reprendre l'entraînement", "Done": "Terminé", "Back": "Retour", "Cancel": "Annuler", "Save": "Enregistrer",
+  "Next": "Suivant", "Skip tour": "Passer la visite", "Replay tour": "Revoir la visite", "App tour": "Visite de l'appli", "A quick walk through the main screens.": "Un tour rapide des écrans principaux.",
+  "Reminders": "Rappels", "Workout days": "Jours d'entraînement", "Workout": "Entraînement", "Your numbers": "Vos données", "Appearance and units": "Apparence et unités", "Backup and restore": "Sauvegarde et restauration",
+  "Save or restore a backup file": "Enregistrer ou restaurer un fichier de sauvegarde", "Off": "Désactivé", "On": "Activé",
+  "How to": "Technique", "Plates": "Disques", "Hands-free counter": "Compteur mains libres", "Type the reps": "Saisir les répétitions", "Type the total": "Saisir le total",
+  "Session saved": "Séance enregistrée", "Back to today": "Retour à aujourd'hui", "Streak": "Série", "current": "en cours", "best": "record", "this week": "cette semaine",
+  "Estimated 1-rep max": "1RM estimé", "Lift": "Mouvement", "Body": "Corps", "Body weight and measurements": "Poids et mensurations", "New entry": "Nouvelle entrée", "Trend": "Tendance", "History": "Historique",
+  "Save entry": "Enregistrer l'entrée", "Choose photo": "Choisir une photo", "Take photo": "Prendre une photo", "No entries yet.": "Aucune entrée pour l'instant.", "Delete": "Supprimer", "Photo": "Photo",
+  "Add exercise": "Ajouter un exercice", "Save exercise": "Enregistrer l'exercice", "Modify": "Modifier", "Remove": "Retirer", "Find": "Chercher", "Weighted": "Avec charge", "Bodyweight": "Poids du corps",
+  "Reps": "Répétitions", "Time": "Temps", "Distance": "Distance", "Sets": "Séries", "Day name": "Nom du jour", "Plan name": "Nom du plan", "Previous day": "Jour précédent", "Next day": "Jour suivant", "Save plan": "Enregistrer le plan", "Save day": "Enregistrer le jour",
+  "No exercises yet.": "Aucun exercice pour l'instant.", "Reset progress": "Réinitialiser la progression", "Edit": "Modifier",
+  /* 1.12 screens */
+  "Swap exercise": "Changer d'exercice", "Drop set": "Série dégressive", "Deload": "Décharge", "Weight from your estimated 1RM": "Charge tirée de votre 1RM estimé",
+  "How did this set feel? (sets the next weight)": "Comment était cette série ? (règle la prochaine charge)", "Easy": "Facile", "Ideal": "Idéal", "Hard": "Difficile",
+  "Strength Score": "Score de force", "of 100": "sur 100", "By muscle": "Par muscle", "Muscle recovery": "Récupération musculaire", "Ready to train": "Prêt à entraîner",
+  "Rest recommended": "Repos conseillé", "Level": "Niveau", "level": "niveau", "XP": "XP", "Muscle split": "Programme par muscles", "Build a muscle split": "Créer un programme par muscles",
+  "New plan": "Nouveau plan", "Muscles": "Muscles", "Recovered": "Récupérés", "Saved workout": "Séance enregistrée", "Focus (up to 2)": "Priorité (2 au plus)", "Leave out (up to 4)": "Exclure (4 au plus)",
+  "Weights and deloads": "Charges et décharges", "Scheduled deload": "Décharge planifiée", "From": "Du", "To": "Au", "Weights at": "Charges à", "Save deload": "Enregistrer la décharge",
+  "Split focus (up to 2)": "Priorité du programme (2 au plus)", "Pick exercises again": "Choisir de nouveaux exercices", "Body fat (%)": "Masse grasse (%)", "Body fat trend": "Évolution de la masse grasse",
+  "No body fat entries yet.": "Aucune mesure de masse grasse pour l'instant.", "Water": "Eau", "today": "aujourd'hui", "target": "objectif", "Undo": "Annuler", "Supplements": "Suppléments",
+  "None yet.": "Aucun pour l'instant.", "Name": "Nom", "Unit": "Unité", "Add supplement": "Ajouter un supplément", "More options": "Plus d'options", "Language": "Langue",
+  "From the exercise library": "Tiré de la bibliothèque d'exercices", "Not in the exercise library": "Absent de la bibliothèque d'exercices", "Category": "Catégorie", "Main muscle": "Muscle principal", "Not set": "Non défini",
+  "Chest": "Pectoraux", "Front delts": "Deltoïdes antérieurs", "Side delts": "Deltoïdes latéraux", "Rear delts": "Deltoïdes postérieurs", "Biceps": "Biceps", "Triceps": "Triceps", "Forearms": "Avant-bras",
+  "Abs": "Abdominaux", "Obliques": "Obliques", "Lats": "Grands dorsaux", "Upper back": "Haut du dos", "Traps": "Trapèzes", "Lower back": "Bas du dos", "Glutes": "Fessiers", "Quads": "Quadriceps",
+  "Hamstrings": "Ischio-jambiers", "Adductors": "Adducteurs", "Calves": "Mollets", "Shoulders": "Épaules", "Arms": "Bras", "Core": "Tronc", "Back": "Retour", "Legs": "Jambes"
+};
+const HD_FR112 = { Chest: "Pectoraux", Shoulders: "Épaules", Arms: "Bras", Core: "Tronc", Back: "Dos", Legs: "Jambes" };
+function hd112(h) { return trOn112() && HD_FR112[h] ? HD_FR112[h] : h; }
+function trOn112() { return x112get().lang === "fr"; }
+function tr112(root) {
+  if (!trOn112()) return;
+  root = root || document.body; if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const L = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) L.push(n);
+  L.forEach(n => { const v = n.nodeValue, t = v.trim(); if (!t) return; const p = n.parentNode; if (p && (p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "TEXTAREA")) return; const f = FR112[t]; if (f) n.nodeValue = v.replace(t, f); });
+  if (root.querySelectorAll) root.querySelectorAll("[aria-label],[placeholder]").forEach(e => { ["aria-label", "placeholder"].forEach(a => { const v = e.getAttribute(a); if (v && FR112[v]) e.setAttribute(a, FR112[v]); }); });
+}
+(function () {
+  try {
+    if (!trOn112()) return;
+    document.documentElement.lang = "fr";
+    let q = false;
+    new MutationObserver(() => { if (q) return; q = true; Promise.resolve().then(() => { q = false; tr112(document.body); }); }).observe(document.body, { childList: true, subtree: true });
+    tr112(document.body);
+  } catch (e) {}
+})();
+/* ---------- styles ---------- */
+(function () {
+  const s = document.createElement("style"); s.id = "css112";
+  s.textContent = `.ov112{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ovb112{width:100%;max-width:520px;max-height:80vh;overflow:auto;margin:0;background:var(--card,var(--bg2,#222))}
+.ovb112 .btn{display:block;width:100%;margin:6px 0}
+.row112{margin-top:10px;text-align:left}
+.tag112{display:inline-block;margin-right:6px}
+.rec112{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin:4px 0;font-size:14px}.rec112>span:first-child{overflow-wrap:anywhere}
+.recb112{height:10px;border-radius:5px;background:var(--line,#444);overflow:hidden}.recb112 i{display:block;height:100%;background:var(--accent,#c22)}
+.rec112 b{text-align:right}
+.det112{margin-top:8px;max-width:100%}.det112>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#ss112 p{overflow-wrap:anywhere}
+.inset112{margin:10px 0;box-shadow:none}`;
+  document.head.appendChild(s);
+})();
+try { if (screen === "nutrition" || screen === "progress" || screen === "settings") render(); } catch (e) {}
+/* ===== end HTFU 1.12 ===== */
+
 </script>
 <script id="foodcat110" type="application/x-htfu-food">
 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

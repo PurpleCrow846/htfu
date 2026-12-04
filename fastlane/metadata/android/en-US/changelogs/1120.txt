@@ -1,0 +1,4 @@
+- Drop sets, one-tap swap to another exercise for the same muscle, and optional next weights from your estimated 1RM (rate sets Easy, Ideal or Hard).
+- Strength Score (published powerlifting norms), muscle recovery with a rest note, and muscle splits with focus and leave-out muscles.
+- Scheduled deloads on any plan, streak freezes and optional XP levels.
+- Water target, supplements, body fat trend, partial French, library details for typed exercises.
