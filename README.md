@@ -18,6 +18,7 @@ HTFU is an offline workout tracker for Android. Pick a program (Stronglifts 5x5,
 - Nutrition: a food log by meal with an offline food list (Canadian products first) and an offline barcode reader, your own foods, calorie and macro targets from your profile and goal, and daily, weekly and macro charts
 - Workout-day reminders (re-armed after a reboot) and a home-screen widget
 - Backup and restore to a single file; Excel and CSV export; share plans and sessions with friends as files
+- Import your workout history from the Strong app (its CSV export), previewed before anything is saved; offline
 - Imperial or metric units, six themes and a high-contrast colour scheme
 
 ## Permissions
@@ -48,13 +49,13 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties   # or set ANDROID_HOME
 ./gradlew assembleRelease
 ```
 
-The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.13.apk`. Sign it with your own key:
+The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.14.apk`. Sign it with your own key:
 
 ```sh
-apksigner sign --ks my.jks --out HTFU-1.13-signed.apk app/build/outputs/apk/release/HTFU-1.13.apk
+apksigner sign --ks my.jks --out HTFU-1.14-signed.apk app/build/outputs/apk/release/HTFU-1.14.apk
 ```
 
-`./gradlew assembleDebug` builds a debug-signed `HTFU-1.13-debug.apk` you can install directly.
+`./gradlew assembleDebug` builds a debug-signed `HTFU-1.14-debug.apk` you can install directly.
 
 ## Food data
 

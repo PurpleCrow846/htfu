@@ -1,0 +1,3 @@
+- Import from Strong: Settings > Backup and restore > Import from Strong. Choose the CSV that Strong exports (Profile > Settings > Export Strong Data) and see a preview (workouts, dates, sets, exercises matched) before anything is saved. Works with all three Strong file layouts, lb or kg.
+- Imported workouts show in Log (All plans), Progress, records and achievements, marked "Strong". Importing the same file again adds nothing. Your program weights change only if you tick the box.
+- Everything stays on your phone. No new permissions.

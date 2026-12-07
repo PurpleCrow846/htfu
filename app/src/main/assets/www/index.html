@@ -569,7 +569,7 @@ var HTFU_KEYS100 = (function () {
   <button id="tab-progress"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg></span>Progress</button>
   <button id="tab-settings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Settings</button>
 </nav>
-<script>
+<script type="text/x-htfu-main" id="main114">
 const EASY = [
   { week: 1, label: "Foundation 1", days: days(75, [[1,1,1,1,2],[1,2,1,1,2],[2,2,1,1,3]]) },
   { week: 2, label: "Foundation 2", days: days(75, [[2,2,1,1,3],[2,3,2,1,3],[3,3,2,2,4]]) },
@@ -3147,7 +3147,7 @@ function fresh() {
     customRest: false, restSeconds: 60, failWeek: 0, failCount: 0
   };
 }
-let state = load();
+let state = typeof idbMerge114 === "function" ? idbMerge114(load()) : load();
 state.logOrderOpen = false;
 state.logMenu = false;
 state.planPicker = false;
@@ -3192,7 +3192,7 @@ function save() {
   state.logMenu = false;
   state.planPicker = false;
   let ok214 = true;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  try { localStorage.setItem(KEY, typeof idbJson114 === "function" ? idbJson114(state) : JSON.stringify(state)); }
   catch (e) { ok214 = false; }
   finally {
     state.logOrderOpen = orderOpen;
@@ -14386,7 +14386,7 @@ const TOUR_STEPS221 = [
   { s: "settings", t: ['details[data-sect="work"]'], h: "Rest timer and workout options", b: "Between sets a rest timer counts down, with a notification and vibration when it ends. Set the rest length, warm-ups and voice cues here." },
   { s: "settings", t: ['details[data-sect="rem"]'], h: "Reminders", b: "Turn on a phone notification for your workout days and choose the time." },
   { s: "settings", t: ['details[data-sect="look"]'], h: "Themes", b: "Pick a theme and Light, Dark or System mode. The home-screen widget follows your theme." },
-  { s: "settings", t: ['details[data-sect="data"]'], h: "Backup and restore", b: "Save a backup of all your plans, logs and settings to a file, and restore it on this or a new phone." },
+  { s: "settings", t: ['details[data-sect="data"]'], h: "Backup and restore", b: "Save a backup of all your plans, logs and settings to a file, and restore it on this or a new phone. Switching from Strong? Import its CSV export here." },
   { s: "settings", t: ["#replayTour221"], h: "That's the tour", b: "You can replay it any time from here in Settings." }
 ];
 let tour221 = null;          // { i, steps, from, el, prevFocus }
@@ -15509,7 +15509,7 @@ TOUR_STEPS221.push(
   { s: "settings", t: ['details[data-sect="work"]'], h: "Rest timer and workout options", b: "Between sets a rest timer counts down, with a notification and vibration when it ends. Set the rest length, warm-ups and voice cues here." },
   { s: "settings", t: ['details[data-sect="rem"]'], h: "Reminders", b: "Turn on a phone notification for your workout days and choose the time." },
   { s: "settings", t: ['details[data-sect="look"]'], h: "Themes", b: "Pick a theme and Light, Dark or System mode. The home-screen widget follows your theme." },
-  { s: "settings", t: ['details[data-sect="data"]'], h: "Backup and restore", b: "Save a backup of all your plans, logs and settings to a file, and restore it on this or a new phone." },
+  { s: "settings", t: ['details[data-sect="data"]'], h: "Backup and restore", b: "Save a backup of all your plans, logs and settings to a file, and restore it on this or a new phone. Switching from Strong? Import its CSV export here." },
   { s: "settings", t: ["#replayTour221"], h: "That's the tour", b: "You can replay it any time from here in Settings." }
 );
 
@@ -15819,7 +15819,696 @@ renderTests = function () {
 };
 try { if (screen === "log") render(); } catch (e) {}
 /* ===== end HTFU 1.13 ===== */
+/* ===== HTFU 1.14: Import from Strong (Settings › Backup and restore). search "114" =====
+   Reads the CSV that the Strong app exports (Strong › Profile › Settings › Export Strong Data). Offline: the file is read
+   on the phone and nothing is sent anywhere. Header driven: the three layouts Strong has used are handled.
+     1. Date, Workout Name, Duration ("1h 5m"), Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE
+        (weight has no unit: you pick lb or kg, default lb)
+     2. same plus "Weight Unit" / "Distance Unit" columns (unit on each row)
+     3. Strong 6: semicolons, quoted, "Weight (kg)", "Distance (meters)", "Duration (sec)", "Workout #" (weights are always kg)
+   Rest Timer rows are skipped. Set Order W = warm-up (kept in warm114 on the entry, not counted as working sets), D = drop set.
+   Workouts go to state.byPlan.strong114.logs (entry.strong114 = 1), like WYCWYC, so allLogs() and everything built on it
+   (Log › All plans, charts, PRs, streaks, achievements) includes them. Importing the same file again adds nothing
+   (key = start time to the minute + workout name). Program weights change only if the box is ticked (default off). ===== */
+const STRONG_ID114 = "strong114";
+const STRONG_MAP114 = {
+  "squat (barbell)": "Barbell squat", "back squat (barbell)": "Barbell squat", "squat": "Barbell squat", "front squat (barbell)": "Front squat", "goblet squat (kettlebell)": "Goblet squat", "goblet squat (dumbbell)": "Goblet squat",
+  "bench press (barbell)": "Bench press", "bench press": "Bench press", "incline bench press (barbell)": "Incline bench", "decline bench press (barbell)": "Decline bench", "bench press (dumbbell)": "Dumbbell bench press", "incline bench press (dumbbell)": "Incline dumbbell press",
+  "close grip bench press (barbell)": "Close-grip bench press", "bench press - close grip (barbell)": "Close-grip bench press", "floor press (barbell)": "Floor press", "chest press (machine)": "Machine chest press", "bench press (smith machine)": "Smith machine bench press",
+  "deadlift (barbell)": "Deadlift", "deadlift": "Deadlift", "sumo deadlift (barbell)": "Sumo deadlift", "romanian deadlift (barbell)": "Romanian deadlift", "romanian deadlift (dumbbell)": "Dumbbell Romanian deadlift", "stiff leg deadlift (barbell)": "Stiff-leg deadlift", "trap bar deadlift": "Hex bar deadlift", "trap bar deadlift (barbell)": "Hex bar deadlift", "rack pull (barbell)": "Rack pull",
+  "overhead press (barbell)": "Overhead press", "overhead press": "Overhead press", "standing overhead press (barbell)": "Overhead press", "seated overhead press (barbell)": "Overhead press", "overhead press (dumbbell)": "Dumbbell shoulder press", "seated overhead press (dumbbell)": "Dumbbell shoulder press", "shoulder press (dumbbell)": "Dumbbell shoulder press", "shoulder press (machine)": "Machine shoulder press", "arnold press (dumbbell)": "Arnold press", "push press (barbell)": "Push press",
+  "bent over row (barbell)": "Barbell row", "bent over row (dumbbell)": "Dumbbell row", "pendlay row (barbell)": "Pendlay row", "one arm row (dumbbell)": "Dumbbell row", "single arm row (dumbbell)": "Dumbbell row", "dumbbell row": "Dumbbell row", "t bar row": "T-bar row", "t bar row (barbell)": "T-bar row", "seated row (cable)": "Seated row", "seated row (machine)": "Seated row", "seated cable row": "Seated row", "iso lateral row (machine)": "Seated row", "inverted row (bodyweight)": "Inverted row", "inverted row": "Inverted row",
+  "pull up": "Pullup", "pull up (bodyweight)": "Pullup", "pullup": "Pullup", "chin up": "Chinup", "chin up (bodyweight)": "Chinup", "pull up (weighted)": "Weighted pullup", "chin up (weighted)": "Weighted chinup", "pull up (assisted)": "Assisted pullup", "chin up (assisted)": "Assisted pullup", "neutral grip pull up": "Neutral grip pullup",
+  "lat pulldown (cable)": "Lat pulldown", "lat pulldown (machine)": "Lat pulldown", "lat pulldown - wide grip (cable)": "Lat pulldown", "straight arm lat pulldown (cable)": "Straight-arm pulldown", "face pull (cable)": "Face pull", "face pull": "Face pull",
+  "bicep curl (barbell)": "Barbell curl", "bicep curl (dumbbell)": "Dumbbell curl", "bicep curl (cable)": "Cable curl", "bicep curl (ez bar)": "Barbell curl", "ez bar curl": "Barbell curl", "hammer curl (dumbbell)": "Hammer curl", "preacher curl (barbell)": "Preacher curl", "preacher curl (dumbbell)": "Preacher curl", "preacher curl (machine)": "Preacher curl", "incline curl (dumbbell)": "Incline dumbbell curl", "concentration curl (dumbbell)": "Concentration curl", "reverse curl (barbell)": "Reverse curl", "zottman curl (dumbbell)": "Zottman curl",
+  "triceps extension (cable)": "Triceps extension", "triceps pushdown (cable - straight bar)": "Triceps pushdown", "triceps pushdown (cable)": "Triceps pushdown", "triceps rope pushdown": "Triceps pushdown", "triceps extension (dumbbell)": "Triceps extension", "skullcrusher (barbell)": "Skull crusher", "skull crusher (barbell)": "Skull crusher", "skullcrusher (dumbbell)": "Dumbbell skull crusher", "overhead triceps extension (cable)": "Triceps extension", "triceps kickback (dumbbell)": "Dumbbell kickback", "jm press (barbell)": "JM press",
+  "chest dip": "Dip", "triceps dip": "Dip", "dip": "Dip", "dips": "Dip", "chest dip (assisted)": "Assisted dip", "triceps dip (assisted)": "Assisted dip", "chest dip (weighted)": "Weighted dip", "triceps dip (weighted)": "Weighted dip", "bench dip": "Bench dip", "bench dip (bodyweight)": "Bench dip",
+  "lateral raise (dumbbell)": "Lateral raise", "lateral raise (cable)": "Cable lateral raise", "lateral raise (machine)": "Lateral raise", "front raise (dumbbell)": "Front raise", "front raise (barbell)": "Front raise", "front raise (cable)": "Front raise", "rear delt reverse fly (dumbbell)": "Rear delt fly", "rear delt reverse fly (machine)": "Reverse pec deck", "reverse fly (dumbbell)": "Rear delt fly", "reverse fly (machine)": "Reverse pec deck", "upright row (barbell)": "Upright row", "upright row (dumbbell)": "Upright row",
+  "shrug (barbell)": "Shrug", "shrug (dumbbell)": "Shrug", "shrug (machine)": "Shrug", "chest fly (machine)": "Chest fly", "chest fly (dumbbell)": "Chest fly", "chest fly (cable)": "Cable crossover", "pec deck (machine)": "Pec deck", "cable crossover": "Cable crossover", "incline chest fly (dumbbell)": "Incline dumbbell fly",
+  "leg press": "Leg press", "leg press (machine)": "Leg press", "leg extension (machine)": "Leg extension", "leg extension": "Leg extension", "lying leg curl (machine)": "Leg curl", "seated leg curl (machine)": "Leg curl", "leg curl (machine)": "Leg curl", "hip abductor (machine)": "Hip abduction", "hip adductor (machine)": "Hip adduction", "hack squat (machine)": "Hack squat", "hack squat": "Hack squat", "box squat (barbell)": "Box squat", "squat (smith machine)": "Smith machine squat", "pause squat (barbell)": "Pause squat", "zercher squat (barbell)": "Zercher squat", "safety bar squat": "Safety bar squat",
+  "hip thrust (barbell)": "Hip thrust", "hip thrust": "Hip thrust", "hip thrust (machine)": "Hip thrust machine", "glute bridge": "Glute bridge", "glute bridge (barbell)": "Barbell glute bridge", "glute kickback (machine)": "Glute kickback machine", "cable pull through (cable)": "Cable pull-through", "good morning (barbell)": "Good morning", "back extension (hyperextension)": "Back extension", "back extension": "Back extension", "back extension (machine)": "Back extension", "hyperextension": "Back extension", "reverse hyperextension": "Reverse hyperextension",
+  "standing calf raise (machine)": "Calf raise machine", "standing calf raise (smith machine)": "Calf raise machine", "standing calf raise (barbell)": "Calf raise machine", "standing calf raise (dumbbell)": "Dumbbell calf raise", "standing calf raise": "Calf raise", "seated calf raise (machine)": "Seated calf raise", "calf press (machine)": "Leg press calf raise", "calf raise (bodyweight)": "Calf raise", "calf raise": "Calf raise",
+  "lunge (dumbbell)": "Dumbbell lunge", "lunge (barbell)": "Barbell lunge", "lunge": "Lunge", "lunge (bodyweight)": "Lunge", "walking lunge (dumbbell)": "Dumbbell walking lunge", "reverse lunge (dumbbell)": "Goblet reverse lunge", "reverse lunge": "Reverse lunge", "bulgarian split squat": "Bulgarian split squat", "bulgarian split squat (dumbbell)": "Dumbbell Bulgarian split squat", "bulgarian split squat (barbell)": "Bulgarian split squat", "split squat (dumbbell)": "Dumbbell Bulgarian split squat", "step up (dumbbell)": "Dumbbell step-up", "step up": "Step up", "lateral lunge": "Lateral lunge",
+  "push up": "Pushup", "push up (bodyweight)": "Pushup", "pushup": "Pushup", "diamond push up": "Diamond pushup", "incline push up": "Incline pushup", "decline push up": "Decline pushup", "pike push up": "Pike pushup", "handstand push up": "Handstand pushup", "wall push up": "Wall pushup", "archer push up": "Archer pushup", "clap push up": "Clap pushup",
+  "sit up": "Situp", "sit up (bodyweight)": "Situp", "crunch": "Crunch", "crunch (bodyweight)": "Crunch", "crunch (machine)": "Ab crunch machine", "cable crunch": "Cable crunch", "crunch (cable)": "Cable crunch", "bicycle crunch": "Bicycle crunch", "russian twist (bodyweight)": "Russian twist", "russian twist": "Russian twist", "plank": "Plank", "side plank": "Side plank", "hollow hold": "Hollow hold", "l sit": "L-sit", "v up": "V-up", "flutter kicks": "Flutter kicks", "reverse crunch": "Reverse crunch", "mountain climber": "Mountain climber", "dead bug": "Dead bug", "bird dog": "Bird dog",
+  "hanging leg raise": "Hanging leg raise", "hanging knee raise": "Hanging knee raise", "leg raise": "Leg raise", "lying leg raise": "Leg raise", "captain's chair leg raise": "Hanging leg raise", "toes to bar": "Toes-to-bar", "ab wheel": "Ab wheel rollout", "ab wheel rollout": "Ab wheel rollout", "dragon flag": "Dragon flag", "pallof press (cable)": "Pallof press", "woodchopper (cable)": "Cable woodchop", "side bend (dumbbell)": "Dumbbell side bend",
+  "kettlebell swing": "Kettlebell swing", "kettlebell swing (kettlebell)": "Kettlebell swing", "turkish get up (kettlebell)": "Turkish get-up", "farmer's walk": "Farmer carry", "farmers walk": "Farmer carry", "farmer's walk (dumbbell)": "Farmer carry", "suitcase carry (dumbbell)": "Suitcase carry", "sled push": "Sled push", "wall ball": "Wall ball", "thruster (barbell)": "Thruster", "power clean (barbell)": "Power clean", "power clean": "Power clean", "hang clean (barbell)": "Hang clean", "clean and jerk (barbell)": "Clean and jerk", "snatch (barbell)": "Snatch", "push jerk (barbell)": "Push jerk", "clean (barbell)": "Squat clean", "muscle up": "Muscle-up", "burpee": "Burpee", "box jump": "Box jump", "jump squat": "Jump squat", "jumping jack": "Jumping jacks", "jumping jacks": "Jumping jacks", "jump rope": "Jump rope", "bodyweight squat": "Bodyweight squat", "air squat": "Bodyweight squat", "squat (bodyweight)": "Bodyweight squat", "superman": "Superman", "dead hang": "Dead hang", "wrist curl (barbell)": "Wrist curl", "wrist curl (dumbbell)": "Wrist curl", "reverse wrist curl (barbell)": "Reverse wrist curl", "neck curl": "Neck curl", "landmine press (barbell)": "Landmine press", "band pull apart": "Band pull-apart", "pistol squat": "Pistol squat", "nordic curl": "Nordic curl", "glute ham raise": "Glute-ham raise",
+  "rdls": "Romanian deadlift", "rdl": "Romanian deadlift", "rdl dumbbell": "Dumbbell Romanian deadlift", "tricep extension down rope": "Triceps pushdown", "tricep pushdown": "Triceps pushdown", "tricep extension overhead": "Triceps extension", "single arm tricep extension": "Triceps extension",
+  "lat pull down v bar": "Lat pulldown", "lat pulldown neutral bar": "Lat pulldown", "lat pulldown - underhand (cable)": "Reverse-grip lat pulldown", "single arm pull down": "Single-arm lat pulldown", "straight arm pull down (handles)": "Straight-arm pulldown", "straight arm pull-down": "Straight-arm pulldown", "straight arm pull down machine": "Straight-arm pulldown", "straight arm pull down": "Straight-arm pulldown",
+  "incline bicep curl": "Incline dumbbell curl", "seated wide-grip row (cable)": "Seated row", "single arm row (cable)": "Single-arm cable row", "spider curls barbell": "Spider curl", "spider curls": "Spider curl", "hammer curl cables (single arm)": "Hammer curl", "single leg curl": "Leg curl", "leg curl plate loaded (single leg)": "Leg curl",
+  "bent over row - underhand (barbell)": "Yates row", "chest fly cable machine": "Cable crossover", "high-low cable fly": "Cable crossover", "low-high cable flys": "Low-to-high cable fly", "low-high cable fly": "Low-to-high cable fly", "seated leg press (machine)": "Leg press", "calf press on leg press": "Leg press calf raise", "calf press on seated leg press": "Leg press calf raise",
+  "iso-lateral row (machine)": "Seated row", "knee raise (captain's chair)": "Hanging knee raise", "bent over t-bar row": "T-bar row", "iso-lateral chest press (machine)": "Machine chest press", "incline row (dumbbell)": "Chest-supported row", "guided hack squat": "Hack squat", "lateral raises dual cable": "Cable lateral raise", "shoulder press (plate loaded)": "Machine shoulder press",
+  "bent over one arm row (dumbbell)": "Dumbbell row", "reverse fly cable": "Rear delt fly", "preacher curl plate loaded": "Machine preacher curl", "strict military press (barbell)": "Overhead press", "seated overhead press (smith machine)": "Smith machine shoulder press", "bicep curl cable machine": "Cable curl", "single arm bicep curl (cables)": "Cable curl", "high bicep curl (cables)": "Cable curl",
+  "running": "Run", "run": "Run", "running (outdoor)": "Run", "running (treadmill)": "Run", "treadmill": "Run", "jogging": "Run", "cycling": "Cycling", "cycling (outdoor)": "Cycling", "cycling (stationary)": "Stationary bike", "stationary bike": "Stationary bike", "rowing machine": "Rowing machine", "rowing": "Rowing machine", "rowing (machine)": "Rowing machine", "walking": "Walk", "walk": "Walk", "incline walking": "Incline walk", "swimming": "Swimming", "elliptical trainer": "Elliptical", "elliptical machine": "Elliptical", "elliptical": "Elliptical", "stair climber": "Stair climber", "stairmaster": "Stair climber", "ski erg": "Ski erg", "assault bike": "Assault bike", "air bike": "Assault bike", "battle ropes": "Battle ropes", "sprint": "Sprint", "hiking": "Walk"
+};
+const SL_FROM114 = { "Barbell squat": "squat", "Bench press": "bench", "Barbell row": "row", "Overhead press": "ohp", "Deadlift": "dead" };
+function strongNameKey114(n) { return String(n || "").toLowerCase().replace(/[\u2018\u2019']/g, "'").replace(/[_]/g, " ").replace(/\s+/g, " ").trim(); }
+function strongMatch114(raw) {
+  const name = String(raw || "").trim();
+  const key = strongNameKey114(name);
+  const ok = n => n && EX219_BY[String(n).toLowerCase()] ? EX219_BY[String(n).toLowerCase()][0] : "";
+  let m = ok(STRONG_MAP114[key]); if (m) return m;
+  m = ok(name); if (m) return m;
+  const k2 = norm219(name); if (ALIAS219[k2]) return ALIAS219[k2];
+  const par = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(name);
+  if (par) {
+    const base = par[1].trim(), eq = par[2].toLowerCase().replace(/[^a-z ]/g, "").trim();
+    m = ok(STRONG_MAP114[strongNameKey114(base)]) || ok(base) || (ALIAS219[norm219(base)] || "");
+    if (m) return m;
+    const pre = eq.indexOf("dumbbell") >= 0 ? "Dumbbell " : eq.indexOf("barbell") >= 0 ? "Barbell " : eq.indexOf("cable") >= 0 ? "Cable " : eq.indexOf("kettlebell") >= 0 ? "Kettlebell " : eq.indexOf("smith") >= 0 ? "Smith machine " : "";
+    if (pre) { m = ok(pre + base) || (ALIAS219[norm219(pre + base)] || ""); if (m) return m; }
+  }
+  return "";
+}
+/* ---- CSV ---- */
+function csv114(text, d) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); f = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); if (row.length > 1 || row[0] !== "") rows.push(row); }
+  return rows;
+}
+function num114(s) {
+  let t = String(s == null ? "" : s).replace(/[\s\u00a0]/g, "");
+  if (t === "") return NaN;
+  if (t.indexOf(",") >= 0 && t.indexOf(".") < 0) t = t.replace(",", "."); else t = t.replace(/,/g, "");
+  const n = parseFloat(t); return Number.isFinite(n) ? n : NaN;
+}
+function date114(s) {
+  const t = String(s || "").trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(t);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], m[4] != null ? +m[4] : 12, m[5] != null ? +m[5] : 0, 0, 0).getTime();
+  const p = Date.parse(t); if (!Number.isFinite(p)) return NaN;
+  const d = new Date(p); d.setSeconds(0, 0); return d.getTime();
+}
+function dur114(s, hint) {
+  const t = String(s || "").trim().toLowerCase(); if (!t) return 0;
+  if (/^[\d.,]+$/.test(t)) { const n = num114(t); return Number.isFinite(n) ? (hint === "min" ? n * 60 : n) : 0; }
+  let sec = 0, any = false; t.replace(/([\d.]+)\s*(h|m|s)/g, (_, n, u) => { any = true; sec += Number(n) * (u === "h" ? 3600 : u === "m" ? 60 : 1); return ""; });
+  return any ? Math.round(sec) : 0;
+}
+/* parse(text, unit) -> { ok, error, layout, unitFixed (kg|lb|row|""), delim, workouts[], skipped } */
+function parseStrong114(text, unit) {
+  const out = { ok: false, error: "", layout: 0, unitFixed: "", workouts: [], skippedRest: 0, rows: 0 };
+  let t = String(text || "").replace(/^\uFEFF/, "");
+  const nl = t.search(/[\r\n]/); const head = nl < 0 ? t : t.slice(0, nl);
+  const cnt = ch => head.split(ch).length - 1;
+  const d = cnt(";") > cnt(",") && cnt(";") >= cnt("\t") ? ";" : (cnt("\t") > cnt(",") ? "\t" : ",");
+  const rows = csv114(t, d);
+  if (rows.length < 2) { out.error = "That file has no workouts in it."; return out; }
+  const col = {}, hint = {};
+  rows[0].forEach((h, i) => {
+    let s = String(h).replace(/\s+/g, " ").trim().toLowerCase(); const hm = /\(([^)]*)\)/.exec(s); const base = s.replace(/\s*\(.*\)\s*/, "").trim();
+    const key = base === "workout duration" ? "duration" : base; if (col[key] == null) { col[key] = i; hint[key] = hm ? hm[1].trim() : ""; }
+  });
+  if (col["date"] == null || col["exercise name"] == null) { out.error = "That doesn't look like a Strong export. It should have Date and Exercise Name columns."; return out; }
+  const wh = hint["weight"] || "", wUnitHint = /^(kg|kgs|kilograms?)$/.test(wh) ? "kg" : /^(lb|lbs|pounds?)$/.test(wh) ? "lb" : "";
+  out.layout = wUnitHint ? 3 : (col["weight unit"] != null ? 2 : 1);
+  out.unitFixed = wUnitHint || (col["weight unit"] != null ? "row" : "");
+  const dh = (hint["distance"] || "").toLowerCase();
+  const get = (r, k) => (col[k] == null ? "" : String(r[col[k]] == null ? "" : r[col[k]]).trim());
+  const byKey = {}, order = [];
+  const wUnitFor = r => {
+    if (wUnitHint) return wUnitHint;
+    if (col["weight unit"] != null) { const u = get(r, "weight unit").toLowerCase(); if (/^kg/.test(u)) return "kg"; if (/^(lb|pound)/.test(u)) return "lb"; }
+    return unit === "kg" ? "kg" : "lb";
+  };
+  const dUnitFor = r => {
+    let u = dh || (col["distance unit"] != null ? get(r, "distance unit").toLowerCase() : "");
+    if (!u) u = unit === "kg" ? "km" : "mi";
+    return /^(m|meter|meters|metre|metres)$/.test(u) ? "m" : /^(km|kilomet)/.test(u) ? "km" : /^(mi|mile)/.test(u) ? "mi" : /^(yd|yard)/.test(u) ? "yd" : (unit === "kg" ? "km" : "mi");
+  };
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i]; out.rows++;
+    const so = get(r, "set order");
+    if (/^rest/i.test(so)) { out.skippedRest++; continue; }
+    const ex = get(r, "exercise name"); if (!ex) continue;
+    const t0 = date114(get(r, "date")); if (!Number.isFinite(t0)) continue;
+    const t1 = Math.floor(t0 / 60000) * 60000;
+    const wn = get(r, "workout name") || "Workout";
+    const key = t1 + "|" + wn;
+    let w = byKey[key];
+    if (!w) { w = byKey[key] = { key, t: t1, name: wn, dur: dur114(get(r, "duration"), hint["duration"] === "min" ? "min" : "sec"), note: get(r, "workout notes"), ex: [], exBy: {} }; order.push(w); }
+    if (!w.note) w.note = get(r, "workout notes");
+    let e = w.exBy[ex]; if (!e) { e = w.exBy[ex] = { name: ex, sets: [] }; w.ex.push(e); }
+    let wt = num114(get(r, "weight")); if (!(wt > 0)) wt = 0;
+    const wu = wUnitFor(r); const wLb = wt > 0 ? Math.round((wu === "kg" ? wt / LB_KG : wt) * 100) / 100 : 0;
+    let reps = num114(get(r, "reps")); if (!(reps > 0)) reps = 0;
+    let secs = num114(get(r, "seconds")); if (!(secs > 0)) secs = 0;
+    let dist = num114(get(r, "distance")); if (!(dist > 0)) dist = 0;
+    if (dist > 0) { const du = dUnitFor(r); dist = du === "m" ? dist / 1000 / MI_KM : du === "km" ? dist / MI_KM : du === "yd" ? dist * 0.0009144 / MI_KM : dist; dist = Math.round(dist * 1000) / 1000; }
+    if (!(reps > 0 || secs > 0 || dist > 0)) continue;
+    const rpe = num114(get(r, "rpe"));
+    const ty = /^w/i.test(so) ? "W" : /^d/i.test(so) ? "D" : /^f/i.test(so) ? "F" : "N";
+    e.sets.push({ w: wLb, reps, secs, dist, rpe: rpe >= 1 && rpe <= 10 ? rpe : null, ty, note: get(r, "notes") });
+  }
+  order.forEach(w => { w.ex = w.ex.filter(e => e.sets.length); });
+  out.workouts = order.filter(w => w.ex.length).sort((a, b) => a.t - b.t);
+  out.ok = out.workouts.length > 0;
+  if (!out.ok) out.error = "No sets were found in that file.";
+  return out;
+}
+function exInfo114(e) {
+  const hit = strongMatch114(e.name);
+  const name = hit || e.name;
+  const sets = e.sets;
+  let m = hit ? EX219_BY[hit.toLowerCase()][3] : (sets.some(s => s.w > 0) ? "weight" : sets.some(s => s.dist > 0) ? "dist" : sets.some(s => s.reps > 0) ? "reps" : "time");
+  const any = k => sets.some(s => s[k] > 0);
+  if (m === "time" && !any("secs")) m = any("reps") ? "reps" : (any("dist") ? "dist" : m);
+  else if (m === "dist" && !any("dist")) m = any("secs") ? "time" : "reps";
+  else if ((m === "weight" || m === "reps") && !any("reps")) m = any("secs") ? "time" : (any("dist") ? "dist" : m);
+  else if (m === "flex") m = "reps";
+  return { name, hit, m };
+}
+function entry114(w) {
+  const groups = [], s215 = [], warm = [];
+  const wSets = [];
+  w.ex.forEach(e => {
+    const info = exInfo114(e); let n = 0;
+    e.sets.forEach(s => {
+      const val = info.m === "time" ? s.secs : info.m === "dist" ? s.dist : s.reps;
+      if (s.ty === "W") { warm.push({ name: info.name, w: s.w || undefined, reps: s.reps || undefined }); return; }
+      if (!(val > 0)) return;
+      const weighted = s.w > 0 && (info.m === "weight" || info.m === "reps");
+      const unitG = weighted ? "lb" : (info.m === "dist" ? "mi" : "bodyweight");
+      const last = groups[groups.length - 1];
+      if (last && last.name === info.name && last.metric === info.m && last.unit === unitG && (!weighted || Number(last.w) === s.w)) last.reps.push(val);
+      else { const g = { targets: null, name: info.name, w: weighted ? s.w : "", unit: unitG, reps: [val], metric: info.m }; if (!info.hit) g.custom114 = 1; groups.push(g); }
+      n++;
+      const o = { name: info.name, set: n, reps: val, metric: info.m };
+      if (weighted) o.w = s.w; if (s.rpe != null) o.rpe = s.rpe; if (s.ty === "D") o.drop112 = 1;
+      s215.push(o); wSets.push({ val, w: weighted ? s.w : 0, m: info.m });
+    });
+  });
+  if (!s215.length) return null;
+  const weighted = groups.some(g => g.unit === "lb");
+  const hasRep = groups.some(g => g.metric === "reps" || g.metric === "weight");
+  const total = weighted ? Math.round(wSets.reduce((a, x) => a + (x.w > 0 ? x.w * x.val : 0), 0) * 10) / 10 : (hasRep ? wSets.reduce((a, x) => a + (x.m === "reps" || x.m === "weight" ? x.val : 0), 0) : null);
+  const label = ("Strong · " + w.name).slice(0, 60);
+  const e = { t: w.t, label, sets: wSets.map(x => x.val), weights: weighted ? wSets.map(x => x.w > 0 ? showWeight(x.w) + " " + weightUnit() : "bodyweight") : null, lifts: groups, total, totalUnit: weighted ? "lb" : (hasRep ? "reps" : "none"), score: null, kind: weighted ? "strength" : "bw", strong114: 1, sk114: w.key, sets215: s215 };
+  if (w.dur > 0) e.dur211 = w.dur;
+  if (w.note) e.note = w.note;
+  if (warm.length) e.warm114 = warm;
+  return e;
+}
+function strongLogs114() { const b = state && state.byPlan && state.byPlan[STRONG_ID114]; return b && Array.isArray(b.logs) ? b.logs.filter(l => l && typeof l === "object") : []; }
+function strongSummary114(p) {
+  const have = {}; strongLogs114().forEach(l => { if (l.sk114) have[l.sk114] = 1; });
+  const fresh = p.workouts.filter(w => !have[w.key]);
+  const names = {}; let sets = 0, warm = 0;
+  p.workouts.forEach(w => w.ex.forEach(e => { const i = exInfo114(e); const r = names[e.name] || (names[e.name] = { raw: e.name, to: i.hit, n: 0 }); r.n += e.sets.length; e.sets.forEach(s => { if (s.ty === "W") warm++; else sets++; }); }));
+  const list = Object.keys(names).map(k => names[k]).sort((a, b) => b.n - a.n);
+  return { workouts: p.workouts.length, fresh: fresh.length, dupes: p.workouts.length - fresh.length, sets, warm, first: p.workouts[0].t, last: p.workouts[p.workouts.length - 1].t, matched: list.filter(x => x.to), unmatched: list.filter(x => !x.to), freshList: fresh };
+}
+/* newest working weight per exercise (lb) from the workouts being imported */
+function strongWeights114(p) {
+  const best = {};
+  p.workouts.slice().sort((a, b) => b.t - a.t).forEach(w => w.ex.forEach(e => {
+    const i = exInfo114(e); if (!i.hit || i.m !== "weight" || best[i.hit]) return;
+    const ws = e.sets.filter(s => s.ty !== "W" && s.w > 0 && s.reps > 0).map(s => s.w);
+    if (ws.length) best[i.hit] = Math.max.apply(null, ws);
+  }));
+  return best;
+}
+function strongApplyWeights114(best) {
+  let n = 0; const names = [];
+  const sl = state.sl && state.sl.lifts ? state.sl : null;
+  if (sl) Object.keys(SL_FROM114).forEach(nm => {
+    const id = SL_FROM114[nm], lift = sl.lifts[id]; if (!best[nm] || !lift) return;
+    const su = sl.unit === "kg" ? "kg" : "lb"; const wr = su === "kg" ? Math.round(best[nm] * LB_KG / 2.5) * 2.5 : Math.round(best[nm] / 5) * 5; if (wr > 0) { setSlWeight(lift, wr, su, id); n++; names.push(nm); }
+  });
+  (state.customs || []).forEach(c => {
+    if (!c || !c.days) return; let eg = ""; try { eg = engineOf(c); } catch (e) { eg = "x"; }
+    if (eg === "x" || eg === "w531" || eg === "nsuns" || eg === "gsl" && false) return;
+    try { if (eng207(c)) return; } catch (e) { return; }
+    c.days.forEach(d => (d.exercises || []).forEach(ex => { if (ex && ex.kind === "weight" && best[ex.name]) { ex.weight = plateRound(best[ex.name]); n++; if (names.indexOf(ex.name) < 0) names.push(ex.name); } }));
+  });
+  return { n, names };
+}
+function strongImport0_114(p, setW) {
+  const have = {}; strongLogs114().forEach(l => { if (l.sk114) have[l.sk114] = 1; });
+  const add = []; p.workouts.forEach(w => { if (have[w.key]) return; const e = entry114(w); if (e) add.push(e); });
+  state.byPlan = state.byPlan && typeof state.byPlan === "object" ? state.byPlan : {};
+  const hadB = !!state.byPlan[STRONG_ID114];
+  if (!state.byPlan[STRONG_ID114] || typeof state.byPlan[STRONG_ID114] !== "object" || Array.isArray(state.byPlan[STRONG_ID114])) state.byPlan[STRONG_ID114] = { logs: [] };
+  const b = state.byPlan[STRONG_ID114]; if (!Array.isArray(b.logs)) b.logs = [];
+  const before = b.logs.slice();
+  b.logs = b.logs.concat(add).sort((x, y) => y.t - x.t);
+  let wres = { n: 0, names: [] }, snap = null;
+  if (setW) { snap = JSON.stringify({ sl: state.sl, customs: state.customs }); wres = strongApplyWeights114(strongWeights114(p)); }
+  const prevScope = state.logScope;
+  state.logScope = "all";
+  const undo = () => { const bb = state.byPlan && state.byPlan[STRONG_ID114]; if (bb) { if (hadB) bb.logs = before; else delete state.byPlan[STRONG_ID114]; } if (snap) { const o = JSON.parse(snap); state.sl = o.sl; state.customs = o.customs; } state.logScope = prevScope; };
+  const S = window.HTFU_STORE114;
+  const why = () => (S && S.reason) || "Phone storage is full, so nothing could be saved.";
+  if (S && !S.broken) {
+    /* big history: logs live in IndexedDB (written first), localStorage keeps the slim state */
+    if (S) S.reason = "";
+    let start;
+    try { start = S.on ? (save(), S.flush()) : S.enable(); } catch (e) { start = Promise.resolve(false); S.reason = "Saving stopped with an error (" + (e && e.name || "Error") + ": " + (e && e.message || "") + ")."; }
+    const done = start.then(ok => {
+      if (ok && !saveWarned214) { S.persist(); return { ok: true }; }
+      const reason = ok ? "Phone storage is full, so the rest of the app's data couldn't be saved with them." : why();
+      undo(); try { save(); } catch (e) {} if (S.on) S.flush();
+      return { ok: false, reason };
+    }, e => { undo(); try { save(); } catch (er) {} return { ok: false, reason: S.why(e) }; });
+    return { added: add.length, failed: false, wres, done };
+  }
+  save();
+  if (saveWarned214) {
+    undo(); save();
+    const reason = S && S.broken ? "Your saved history couldn't be read from this phone's storage when the app opened, so importing is paused to protect it. Close the app fully, reopen it, and try again."
+      : "Phone storage is full, and this browser has no IndexedDB to hold a history this big" + (S && S.avail === false ? "" : "") + ".";
+    return { added: 0, failed: true, wres: { n: 0, names: [] }, done: Promise.resolve({ ok: false, reason }) };
+  }
+  return { added: add.length, failed: false, wres, done: Promise.resolve({ ok: true }) };
+}
+/* any unexpected error while importing puts everything back as it was */
+function strongImport114(p, setW) {
+  const bp = state.byPlan && state.byPlan[STRONG_ID114], keep = bp && Array.isArray(bp.logs) ? bp.logs : null, hadBp = !!bp;
+  const snap = JSON.stringify({ sl: state.sl, customs: state.customs }), scope = state.logScope;
+  try { return strongImport0_114(p, setW); }
+  catch (e) {
+    try {
+      if (hadBp) state.byPlan[STRONG_ID114].logs = keep || []; else if (state.byPlan) delete state.byPlan[STRONG_ID114];
+      const o = JSON.parse(snap); state.sl = o.sl; state.customs = o.customs; state.logScope = scope; save();
+    } catch (er) {}
+    throw e;
+  }
+}
+/* every save: in IndexedDB mode the log lists are left out of localStorage and written to IndexedDB shortly after;
+   in the old mode, a save that hits the storage limit moves the logs to IndexedDB (when there is one) and saves again */
+const save_114s = save;
+save = function () {
+  const S = window.HTFU_STORE114;
+  const r = save_114s.apply(this, arguments);
+  if (S && !S.on && !S.broken && saveWarned214 && !S.enabling) S.enable();
+  return r;
+};
+/* ---- screen ---- */
+let strong114 = null;
+function strongRead114(f) {
+  const fr = new FileReader();
+  fr.onload = () => { strong114.text = String(fr.result || ""); strong114.name = f.name || ""; strongParse114(); renderStrong114(); };
+  fr.onerror = () => { strong114.err = "That file couldn't be read."; renderStrong114(); };
+  fr.readAsText(f);
+}
+function strongParse114() {
+  const s = strong114; s.p = null; s.sum = null; s.err = "";
+  try { const p = parseStrong114(s.text, s.unit); if (!p.ok) s.err = p.error; else { s.p = p; s.sum = strongSummary114(p); } } catch (e) { s.err = "That file couldn't be read as a Strong export."; }
+}
+function renderStrong114() {
+  if (!strong114) strong114 = { unit: "lb", setW: false, text: "", name: "", p: null, sum: null, err: "", done: null };
+  const s = strong114;
+  const fixedTxt = s.p ? (s.p.unitFixed === "kg" ? "The file says its weights are in kilograms." : s.p.unitFixed === "lb" ? "The file says its weights are in pounds." : s.p.unitFixed === "row" ? "The file gives a unit on every row." : "") : "";
+  const pick = `<label style="margin-top:12px">Weights in the file are in</label><div class="seg" role="group" aria-label="Weight unit in the Strong file"><button id="stLb114" aria-pressed="${s.unit === "lb" ? "true" : "false"}"${s.p && s.p.unitFixed ? " disabled" : ""}>lb</button><button id="stKg114" aria-pressed="${s.unit === "kg" ? "true" : "false"}"${s.p && s.p.unitFixed ? " disabled" : ""}>kg</button></div>${fixedTxt ? `<p class="note" id="stFixed114" style="margin-top:6px">${esc(fixedTxt)}</p>` : `<p class="note" style="margin-top:6px">Strong doesn't write the unit in this kind of file. Pick the one your Strong app was set to.</p>`}`;
+  let body;
+  if (s.done) {
+    const d = s.done;
+    body = `<div class="card" id="stDone114"><div class="tag">${d.failed ? "Nothing was added" : "Imported"}</div><h2 style="margin:6px 0" id="stRes114">${d.failed ? "Import didn't finish" : d.added + (d.added === 1 ? " workout" : " workouts") + " added"}</h2>
+      <p class="note" id="stWhy114">${d.failed ? esc("Reason: " + (d.reason || "unknown") + " Your existing data is unchanged. Try again; if it happens again, close the app fully (swipe it away), reopen it, and import once more.") : (d.dupes ? d.dupes + " already imported before, skipped. " : "") + "They are in Log › All plans, and count in Progress, personal records and achievements. Marked “Strong ·”."}</p>
+      ${d.wres && d.wres.n ? `<p class="note" id="stWdone114">Program weights updated for ${esc(d.wres.names.join(", "))}.</p>` : (d.setW ? `<p class="note" id="stWdone114">No program weights were changed (no matching lifts in your plans).</p>` : "")}
+      ${d.failed ? "" : `<div class="btn-row"><button class="btn primary" id="stLog114">See it in Log</button></div>`}<div class="btn-row"><button class="btn ghost" id="stBack114">Done</button></div></div>`;
+  } else {
+    let prev = "";
+    if (s.err) prev = `<div class="card"><p class="note" id="stErr114" style="color:var(--ink)">${esc(s.err)}</p></div>`;
+    else if (s.sum) {
+      const u = s.sum;
+      const mt = u.matched.map(x => `<div class="note">${esc(x.raw)}${x.raw === x.to ? "" : " → " + esc(x.to)} · ${x.n} ${x.n === 1 ? "set" : "sets"}</div>`).join("");
+      const um = u.unmatched.map(x => `<div class="note">${esc(x.raw)} · ${x.n} ${x.n === 1 ? "set" : "sets"}</div>`).join("");
+      prev = `<div class="card" id="stPrev114"><div class="tag">Preview · nothing is saved yet</div>
+        <p style="margin:8px 0 2px"><b>${u.workouts}</b> ${u.workouts === 1 ? "workout" : "workouts"} · <b>${u.sets}</b> sets${u.warm ? " (+" + u.warm + " warm-up)" : ""}</p>
+        <p class="note" style="margin:0">${esc(fmtDate(u.first))} to ${esc(fmtDate(u.last))}${s.p.skippedRest ? " · " + s.p.skippedRest + " rest-timer rows skipped" : ""}</p>
+        <p style="margin:8px 0 2px"><b>${u.matched.length}</b> exercises matched · <b>${u.unmatched.length}</b> kept with their Strong name</p>
+        ${u.dupes ? `<p class="note" id="stDupe114" style="margin:2px 0">${u.dupes} of these ${u.dupes === 1 ? "is" : "are"} already imported and will be skipped. ${u.fresh} new.</p>` : ""}
+        <details class="det112"><summary>Matched exercises (${u.matched.length})</summary>${mt || '<div class="note">None</div>'}</details>
+        <details class="det112"><summary>Kept as they are (${u.unmatched.length})</summary>${um || '<div class="note">None</div>'}</details>
+        <div class="switch" style="margin-top:12px"><div><b id="stWL114">Also set my program weights</b><div class="note">Uses your latest working sets for Stronglifts and custom plans with the same lifts. Off unless you turn it on.</div></div><input type="checkbox" id="stW114" aria-labelledby="stWL114" ${s.setW ? "checked" : ""} /></div>
+        <div class="btn-row"><button class="btn primary" id="stGo114"${u.fresh ? "" : " disabled"}>${u.fresh ? "Import " + u.fresh + (u.fresh === 1 ? " workout" : " workouts") : "Nothing new to import"}</button></div></div>`;
+    }
+    body = `<div class="card"><div class="tag">From the Strong app</div>
+      <p class="note" style="margin:6px 0">In Strong: Profile › Settings (gear) › Export Strong Data. Save the CSV to Files, then choose it here. The file is read on this phone only. Nothing is sent anywhere.</p>
+      <label class="btn ghost photopick" for="stFile114" style="display:block;margin-top:8px"><span>${s.name ? "Choose a different file" : "Choose the Strong CSV"}</span><input id="stFile114" class="ovl207" type="file" accept=".csv,text/csv,text/comma-separated-values,application/vnd.ms-excel,text/plain" aria-label="Choose the Strong CSV file" /></label>
+      ${s.name ? `<p class="note" id="stName114" style="margin-top:6px">${esc(s.name)}</p>` : ""}${pick}</div>${prev}`;
+  }
+  $(`<div class="top"><button class="iconbtn" id="stX114" aria-label="Back">←</button><div class="hd"><div class="kicker">Settings</div><h1 class="title">Import from Strong</h1></div></div>${body}`);
+  const q = id => document.getElementById(id);
+  q("stX114").onclick = () => { strong114 = null; screen = "settings"; settingsOpen = "data"; render(); window.scrollTo(0, 0); };
+  if (q("stBack114")) q("stBack114").onclick = () => { strong114 = null; screen = "settings"; settingsOpen = "data"; render(); window.scrollTo(0, 0); };
+  if (q("stLog114")) q("stLog114").onclick = () => { strong114 = null; screen = "log"; render(); window.scrollTo(0, 0); };
+  const f = q("stFile114"); if (f) f.onchange = () => { const fl = f.files && f.files[0]; if (fl) strongRead114(fl); };
+  if (q("stLb114")) q("stLb114").onclick = () => { if (s.p && s.p.unitFixed) return; s.unit = "lb"; if (s.text) strongParse114(); renderStrong114(); };
+  if (q("stKg114")) q("stKg114").onclick = () => { if (s.p && s.p.unitFixed) return; s.unit = "kg"; if (s.text) strongParse114(); renderStrong114(); };
+  if (q("stW114")) q("stW114").onchange = e => { s.setW = !!e.target.checked; };
+  if (s.busy && q("stGo114")) { const g = q("stGo114"); g.disabled = true; g.textContent = "Importing… keep the app open"; }
+  if (q("stGo114")) q("stGo114").onclick = () => {
+    if (s.busy || !s.p || !s.sum || !s.sum.fresh) return;
+    s.busy = true;
+    const go = q("stGo114"); go.disabled = true; go.textContent = "Importing… keep the app open";
+    const dupes = s.sum.dupes, setW = s.setW, p = s.p;
+    const finish = (res, r) => {
+      s.busy = false;
+      s.done = res.ok ? { added: r.added, failed: false, dupes, wres: r.wres, setW } : { added: 0, failed: true, reason: res.reason, dupes, wres: { n: 0, names: [] }, setW };
+      s.text = ""; s.p = null; s.sum = null;
+      if (screen === "strong114" && strong114 === s) { renderStrong114(); window.scrollTo(0, 0); }
+      else { try { banner214("stNote114", res.ok ? "Strong import finished: " + r.added + " workouts added. They are in Log › All plans." : "Strong import didn't finish, nothing was added. Reason: " + res.reason, [["OK", () => {}]]); } catch (e) {} }
+    };
+    /* let the button repaint before the work starts */
+    setTimeout(() => {
+      let r;
+      try { r = strongImport114(p, setW); }
+      catch (e) { finish({ ok: false, reason: "The import stopped with an error (" + (e && e.name || "Error") + ": " + (e && e.message || "") + ")." }, null); try { render(); } catch (er) {} return; }
+      r.done.then(res => finish(res, r), e => finish({ ok: false, reason: "The import stopped with an error (" + (e && e.name || "Error") + ")." }, r));
+    }, 60);
+  };
+}
+const planLabel_114 = planLabel;
+planLabel = function (id) { return id === STRONG_ID114 ? "Strong import" : planLabel_114.apply(this, arguments); };
+const render_114 = render;
+render = function () {
+  const r = render_114.apply(this, arguments);
+  if (screen === "strong114") {
+    renderStrong114();
+    const tab = document.getElementById("tab-settings");
+    if (tab) { tab.classList.add("on"); tab.setAttribute("aria-current", "page"); }
+  }
+  return r;
+};
+const renderSettings_114 = renderSettings;
+renderSettings = function () {
+  const r = renderSettings_114.apply(this, arguments);
+  const rb = document.getElementById("restoreBtn");
+  if (!rb || document.getElementById("strongBtn114")) return r;
+  const row = rb.closest(".btn-row") || rb;
+  row.insertAdjacentHTML("afterend", `<div class="btn-row"><button class="btn ghost" id="strongBtn114">Import from Strong</button></div><p class="note" style="margin:4px 0 0">Switching from the Strong app? Bring its CSV export (Strong › Profile › Settings › Export Strong Data) in as workout history.</p>`);
+  document.getElementById("strongBtn114").onclick = () => { strong114 = null; screen = "strong114"; render(); window.scrollTo(0, 0); };
+  return r;
+};
+/* no plan picked yet: say the imported history is safe instead of looking empty */
+const renderNoPlan_114 = renderNoPlan;
+renderNoPlan = function () {
+  const r = renderNoPlan_114.apply(this, arguments);
+  try {
+    const n = screen === "log" ? strongLogs114().length : 0;
+    const h = n && document.querySelector("#app .card.empty h2");
+    if (h && !document.getElementById("stNoPlan114")) h.insertAdjacentHTML("afterend", `<p class="note" id="stNoPlan114">Your ${n} imported Strong ${n === 1 ? "workout is" : "workouts are"} saved. Choose a plan and they show in Log › All plans.</p>`);
+  } catch (e) {}
+  return r;
+};
+try { if (screen === "settings") render(); } catch (e) {}
+/* ===== end HTFU 1.14 ===== */
 
+</script>
+<script id="boot114">
+/* ===== HTFU 1.14: workout history in IndexedDB. search "store114" =====
+   localStorage holds the whole app state, and iPhone Safari allows about 5 MB per site, which a few years of
+   Strong history fills. So, once the history is big (a Strong import, or a save that hits the storage limit),
+   every workout log (state.logs and each state.byPlan[id].logs) moves to IndexedDB ("htfu114" / "kv" / "logs"),
+   and localStorage keeps the rest of the state with those log lists empty. "htfu-idb114" = "1" marks that mode.
+   - Without the marker nothing changes: the main script runs straight away, exactly as before.
+   - With the marker, this script reads IndexedDB first and then runs the main script, so the first render already
+     has every log (idbMerge114 puts them back into the loaded state). Calls from the Android app that arrive during
+     that wait are queued and replayed.
+   - Imported Strong workouts are stored packed (one short text per workout: exercise number, value, weight, flags),
+     and every packed workout is checked to unpack to exactly the same entry; anything else is stored as it is.
+   - Backups are built from the state in memory, so they still contain every log. If IndexedDB is missing the app
+     keeps the old localStorage-only behaviour. If it is present but can't be read, logs are not overwritten. ===== */
+(function () {
+  var MARK = "htfu-idb114", DBN = "htfu114", STN = "kv", KEYN = "logs", LBKG = 0.45359237;
+  var MET = ["weight", "reps", "time", "dist", "flex"];
+  var S = window.HTFU_STORE114 = { avail: false, on: false, broken: false, ran: false, data: null, last: null, bytes: 0, dict: [], dictIx: {}, cache: (typeof WeakMap === "function" ? new WeakMap() : null), timer: 0, busy: null };
+  try { S.avail = typeof indexedDB !== "undefined" && !!indexedDB && typeof indexedDB.open === "function"; } catch (e) { S.avail = false; }
+  /* where the logs live: "" = inside the main state (old way), "idb" = IndexedDB, "ls" = packed in localStorage key
+     htfu-logs114 (used when IndexedDB is missing or stops answering; the packed form is small enough) */
+  var LSK = "htfu-logs114";
+  S.mode = ""; try { var mk = localStorage.getItem(MARK); S.mode = mk === "1" && S.avail ? "idb" : mk === "ls" ? "ls" : ""; if (mk === "1" && !S.avail) S.broken = true; } catch (e) {}
+  S.on = !!S.mode || S.broken; S.can = true;
+  /* IndexedDB calls never wait forever: every step has a time limit, and a lost or stale connection
+     (iOS can drop it while the app sits in the background) is reopened once before giving up. */
+  var conn = null;
+  function err(name, msg) { var e = new Error(msg); e.name = name; return e; }
+  function limit(p, ms, what) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(err("TimeoutError", what + " did not answer within " + Math.round(ms / 1000) + " seconds")); }, ms);
+      p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
+  function wake() {
+    /* older Safari can leave the first indexedDB.open() pending until IndexedDB is poked; databases() pokes it */
+    try { if (indexedDB.databases) return limit(indexedDB.databases().then(function () {}, function () {}), 1500, "IndexedDB").catch(function () {}); } catch (e) {}
+    return Promise.resolve();
+  }
+  function open1() {
+    return wake().then(function () {
+      return limit(new Promise(function (res, rej) {
+        var rq; try { rq = indexedDB.open(DBN, 1); } catch (e) { rej(e); return; }
+        rq.onupgradeneeded = function () { try { if (!rq.result.objectStoreNames.contains(STN)) rq.result.createObjectStore(STN); } catch (e) {} };
+        rq.onsuccess = function () {
+          var db = rq.result;
+          db.onversionchange = function () { try { db.close(); } catch (e) {} if (conn === db) conn = null; };
+          db.onclose = function () { if (conn === db) conn = null; };
+          res(db);
+        };
+        rq.onerror = function () { rej(rq.error || err("UnknownError", "IndexedDB could not be opened")); };
+        rq.onblocked = function () { rej(err("BlockedError", "IndexedDB is in use by another copy of the app")); };
+      }), 4000, "Opening IndexedDB");
+    });
+  }
+  function open() { if (conn) return Promise.resolve(conn); return open1().then(function (db) { conn = db; return db; }); }
+  function txn(mode, fn, ms) {
+    var go = function () {
+      return open().then(function (db) {
+        return limit(new Promise(function (res, rej) {
+          var tx; try { tx = db.transaction(STN, mode); } catch (e) { rej(e); return; }
+          var out; try { out = fn(tx.objectStore(STN)); } catch (e) { rej(e); return; }
+          tx.oncomplete = function () { res(out && "result" in out ? out.result : undefined); };
+          tx.onerror = function () { rej(tx.error || err("UnknownError", "IndexedDB write failed")); };
+          tx.onabort = function () { rej(tx.error || err("AbortError", "IndexedDB write was cancelled")); };
+        }), ms, mode === "readonly" ? "Reading IndexedDB" : "Saving to IndexedDB");
+      });
+    };
+    return go().catch(function (e) {
+      /* one fresh retry: drop the old connection first */
+      S.lastErr = e; try { if (conn) conn.close(); } catch (er) {} conn = null;
+      if (e && e.name === "QuotaExceededError") throw e;
+      return new Promise(function (r) { setTimeout(r, 300); }).then(go);
+    });
+  }
+  function get() { return txn("readonly", function (st) { return st.get(KEYN); }, 8000); }
+  function put(str) { return txn("readwrite", function (st) { st.put(str, KEYN); return null; }, 15000); }
+  S.why = function (e) {
+    var n = e && e.name || "Error", m = e && e.message || String(e || "");
+    if (n === "QuotaExceededError") return "Phone storage is full (" + n + ").";
+    if (n === "TimeoutError") return m + " (TimeoutError).";
+    return "This phone's browser storage (IndexedDB) refused the save: " + n + (m ? " – " + m : "") + ".";
+  };
+  S.idbGet = get; S.idbPut = put;
+  /* ---- pack / unpack ---- */
+  function canon(x) {
+    if (x === null || typeof x !== "object") return JSON.stringify(x === undefined ? null : x);
+    if (Array.isArray(x)) return "[" + x.map(function (v) { return v === undefined ? "null" : canon(v); }).join(",") + "]";
+    return "{" + Object.keys(x).filter(function (k) { return x[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(x[k]); }).join(",") + "}";
+  }
+  function ix(name) { if (S.dictIx[name] == null) { S.dictIx[name] = S.dict.length; S.dict.push(name); } return S.dictIx[name]; }
+  function fmtW(w, u) { var n = Number(w) || 0; return (u === "kg" ? Math.round(n * LBKG * 2) / 2 : Math.round(n * 2) / 2) + " " + u; }
+  var DERIVED = { sets: 1, weights: 1, lifts: 1, total: 1, totalUnit: 1, score: 1, kind: 1, sets215: 1 };
+  function unpackStrong(p, dict) {
+    var s215 = [], groups = [], vals = [], wl = [], cnt = {};
+    (p.s ? p.s.split(";") : []).forEach(function (row) {
+      var a = row.split(","), name = dict[+a[0]], val = Number(a[1]), w = Number(a[2]) || 0, f = +a[3] || 0, m = MET[f & 7] || "reps";
+      var weighted = w > 0 && (m === "weight" || m === "reps"), unitG = weighted ? "lb" : (m === "dist" ? "mi" : "bodyweight");
+      var last = groups[groups.length - 1];
+      if (last && last.name === name && last.metric === m && last.unit === unitG && (!weighted || Number(last.w) === w)) last.reps.push(val);
+      else { var g = { targets: null, name: name, w: weighted ? w : "", unit: unitG, reps: [val], metric: m }; if (f & 16) g.custom114 = 1; groups.push(g); }
+      cnt[name] = (cnt[name] || 0) + 1;
+      var o = { name: name, set: a[5] ? Number(a[5]) : cnt[name], reps: val, metric: m };
+      if (weighted) o.w = w; if (a[4] !== undefined && a[4] !== "") o.rpe = Number(a[4]); if (f & 8) o.drop112 = 1;
+      s215.push(o); vals.push(val); wl.push({ val: val, w: weighted ? w : 0, m: m });
+    });
+    var weighted = groups.some(function (g) { return g.unit === "lb"; }), hasRep = groups.some(function (g) { return g.metric === "reps" || g.metric === "weight"; });
+    var total = weighted ? Math.round(wl.reduce(function (a, x) { return a + (x.w > 0 ? x.w * x.val : 0); }, 0) * 10) / 10 : (hasRep ? wl.reduce(function (a, x) { return a + (x.m === "reps" || x.m === "weight" ? x.val : 0); }, 0) : null);
+    var e = {}; Object.keys(p.c).forEach(function (k) { e[k] = p.c[k]; });
+    e.sets = vals; e.weights = weighted ? wl.map(function (x) { return x.w > 0 ? fmtW(x.w, p.u || "lb") : "bodyweight"; }) : null;
+    e.lifts = groups; e.total = total; e.totalUnit = weighted ? "lb" : (hasRep ? "reps" : "none"); e.score = null; e.kind = weighted ? "strength" : "bw"; e.sets215 = s215;
+    return e;
+  }
+  function packStrong(e) {
+    if (!e || !e.strong114 || !Array.isArray(e.sets215) || !Array.isArray(e.lifts)) return null;
+    var c = {}; Object.keys(e).forEach(function (k) { if (!DERIVED[k] && e[k] !== undefined) c[k] = e[k]; });
+    var cust = {}; e.lifts.forEach(function (g) { if (g && g.custom114) cust[g.name] = 1; });
+    var cnt = {}, rows = [];
+    for (var i = 0; i < e.sets215.length; i++) {
+      var s = e.sets215[i]; if (!s || typeof s.name !== "string") return null;
+      var mi = MET.indexOf(s.metric); if (mi < 0) return null;
+      cnt[s.name] = (cnt[s.name] || 0) + 1;
+      var f = mi | (s.drop112 ? 8 : 0) | (cust[s.name] ? 16 : 0);
+      var r = [ix(s.name), String(Number(s.reps)), String(Number(s.w) || 0), String(f), s.rpe != null ? String(s.rpe) : ""];
+      if (s.set !== cnt[s.name]) r.push(String(s.set));
+      while (r.length > 4 && r[r.length - 1] === "") r.pop();
+      rows.push(r.join(","));
+    }
+    var want = canon(e), units = ["lb", "kg"];
+    for (var u = 0; u < units.length; u++) {
+      var p = { c: c, s: rows.join(";"), u: units[u] };
+      try { if (canon(unpackStrong(p, S.dict)) === want) return p; } catch (er) {}
+    }
+    return null;
+  }
+  function packList(arr) {
+    return (Array.isArray(arr) ? arr : []).filter(function (l) { return l && typeof l === "object"; }).map(function (l) {
+      if (!l.strong114) return { r: l };
+      var j = JSON.stringify(l), hit = S.cache && S.cache.get(l);
+      if (hit && hit.j === j) return hit.p;
+      var p = packStrong(l); p = p || { r: l };
+      if (S.cache) S.cache.set(l, { j: j, p: p });
+      return p;
+    });
+  }
+  function unpackList(arr, dict) { return (Array.isArray(arr) ? arr : []).map(function (p) { return p && p.r ? p.r : (p && p.c ? unpackStrong(p, dict) : null); }).filter(Boolean); }
+  function serialize(st) {
+    var plans = {};
+    Object.keys(st.byPlan || {}).forEach(function (id) { var o = st.byPlan[id]; if (o && Array.isArray(o.logs)) plans[id] = packList(o.logs); });
+    var main = packList(st.logs);
+    return JSON.stringify({ v: 1, n: S.dict, main: main, plans: plans });
+  }
+  S.serialize = serialize; S.packStrong = packStrong; S.unpackStrong = unpackStrong; S.canon = canon;
+  S.roundTrip = function (e) { var p = packStrong(e); return { packed: !!p, same: p ? canon(unpackStrong(p, S.dict)) === canon(e) : false, size: p ? JSON.stringify(p).length : JSON.stringify(e).length, raw: JSON.stringify(e).length }; };
+  /* ---- merge into the state that main loaded from localStorage ---- */
+  function keyOf(l) { return (l && l.t) + "|" + (l && l.label || ""); }
+  function union(a, b) {
+    /* b = logs from IndexedDB (kept in their order), a = any logs found in localStorage (normally none) */
+    var out = [], seen = {};
+    function add(l) { if (!l || typeof l !== "object") return; var k = keyOf(l); if (seen[k]) return; seen[k] = 1; out.push(l); }
+    (b || []).forEach(add);
+    var n = out.length; (a || []).forEach(add);
+    if (out.length > n && n > 0) out.sort(function (x, y) { return (Number(y.t) || 0) - (Number(x.t) || 0); });
+    return out;
+  }
+  window.idbMerge114 = function (s) {
+    if (!S.on || !s || typeof s !== "object") return s;
+    if (S.broken || !S.data) return s;
+    var d = S.data, dict = Array.isArray(d.n) ? d.n : [];
+    S.dict = dict.slice(); S.dictIx = {}; S.dict.forEach(function (n, i) { S.dictIx[n] = i; });
+    try {
+      if (Array.isArray(d.main)) s.logs = union(Array.isArray(s.logs) ? s.logs : [], unpackList(d.main, dict));
+      if (d.plans && typeof d.plans === "object") {
+        if (!s.byPlan || typeof s.byPlan !== "object" || Array.isArray(s.byPlan)) s.byPlan = {};
+        Object.keys(d.plans).forEach(function (id) {
+          var o = s.byPlan[id]; if (!o || typeof o !== "object" || Array.isArray(o)) o = s.byPlan[id] = {};
+          o.logs = union(Array.isArray(o.logs) ? o.logs : [], unpackList(d.plans[id], dict));
+        });
+      }
+    } catch (e) { S.broken = true; }
+    return s;
+  };
+  /* ---- save side (called by the 1.14 save wrapper) ---- */
+  /* the JSON that save() writes to localStorage: in IndexedDB mode every log list is left out (and IndexedDB is
+     updated shortly after); in the old mode a state that is getting big is moved over before it hits the limit */
+  window.idbJson114 = function (st) {
+    if (!S.on || S.broken) {
+      var full = JSON.stringify(st);
+      if (!S.on && !S.broken && full.length > 1000000 && !S.enabling) setTimeout(function () { if (!S.on) S.enable(); }, 0);
+      return full;
+    }
+    var c = {}; Object.keys(st).forEach(function (k) { c[k] = st[k]; });
+    if (Array.isArray(st.logs)) c.logs = [];
+    if (st.byPlan && typeof st.byPlan === "object" && !Array.isArray(st.byPlan)) {
+      c.byPlan = {};
+      Object.keys(st.byPlan).forEach(function (id) {
+        var o = st.byPlan[id];
+        if (o && typeof o === "object" && Array.isArray(o.logs)) { var x = {}; Object.keys(o).forEach(function (k) { x[k] = o[k]; }); x.logs = []; c.byPlan[id] = x; }
+        else c.byPlan[id] = o;
+      });
+    }
+    S.queue();
+    return JSON.stringify(c);
+  };
+  function fail() { try { if (typeof saveFail214 === "function") saveFail214(true); } catch (e) {} }
+  function lsPut(str) { localStorage.setItem(LSK, str); }
+  /* IndexedDB first; if it fails or doesn't answer, the packed copy goes to localStorage instead */
+  function store(str) {
+    if (S.mode === "ls" || !S.avail) {
+      try { lsPut(str); } catch (e) { S.lastErr = e; S.reason = S.why(e); return Promise.reject(e); }
+      return Promise.resolve("ls");
+    }
+    return put(str).then(function () { return "idb"; }, function (e) {
+      S.idbErr = e;
+      try { lsPut(str); return "ls"; } catch (e2) { S.lastErr = e2; S.reason = S.why(e) + " The smaller backup storage is full too."; throw e; }
+    });
+  }
+  function setMode(m) {
+    if (m === S.mode) return true;
+    try { localStorage.setItem(MARK, m === "idb" ? "1" : "ls"); } catch (e) { S.lastErr = e; S.reason = "Phone storage is full, so the switch to the bigger storage couldn't be recorded (" + (e && e.name || "Error") + ")."; return false; }
+    if (m === "idb") { try { localStorage.removeItem(LSK); } catch (e) {} }
+    S.mode = m; return true;
+  }
+  S.flush = function () {
+    clearTimeout(S.timer); S.timer = 0;
+    if (!S.on || S.broken || typeof state === "undefined") return Promise.resolve(true);
+    var str; try { str = serialize(state); } catch (e) { fail(); return Promise.resolve(false); }
+    if (str === S.last) return Promise.resolve(true);
+    var p = (S.busy || Promise.resolve()).then(function () { return store(str); }).then(function (m) {
+      if (!setMode(m)) { fail(); return false; }
+      S.last = str; S.bytes = str.length; return true;
+    }, function (e) { S.lastErr = e; S.reason = S.reason || S.why(e); fail(); return false; });
+    S.busy = p; return p;
+  };
+  S.queue = function () { if (!S.on || S.broken) return; clearTimeout(S.timer); S.timer = setTimeout(S.flush, 300); };
+  /* switch on: write every log first, then set the marker, then save the slim state */
+  S.enable = function () {
+    if (S.on) return S.flush();
+    if (S.enabling) return S.enabling;
+    S.reason = "";
+    var str; try { str = serialize(state); } catch (e) { S.lastErr = e; S.reason = "The workouts couldn't be prepared for storage (" + (e && e.name || "Error") + ": " + (e && e.message || "") + ")."; return Promise.resolve(false); }
+    S.enabling = store(str).then(function (m) {
+      S.enabling = null;
+      if (!setMode(m)) { if (m === "ls") { try { localStorage.removeItem(LSK); } catch (e) {} } return false; }
+      S.last = str; S.bytes = str.length; S.on = true;
+      try { save(); } catch (e) {}
+      return true;
+    }, function (e) { S.enabling = null; S.lastErr = e; S.reason = S.reason || S.why(e); fail(); return false; });
+    return S.enabling;
+  };
+  S.persist = function () { try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; }); } catch (e) {} return Promise.resolve(false); };
+  S.estimate = function () { try { if (navigator.storage && navigator.storage.estimate) return navigator.storage.estimate(); } catch (e) {} return Promise.resolve(null); };
+  function hide() { if (S.on && !S.broken && S.timer) S.flush(); }
+  try { window.addEventListener("pagehide", hide); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") hide(); }); } catch (e) {}
+  /* ---- run the main script ---- */
+  var STUBS = ["onSharedFile", "startFromWidget", "onPendingPhoto214", "onNotifyPermission", "onNotifyPermission214", "onExactAlarm", "onNextReminder", "onSessionAction217", "onSensorRep", "openFromWidget"];
+  var queued = [];
+  function runMain() {
+    if (S.ran) return; S.ran = true;
+    STUBS.forEach(function (n) { if (window[n] && window[n].q114) { try { delete window[n]; } catch (e) { window[n] = undefined; } } });
+    var el = document.getElementById("main114");
+    var sc = document.createElement("script"); sc.text = el ? el.textContent : "";
+    if (el) el.textContent = "";
+    (document.head || document.documentElement).appendChild(sc);
+    window.htfuMainDone114 = true;
+    queued.forEach(function (q) { try { if (typeof window[q[0]] === "function") window[q[0]].apply(window, q[1]); } catch (e) {} });
+    queued = [];
+    (window.htfuAfter114 || []).forEach(function (f) { try { f(); } catch (e) {} });
+    window.htfuAfter114 = [];
+    if (S.broken && S.on) setTimeout(function () { try { banner214("idbNote114", "Your workout history couldn't be read from this phone's storage just now. Nothing was deleted. Close and reopen the app."); } catch (e) {} }, 800);
+  }
+  S.runMain = runMain;
+  function useData(str) {
+    if (typeof str === "string" && str) { try { S.data = JSON.parse(str); S.last = str; S.bytes = str.length; } catch (e) { S.broken = true; } }
+    else S.data = { v: 1, n: [], main: null, plans: {} };
+  }
+  if (S.broken || !S.mode) { runMain(); return; }
+  if (S.mode === "ls") { var raw = null; try { raw = localStorage.getItem(LSK); } catch (e) { S.broken = true; } if (!S.broken) { if (raw) useData(raw); else S.broken = true; } runMain(); return; }
+  STUBS.forEach(function (n) { var f = function () { queued.push([n, [].slice.call(arguments)]); }; f.q114 = 1; window[n] = f; });
+  var done = false;
+  var to = setTimeout(function () { if (done) return; done = true; S.broken = true; runMain(); }, 7000);
+  get().then(function (str) { if (done) return; done = true; clearTimeout(to); useData(str); runMain(); },
+    function (e) { if (done) return; done = true; clearTimeout(to); S.lastErr = e; S.broken = true; runMain(); });
+})();
 </script>
 <script id="foodcat110" type="application/x-htfu-food">
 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

@@ -106,6 +106,7 @@ public class MainActivity extends Activity {
             WebSettings settings = this.web.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
+            settings.setDatabaseEnabled(true);
             settings.setAllowFileAccess(false);
             settings.setMediaPlaybackRequiresUserGesture(false);
             this.web.setWebChromeClient(new AnonymousClass1());
@@ -1400,11 +1401,49 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+        // 1.14: a file input that does not ask for images (the Strong CSV import) opens the document picker instead of the photo picker.
+        boolean anyType = false;
+        boolean wantsImage = false;
+        try {
+            String[] types = params != null ? params.getAcceptTypes() : null;
+            if (types != null) {
+                for (String ty : types) {
+                    if (ty != null && ty.trim().length() > 0) {
+                        anyType = true;
+                        if (ty.trim().toLowerCase().startsWith("image/")) {
+                            wantsImage = true;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            anyType = false;
+        }
+        if (anyType && !wantsImage) {
+            if (!startFilePicker()) {
+                Toast.makeText(this, "No app found to choose a file.", 1).show();
+                finishFileChooser(null);
+            }
+            return true;
+        }
         if (!startPicker()) {
             Toast.makeText(this, "No app found to choose a photo.", 1).show();
             finishFileChooser(null);
         }
         return true;
+    }
+
+    private boolean startFilePicker() {
+        try {
+            Intent get = new Intent(Intent.ACTION_GET_CONTENT);
+            get.addCategory(Intent.CATEGORY_OPENABLE);
+            get.setType("*/*");
+            startActivityForResult(Intent.createChooser(get, "Choose the Strong CSV"), PHOTO_CODE);
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "no file picker", e);
+            return false;
+        }
     }
 
     private boolean startPicker() {
