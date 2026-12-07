@@ -1,0 +1,4 @@
+- Personal records: trophy badges for heaviest weight, estimated 1RM, volume, reps, distance, pace and time, in your log and as you finish a set.
+- Home-screen widget: new Scan and Add food buttons open the food log.
+- Nutrition: the Today button stays on screen when you look at a past day.
+- Foods listed only in French now show English names; French names still work in search.

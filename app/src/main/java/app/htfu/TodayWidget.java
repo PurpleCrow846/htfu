@@ -20,6 +20,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -28,19 +29,44 @@ import org.json.JSONObject;
 
 /**
  * HTFU home-screen widget: plan, today's workout and its exercises, streak,
- * and a Start button that opens the app on today's workout.
+ * a Start button that opens the app on today's workout, and Scan / Add food
+ * buttons that open the in-app barcode scanner or the add-food screen.
  * 2.07: adds the exercise list line ("detail") and follows the colour scheme
  * the page sends ("accent", "onAccent"). Older pages that send neither still work.
+ * 1.14 (unreleased): Scan and Add food deep links (ACTION_SCAN, ACTION_ADD).
  */
 public class TodayWidget extends AppWidgetProvider {
     static final String ACTION_MIDNIGHT = "app.htfu.WIDGET_MIDNIGHT";
     static final String ACTION_START = "app.htfu.START";
+    static final String ACTION_SCAN = "app.htfu.SCAN_FOOD";
+    static final String ACTION_ADD = "app.htfu.ADD_FOOD";
+    static final String EXTRA_OPEN = "app.htfu.WIDGET";
+    static final int REQ_START = 9;
+    static final int REQ_SCAN = 12;
+    static final int REQ_ADD = 13;
     static final String KEY = "summary";
     static final String PREFS = "htfu-widget";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) update(context, manager, id);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int widgetId, android.os.Bundle newOptions) {
+        update(context, manager, widgetId);
+    }
+
+    /** Comfortable layout from 180 dp up (3 cells); compact below that so a 2-cell / 140 dp resize still shows Scan and Add food. */
+    static boolean isCompact(AppWidgetManager manager, int widgetId) {
+        try {
+            android.os.Bundle opt = manager.getAppWidgetOptions(widgetId);
+            if (opt == null) return false;
+            int minH = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            return minH > 0 && minH < 170;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
@@ -63,6 +89,36 @@ public class TodayWidget extends AppWidgetProvider {
         String s = o.optString(key, "");
         if (s == null || s.length() < 4) return fallback;
         try { return Color.parseColor(s); } catch (Exception e) { return fallback; }
+    }
+
+    /** Blend two opaque/ARGB colours. t=0 keeps a, t=1 is b. Used for the secondary Scan / Add food buttons. */
+    static int mix(int a, int b, float t) {
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        int aa = (a >> 24) & 0xFF, ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
+        int ba = (b >> 24) & 0xFF, br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
+        return ((Math.round(aa + (ba - aa) * t)) << 24)
+                | ((Math.round(ar + (br - ar) * t)) << 16)
+                | ((Math.round(ag + (bg - ag) * t)) << 8)
+                | Math.round(ab + (bb - ab) * t);
+    }
+
+    static PendingIntent openApp(Context context, String action, String open, int requestCode) {
+        Intent i = new Intent(context, MainActivity.class);
+        i.setAction(action);
+        if (open != null) i.putExtra(EXTRA_OPEN, open);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(context, requestCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static String foodAction(Intent intent) {
+        if (intent == null) return null;
+        String a = intent.getAction();
+        if (ACTION_SCAN.equals(a)) return "scan";
+        if (ACTION_ADD.equals(a)) return "add";
+        String extra = intent.getStringExtra(EXTRA_OPEN);
+        if ("scan".equals(extra) || "add".equals(extra)) return extra;
+        return null;
     }
 
     static void update(Context context, AppWidgetManager manager, int widgetId) {
@@ -97,10 +153,12 @@ public class TodayWidget extends AppWidgetProvider {
         int accent = color(o, "accent", 0xFFE85D04);
         int onAccent = color(o, "onAccent", 0xFF1A0E05);
 
-        RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_today);
+        boolean compact = isCompact(manager, widgetId);
+        RemoteViews v = new RemoteViews(context.getPackageName(), compact ? R.layout.widget_today_compact : R.layout.widget_today);
         v.setTextViewText(R.id.widget_plan, plan);
         v.setTextViewText(R.id.widget_detail, line);
-        v.setTextViewText(R.id.widget_list, workoutDay ? detail : "");
+        v.setTextViewText(R.id.widget_list, workoutDay && !compact ? detail : "");
+        v.setViewVisibility(R.id.widget_list, workoutDay && !compact && detail != null && !detail.isEmpty() ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.widget_streak, "Streak " + streak);
         v.setInt(R.id.widget_root, "setBackgroundColor", bg);
         v.setTextColor(R.id.widget_plan, ink);
@@ -110,13 +168,17 @@ public class TodayWidget extends AppWidgetProvider {
         v.setInt(R.id.widget_start, "setBackgroundColor", accent);
         v.setTextColor(R.id.widget_start, onAccent);
         v.setTextViewText(R.id.widget_start, workoutDay ? "Start workout" : "Open HTFU");
+        int muted = mix(bg, ink, dark ? 0.14f : 0.10f);
+        v.setInt(R.id.widget_scan, "setBackgroundColor", muted);
+        v.setTextColor(R.id.widget_scan, ink);
+        v.setInt(R.id.widget_add, "setBackgroundColor", muted);
+        v.setTextColor(R.id.widget_add, ink);
 
-        Intent start = new Intent(context, MainActivity.class);
-        start.setAction(ACTION_START);
-        start.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pi = PendingIntent.getActivity(context, 9, start, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pi = openApp(context, ACTION_START, null, REQ_START);
         v.setOnClickPendingIntent(R.id.widget_start, pi);
         v.setOnClickPendingIntent(R.id.widget_root, pi);
+        v.setOnClickPendingIntent(R.id.widget_scan, openApp(context, ACTION_SCAN, "scan", REQ_SCAN));
+        v.setOnClickPendingIntent(R.id.widget_add, openApp(context, ACTION_ADD, "add", REQ_ADD));
         manager.updateAppWidget(widgetId, v);
     }
 

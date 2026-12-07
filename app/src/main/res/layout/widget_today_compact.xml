@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:orientation="vertical"
+    android:background="#14120e"
+    android:padding="6dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView
+        android:id="@+id/widget_plan"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#f4efe6"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="HTFU"/>
+    <TextView
+        android:id="@+id/widget_detail"
+        android:textSize="12sp"
+        android:textColor="#d7d0c4"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Rest day"/>
+    <TextView
+        android:id="@+id/widget_list"
+        android:textSize="12sp"
+        android:textColor="#d7d0c4"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:text=""/>
+    <TextView
+        android:id="@+id/widget_streak"
+        android:textSize="12sp"
+        android:textColor="#e07a3d"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Streak 0"/>
+    <Button
+        android:id="@+id/widget_start"
+        android:textSize="13sp"
+        android:minHeight="32dp"
+        android:background="#e85d04"
+        android:textColor="#1a0e05"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Start workout"/>
+    <LinearLayout
+        android:id="@+id/widget_actions"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp">
+        <Button
+            android:id="@+id/widget_scan"
+            android:textSize="12sp"
+            android:minHeight="32dp"
+            android:background="#2c2822"
+            android:textColor="#f4efe6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Scan"
+            android:contentDescription="Scan barcode"/>
+        <Button
+            android:id="@+id/widget_add"
+            android:textSize="12sp"
+            android:minHeight="32dp"
+            android:background="#2c2822"
+            android:textColor="#f4efe6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Add food"
+            android:contentDescription="Add food"/>
+    </LinearLayout>
+</LinearLayout>

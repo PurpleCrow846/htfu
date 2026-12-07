@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     private boolean pendingEnable;
     private Intent pendingIntent;
     private boolean pendingStartSession;
+    private String pendingFoodAction;
     private boolean permissionAsked;
     private RepSensor repSensor;
     private boolean sessionActive;
@@ -146,6 +147,11 @@ public class MainActivity extends Activity {
                         MainActivity.this.pendingStartSession = false;
                         MainActivity.this.startTodaySession();
                     }
+                    if (MainActivity.this.pendingFoodAction != null) {
+                        String food = MainActivity.this.pendingFoodAction;
+                        MainActivity.this.pendingFoodAction = null;
+                        MainActivity.this.openFoodFromWidget(food);
+                    }
                     MainActivity.this.deliverPendingPhoto();
                 }
             });
@@ -169,8 +175,11 @@ public class MainActivity extends Activity {
                 if (pend != null) this.pendingPhotoUri = Uri.parse(pend);
             }
             Intent intent = getIntent();
+            String food = TodayWidget.foodAction(intent);
             if ("app.htfu.START".equals(intent != null ? intent.getAction() : null)) {
                 this.pendingStartSession = true;
+            } else if (food != null) {
+                this.pendingFoodAction = food;
             } else if (!this.handledThisLaunch) {
                 this.pendingIntent = intent;
             }
@@ -271,6 +280,16 @@ public class MainActivity extends Activity {
                 return;
             } else {
                 startTodaySession();
+                return;
+            }
+        }
+        String food = TodayWidget.foodAction(intent);
+        if (food != null) {
+            if (!this.pageReady) {
+                this.pendingFoodAction = food;
+                return;
+            } else {
+                openFoodFromWidget(food);
                 return;
             }
         }
@@ -615,6 +634,15 @@ public class MainActivity extends Activity {
             return;
         }
         webView.evaluateJavascript("window.startFromWidget && window.startFromWidget()", null);
+    }
+
+    /** Widget Scan / Add food: tell the page to open the existing Nutrition add-food UI (and the scanner). */
+    public void openFoodFromWidget(String what) {
+        WebView webView = this.web;
+        if (webView == null) {
+            return;
+        }
+        webView.evaluateJavascript("window.openFromWidget && window.openFromWidget(" + JSONObject.quote(what == null ? "" : what) + ")", null);
     }
 
     @Override // android.app.Activity

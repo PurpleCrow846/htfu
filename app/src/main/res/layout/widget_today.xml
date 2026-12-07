@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:orientation="vertical"
     android:background="#14120e"
-    android:padding="12dp"
+    android:padding="10dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <TextView
@@ -47,11 +47,46 @@
     <Button
         android:id="@+id/widget_start"
         android:textSize="14sp"
-        android:minHeight="48dp"
+        android:minHeight="44dp"
         android:background="#e85d04"
         android:textColor="#1a0e05"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Start workout"/>
+    <LinearLayout
+        android:id="@+id/widget_actions"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp">
+        <Button
+            android:id="@+id/widget_scan"
+            android:textSize="13sp"
+            android:minHeight="40dp"
+            android:background="#2c2822"
+            android:textColor="#f4efe6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Scan"
+            android:contentDescription="Scan barcode"/>
+        <Button
+            android:id="@+id/widget_add"
+            android:textSize="13sp"
+            android:minHeight="40dp"
+            android:background="#2c2822"
+            android:textColor="#f4efe6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Add food"
+            android:contentDescription="Add food"/>
+    </LinearLayout>
 </LinearLayout>
