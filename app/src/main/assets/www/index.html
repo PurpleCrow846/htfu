@@ -8081,7 +8081,7 @@ function renderLog() {
   const others = state.logScope !== "all" && allLogs().length > 0;
   const empty = `<div class="empty"><h2>${others ? "No sessions for this plan yet" : "No sessions yet"}</h2><p class="note">${others ? "Your other plans have history. Tap All plans to see it, or start this plan today." : "Finish a workout and it shows up here."}</p><div class="btn-row"><button class="btn primary" id="emptyStart">Go to Today</button></div></div>`;
   const rows = ordered.length
-    ? ordered.slice(0, 60).map((l, i) => `<div class="log"><div><b>${esc(l.label)}</b><div class="note">${esc(fmtDate(l.t))}${state.logScope === "all" && l.plan ? " · " + esc(l.plan) : ""}</div>${logHtml(l) || "<div class='note'>No sets recorded.</div>"}</div><div style="text-align:right"><b>${l.score ? "Score: " + esc(l.score) : timeHead(l, l.totalUnit === "none" || l.total == null ? "" : (totalLb(l) == null ? totalText(l) : "Total Weight: " + totalText(l))).split(" · ").map(esc).join("<br>")}</b><div style="margin-top:6px;display:flex;justify-content:flex-end"><button class="iconbtn" data-row-more="${i}" aria-label="More actions for this session" aria-expanded="false">${ICON_MORE}</button></div></div></div><div class="menu-pop" id="rowMenu${i}"><button class="menu-item" data-share-log="${i}">${shareIcon} Share this session</button><button class="menu-item" data-del-log="${i}">Delete this session</button></div>`).join("")
+    ? ordered.slice(0, logCapFor116(ordered.length)).map((l, i) => `<div class="log"><div><b>${esc(l.label)}</b><div class="note">${esc(fmtDate(l.t))}${state.logScope === "all" && l.plan ? " · " + esc(l.plan) : ""}</div>${logHtml(l) || "<div class='note'>No sets recorded.</div>"}</div><div style="text-align:right"><b>${l.score ? "Score: " + esc(l.score) : timeHead(l, l.totalUnit === "none" || l.total == null ? "" : (totalLb(l) == null ? totalText(l) : "Total Weight: " + totalText(l))).split(" · ").map(esc).join("<br>")}</b><div style="margin-top:6px;display:flex;justify-content:flex-end"><button class="iconbtn" data-row-more="${i}" aria-label="More actions for this session" aria-expanded="false">${ICON_MORE}</button></div></div></div><div class="menu-pop" id="rowMenu${i}"><button class="menu-item" data-share-log="${i}">${shareIcon} Share this session</button><button class="menu-item" data-del-log="${i}">Delete this session</button></div>`).join("")
     : empty;
   const menu = state.logMenu ? `<div class="card"><button class="menu-item" id="viewList">List</button><button class="menu-item" id="viewGraph" style="margin-top:8px">Graph</button><button class="menu-item" id="viewBoard" style="margin-top:8px">Leaderboard</button>${source.length ? `<button class="menu-item" id="exportMenu" style="margin-top:8px">Export Excel</button>` : ""}</div>` : "";
   const onGraph = state.logView === "graph";
@@ -16283,8 +16283,9 @@ try { if (screen === "settings") render(); } catch (e) {}
 /* ===== HTFU 1.15 personal records (PurpleCrow). search "pr30" =====
    Strong-style PR highlights. Nothing here is stored: records and badges are worked out from the log (oldest first)
    and kept in memory; a new session is added to the cache without re-reading the old ones.
-   - Weighted lifts: heaviest weight, best estimated 1RM (Epley, sets of 1 to 12 reps), best single-set volume
-     (weight x reps), most reps at a weight you have lifted before.
+   - Weighted lifts: heaviest weight, best estimated 1RM (Epley, sets of 1 to 12 reps), total workout volume
+     (1.16: the sum of weight x reps over every set of that exercise in the session; one exercise-level record, not a set badge),
+     most reps at a weight you have lifted before.
    - Bodyweight moves: most reps in a set; most added weight and most reps at an added weight.
    - Distance (runs, rowing, ...): longest distance, fastest pace (sets of 0.5 mi / 0.8 km or more that have a time),
      longest time. Timed holds: longest hold. Timed events with a distance in the name ("1.5-mile run", "400 m"): fastest time; any other timed run: longest time.
@@ -16297,7 +16298,7 @@ try { if (screen === "settings") render(); } catch (e) {}
   "use strict";
   const EPS = 0.01;
   const K = ["w", "e1", "vol", "rw", "br", "add", "dist", "pace", "dur", "ft"];
-  const KN = { w: "Weight", e1: "Est. 1RM", vol: "Volume", rw: "Reps at weight", br: "Most reps", add: "Added weight", dist: "Distance", pace: "Pace", dur: "Duration", ft: "Fastest time" };
+  const KN = { w: "Weight", e1: "Est. 1RM", vol: "Best workout volume", rw: "Reps at weight", br: "Most reps", add: "Added weight", dist: "Distance", pace: "Pace", dur: "Duration", ft: "Fastest time" };
   let C = null, dirty = true;
 
   const key = n => String(n == null ? "" : n).trim().toLowerCase();
@@ -16312,7 +16313,7 @@ try { if (screen === "settings") render(); } catch (e) {}
     switch (k.k) {
       case "w": return "heaviest weight, " + lbText(v);
       case "e1": return "est. 1RM " + lbText(v);
-      case "vol": return "best set volume, " + volText(v);
+      case "vol": return "best workout volume, " + volText(v);
       case "rw": return "most reps at " + lbText(k.w) + ", " + v;
       case "br": return "most reps, " + v;
       case "add": return "most added weight, +" + lbText(v);
@@ -16323,9 +16324,10 @@ try { if (screen === "settings") render(); } catch (e) {}
     }
     return "";
   }
-  function shortKind(k) { return k.k === "rw" ? "Reps at " + lbText(k.w) : k.k === "add" ? "Added weight" : KN[k.k]; }
+  function shortKind(k) { return k.k === "vol" ? "Best workout volume " + volText(k.v) : k.k === "rw" ? "Reps at " + lbText(k.w) : k.k === "add" ? "Added weight" : KN[k.k]; }
   function setText(s) {
     const m = s.m;
+    if (s.ex) return s.name;
     if (m === "dist") return s.name + " " + distText(s.v) + (s.secs > 0 ? " in " + clock(s.secs) : "");
     if (m === "time") return s.name + " " + clock(s.v);
     if (s.w > 0) return s.name + " " + (m === "reps" ? "+" : "") + lbText(s.w) + " × " + s.v;
@@ -16401,8 +16403,6 @@ try { if (screen === "settings") render(); } catch (e) {}
         if (w > (rec.w || 0) + EPS) { if (rec.w > 0) push("w", w); rec.w = w; rec.wt = t; }
         const e1 = v <= 12 ? (v === 1 ? w : w * (1 + v / 30)) : 0;
         if (e1 > (rec.e1 || 0) + EPS) { if (rec.e1 > 0) push("e1", e1); rec.e1 = e1; rec.e1t = t; }
-        const vol = w * v;
-        if (vol > (rec.vol || 0) + EPS) { if (rec.vol > 0) push("vol", vol); rec.vol = vol; rec.volt = t; }
       }
     } else {
       if (v > (rec.br || 0)) { if (rec.br > 0) push("br", v); rec.br = v; rec.brt = t; }
@@ -16419,6 +16419,16 @@ try { if (screen === "settings") render(); } catch (e) {}
       else { if (Object.prototype.hasOwnProperty.call(s.ref, "pr")) { try { delete s.ref.pr; } catch (e) {} } if (Object.prototype.hasOwnProperty.call(s.ref, "prk")) { try { delete s.ref.prk; } catch (e) {} } }
     } catch (e) {}
   }
+  /* {key: {name, raw, v}} : sum of w x reps over the weighted-lift sets (metric weight, w > 0) of each exercise */
+  function sessionVolumes(sets) {
+    const o = Object.create(null);
+    sets.forEach(s => {
+      if (s.m === "dist" || s.m === "time" || s.m === "reps" || !(s.w > 0) || !(s.v > 0)) return;
+      const x = o[s.key] || (o[s.key] = { name: s.name, raw: s.raw, v: 0 });
+      x.v += s.w * s.v;
+    });
+    return o;
+  }
   function processEntry(c, l) {
     const sets = entrySets(l);
     if (!sets.length) return;
@@ -16430,6 +16440,16 @@ try { if (screen === "settings") render(); } catch (e) {}
       touched[s.key] = rec;
       tag(s, kinds);
       if (kinds.length) hits.push({ name: s.name, raw: s.raw, m: s.m, w: s.w, v: s.v, secs: s.secs, kinds });
+    });
+    /* 1.16: volume = total weight x reps over all weighted sets of one exercise in this session; compared once per exercise */
+    const vols = sessionVolumes(sets);
+    Object.keys(vols).forEach(k => {
+      const rec = touched[k] || c.recs[k]; if (!rec) return;
+      const v = vols[k].v;
+      if (v > (rec.vol || 0) + EPS) {
+        if (rec.vol > 0 && rec.seen) hits.push({ name: vols[k].name, raw: vols[k].raw, m: "vol", w: 0, v: 0, secs: 0, ex: 1, kinds: [{ k: "vol", v }] });
+        rec.vol = v; rec.volt = t;
+      }
     });
     Object.keys(touched).forEach(k => { const r = touched[k]; r.seen = true; r.n++; if (t > r.last) r.last = t; });
     if (hits.length) { c.flags.set(entryKey(l), hits); c.total += hits.length; }
@@ -16468,7 +16488,7 @@ try { if (screen === "settings") render(); } catch (e) {}
     C = rebuild(sg);
     return C;
   }
-  window.pr30 = { ensure, entrySets, apply, sigNow, KN, kindText, shortKind, setText, reset: () => { C = null; dirty = true; }, get cache() { return C; } };
+  window.pr30 = { ensure, entrySets, apply, sessionVolumes, sigNow, KN, kindText, shortKind, setText, reset: () => { C = null; dirty = true; }, get cache() { return C; } };
 
   function flagsFor(l) { try { return ensure().flags.get(entryKey(l)) || null; } catch (e) { return null; } }
 
@@ -16556,7 +16576,7 @@ try { if (screen === "settings") render(); } catch (e) {}
       if (!hits) return h;
       h = h.replace(/<div class="hit pr215">[\s\S]*?<\/div>/g, "");
       const names = {};
-      hits.forEach(p => { names[p.raw] = 1; names[p.name] = 1; });
+      hits.forEach(p => { if (p.ex) return; names[p.raw] = 1; names[p.name] = 1; });
       Object.keys(names).forEach(n => {
         const needle = esc(n) + ": ";
         let from = 0;
@@ -16573,6 +16593,24 @@ try { if (screen === "settings") render(); } catch (e) {}
           from = close + badge.length + 20;
         }
       });
+      /* exercise-level volume record: one badge at the end of the exercise's last line, never on a single set */
+      hits.forEach(p => {
+        if (!p.ex) return;
+        const k = p.kinds[0], badge = ' <span class="prb30" aria-label="Best workout volume">🏆 Best workout volume ' + esc(volText(k.v)) + '</span>';
+        let at = -1;
+        [p.raw, p.name].forEach(n => {
+          const needle = esc(n) + ": ";
+          let from = 0;
+          for (let guard = 0; guard < 80; guard++) {
+            const i = h.indexOf(needle, from); if (i < 0) break;
+            from = i + needle.length;
+            const open = h.lastIndexOf('<div class="', i), gt = open < 0 ? -1 : h.indexOf(">", open);
+            if (open < 0 || gt !== i - 1) continue;
+            const close = h.indexOf("</div>", i); if (close > at) at = close;
+          }
+        });
+        if (at >= 0) h = h.slice(0, at) + badge + h.slice(at);
+      });
       const rows = hits.slice(0, 6).map(p => `<div class="note pr30row"><span class="prb30">🏆 PR</span> <b>${esc(setText(p))}</b> · ${esc(p.kinds.map(shortKind).join(" · "))}</div>`);
       if (hits.length > 6) rows.push(`<div class="note pr30row">and ${hits.length - 6} more PRs</div>`);
       h += `<div class="pr30box" role="group" aria-label="Personal records">${rows.join("")}</div>`;
@@ -16584,13 +16622,72 @@ try { if (screen === "settings") render(); } catch (e) {}
   if (typeof picLines113 === "function") { const p30 = picLines113; picLines113 = function () { try { ensure(); } catch (e) {} return p30.apply(this, arguments); }; }
   if (typeof csvRows215 === "function") { const c30 = csvRows215; csvRows215 = function () { try { ensure(); } catch (e) {} return c30.apply(this, arguments); }; }
 
+  /* Audit (1.16): the exercise-level "Best workout volume" record is not a set flag, so the picture and the CSV
+     could not show it. Picture: the text goes after the exercise's detail (on its last line when the exercise is
+     split by weight). CSV: "Best workout volume X lb" goes in the notes of the exercise's last set in that session. */
+  function volHits116(l) {
+    try { return (flagsFor(l) || []).filter(h => h && h.ex); } catch (e) { return []; }
+  }
+  const nameMatch116 = (h, n) => { n = String(n == null ? "" : n); return n === h.raw || n === h.name || alias(n) === h.name; };
+  if (typeof picLines113 === "function") {
+    const p116 = picLines113;
+    picLines113 = function (l) {
+      const out = p116.apply(this, arguments);
+      try {
+        volHits116(l).forEach(h => {
+          let at = -1;
+          out.forEach((x, i) => { if (x && nameMatch116(h, x.name)) at = i; });
+          if (at < 0) return;
+          const t = "🏆 Best workout volume " + volText(h.kinds[0].v);
+          out[at].detail = out[at].detail ? out[at].detail + " · " + t : t;
+        });
+      } catch (e) {}
+      return out;
+    };
+  }
+  if (typeof csvRows215 === "function") {
+    const c116 = csvRows215;
+    csvRows215 = function (logs) {
+      const out = c116.apply(this, arguments);
+      try {
+        const arr = Array.isArray(logs) ? logs : [];
+        const blocks = arr.slice().sort((a, b) => a.t - b.t).map(l => {
+          let n;
+          if (l.sets215 && l.sets215.length) n = l.sets215.length;
+          else {
+            let groups = null;
+            if (l.lifts && l.lifts.length) groups = l.lifts;
+            else if (l.weights) { try { groups = slLogLines(l); } catch (e) { groups = null; } }
+            if (groups && groups.length) { n = 0; groups.forEach(g => { n += g.reps && g.reps.length ? g.reps.length : 1; }); }
+            else if (l.sets && l.sets.length) n = l.sets.length;
+            else n = 1;
+          }
+          return { l, n, date: csvDate215(l.t) };
+        });
+        let r = 1;
+        blocks.forEach(bk => {
+          const start = r; r += bk.n;
+          if (start >= out.length || !out[start] || out[start][0] !== bk.date) return;
+          volHits116(bk.l).forEach(h => {
+            let at = -1;
+            for (let i = start; i < Math.min(r, out.length); i++) if (nameMatch116(h, out[i][2])) at = i;
+            if (at < 0) return;
+            const t = "Best workout volume " + volText(h.kinds[0].v);
+            out[at][7] = out[at][7] ? out[at][7] + "; " + t : t;
+          });
+        });
+      } catch (e) {}
+      return out;
+    };
+  }
+
   /* ---- records by exercise ---- */
   function recLines(r) {
     const o = [], d = t => (t ? " · " + fmtDate(t) : "");
     if (r.w > 0) o.push(["Heaviest weight", lbText(r.w), r.wt]);
     if (r.add > 0) o.push(["Most added weight", "+" + lbText(r.add), r.addt]);
     if (r.e1 > 0) o.push(["Est. 1RM", lbText(r.e1), r.e1t]);
-    if (r.vol > 0) o.push(["Best set volume", volText(r.vol), r.volt]);
+    if (r.vol > 0) o.push(["Best workout volume", volText(r.vol), r.volt]);
     if (r.br > 0) o.push(["Most reps", String(r.br), r.brt]);
     const ra = Object.keys(r.ra).map(k => ({ w: Number(k), reps: r.ra[k][0], t: r.ra[k][1] })).sort((a, b) => b.w - a.w).slice(0, 4);
     ra.forEach(x => o.push(["Reps at " + lbText(x.w), String(x.reps), x.t]));
@@ -16650,6 +16747,297 @@ try { if (screen === "settings") render(); } catch (e) {}
   } catch (e) {}
 })();
 /* ===== end HTFU 1.15 personal records ===== */
+/* ===== HTFU 1.16 log colours (PurpleCrow). search "log116" =====
+   A log line is red only when the log comes from a planned workout with a known target for that set and the set fell short.
+   Strong imports and WYCWYC (free) workouts have no target: never red. Every weighted line shows the actual reps. */
+(function () {
+  const num116 = v => { if (v == null || v === "") return null; const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+  function freeLog116(l) {
+    if (!l || typeof l !== "object") return false;
+    if (l.strong114 || l.wyc109) return true;
+    return /^(Strong|WYCWYC) · /.test(String(l.label || ""));
+  }
+  function oldSlLog116(l) {
+    return /^Stronglifts [AB]$/.test(String(l.label || "")) || /^Stronglifts [AB]$/.test(String(l.planKey || ""));
+  }
+  /* planned target for set i of group g, or null when there is none */
+  window.plannedTarget116 = function (l, g, i) {
+    if (!l || !g || freeLog116(l)) return null;
+    if (Array.isArray(g.targets)) { const t = num116(g.targets[i]); if (t != null) return t; }
+    const t1 = num116(g.target); if (t1 != null) return t1;
+    if (oldSlLog116(l)) return 5;   /* older Stronglifts logs (weights/sets only): 5 reps per set, deadlift 1x5 */
+    return null;
+  };
+  function repsText116(reps) {
+    if (!reps.length) return "";
+    if (reps.length > 1 && reps.every(r => r === reps[0])) return reps.length + "x" + reps[0];
+    return reps.join(" · ");
+  }
+  function repMiss116(l, g, reps) {
+    return reps.some((r, i) => { const t = plannedTarget116(l, g, i); return t != null && r < t; });
+  }
+  function line116(cls, text) { return `<div class="${cls}">${esc(text)}</div>`; }
+
+  slLogHtml = function (l) {
+    return slLogLines(l).map(g => {
+      const gm = metricFor(g.name, g.metric);
+      if (g.metric && gm !== "weight" && !(Number(g.w) > 0)) {
+        if (gm === "time") return line116(!freeLog116(l) && timeLine(g).short ? "miss" : "hit", logLine(g));
+        const reps = (g.reps || []).map(n => Number(n) || 0);
+        /* audit: a distance exercise with several sets shows every set (logLine shows only the first) */
+        if (gm === "dist" && reps.length > 1) return line116("hit", (g.name || "") + ": " + reps.map(v => g.unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit()).join(" · "));
+        if (gm !== "reps" || !reps.length || g.max != null) return line116("hit", logLine(g));
+        return line116(repMiss116(l, g, reps) ? "miss" : "hit", logLine(Object.assign({}, g, { reps: [repsText116(reps)] })));
+      }
+      const reps = (g.reps || []).map(n => Number(n) || 0);
+      const text = g.name + ": " + weightLabel(g.w, g.unit || "lb") + " " + repsText116(reps);
+      return line116(repMiss116(l, g, reps) ? "miss" : "hit", text);
+    }).join("");
+  };
+
+  /* WYCWYC has its own renderer (always green): show equal sets as NxR there too */
+  if (typeof wycLogHtml109 === "function") {
+    wycLogHtml109 = function (l) {
+      return (l.lifts || []).map(g => {
+        if (!g) return "";
+        const m = g.metric || metricFor(g.name, g.metric);
+        if (m === "time" && !(Number(g.w) > 0)) return line116("hit", timeLine(g).text);
+        const raw = (g.reps || []);
+        const sets = (m === "reps" || m === "weight") && raw.length ? [repsText116(raw.map(n => Number(n) || 0))]
+          : m === "dist" && raw.length > 1 ? raw.map(v => g.unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit())
+          : raw.map(v => m === "time" ? formatTime(Math.round(v)) : m === "dist" ? showDist(v) + " " + distUnit() : m === "flex" ? v + " cm" : String(v));
+        const w = g.unit === "lb" && Number(g.w) > 0 ? weightLabel(g.w, "lb") + " × " : "";
+        return line116("hit", g.name + ": " + w + sets.join(" · "));
+      }).join("");
+    };
+  }
+
+  const logHtml0_116 = logHtml0;
+  logHtml0 = function (l) {
+    if (l && (l.kind === "test" || l.kind === "bw") && l.lifts) {
+      return l.lifts.map(g => {
+        const gm = metricFor(g.name, g.metric);
+        const timeMiss = gm === "time" && timeLine(g).short;
+        const reps = (g.reps || []).map(n => Number(n) || 0);
+        const repMiss = (gm === "reps" || gm === "weight") && repMiss116(l, g, reps);
+        let text = logLine(g);
+        /* audit: fitness-test events with a weight (e.g. 3 rep max deadlift) also show the reps done */
+        if (Number(g.w) > 0 && reps.length && (gm === "weight" || gm === "reps")) text = (g.name || "") + ": " + weightLabel(g.w, g.unit || "lb") + " × " + (reps.length > 1 ? reps.join(" · ") : reps[0]);
+        else if (gm === "dist" && (g.reps || []).length > 1) text = (g.name || "") + ": " + (g.reps || []).map(v => g.unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit()).join(" · ");
+        if (gm === "reps" && reps.length > 1 && g.max == null && reps.every(r => r === reps[0])) text = (g.name || "") + ": " + repsText116(reps);
+        return line116(!freeLog116(l) && (timeMiss || repMiss) ? "miss" : "hit", text);
+      }).join("");
+    }
+    return logHtml0_116.apply(this, arguments);
+  };
+})();
+/* ===== end HTFU 1.16 log colours ===== */
+/* ===== HTFU 1.16 log paging (PurpleCrow). search "logpage116" =====
+   Log › List used to show only the newest 60 sessions (ordered.slice(0, 60)), so older history could not be reached.
+   renderLog now shows logCapFor116() rows (60, then 60 more each time you scroll near the bottom or tap the button).
+   The rows are always the first N of the one sorted list, so nothing is skipped or repeated across pages, in either
+   sort order and in both "This plan" and "All plans". The cap starts again at 60 when the plan scope, order or view changes. */
+var logCap116 = 60, logKey116 = "", logBusy116 = false, logObs116 = null, logMemo116 = null;
+function logCapFor116(total) {
+  const k = [state.logScope, state.logOrder, state.logView, state.plan].join("|");
+  if (k !== logKey116) { logKey116 = k; logCap116 = 60; }
+  return Math.max(60, logCap116 || 60);
+}
+function logMoreHtml116(shown, total) {
+  const word = state.logOrder === "asc" ? "newer" : "older";
+  return `<div id="logMore116" class="center" style="padding:12px 0"><p class="note" id="logMoreNote116" aria-live="polite">Showing ${shown} of ${total} sessions</p><button class="btn ghost" id="logMoreBtn116">Show ${word}</button></div>`;
+}
+function logMoreSetup116() {
+  if (logObs116) { try { logObs116.disconnect(); } catch (e) {} logObs116 = null; }
+  const old = document.getElementById("logMore116"); if (old) old.remove();
+  const first = document.querySelector("#app [data-row-more]");
+  const card = first && first.closest ? first.closest(".card") : null;
+  if (!card) return;
+  const rows = card.querySelectorAll(":scope > .log");
+  if (!rows.length) return;
+  let total = 0; try { total = logSource().length; } catch (e) { return; }
+  if (rows.length >= total) return;
+  rows[rows.length - 1].insertAdjacentHTML("afterend", logMoreHtml116(rows.length, total));
+  const btn = document.getElementById("logMoreBtn116"), box = document.getElementById("logMore116");
+  if (btn) btn.onclick = () => logLoadMore116(true);
+  if (box && typeof IntersectionObserver === "function") {
+    logObs116 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) logLoadMore116(false); }, { rootMargin: "700px 0px" });
+    logObs116.observe(box);
+  }
+}
+/* Same markup as the row template in renderLog (keep in step with it). */
+function logRowHtml116(l, i) {
+  return `<div class="log"><div><b>${esc(l.label)}</b><div class="note">${esc(fmtDate(l.t))}${state.logScope === "all" && l.plan ? " · " + esc(l.plan) : ""}</div>${logHtml(l) || "<div class='note'>No sets recorded.</div>"}</div><div style="text-align:right"><b>${l.score ? "Score: " + esc(l.score) : timeHead(l, l.totalUnit === "none" || l.total == null ? "" : (totalLb(l) == null ? totalText(l) : "Total Weight: " + totalText(l))).split(" · ").map(esc).join("<br>")}</b><div style="margin-top:6px;display:flex;justify-content:flex-end"><button class="iconbtn" data-row-more="${i}" aria-label="More actions for this session" aria-expanded="false">${ICON_MORE}</button></div></div></div><div class="menu-pop" id="rowMenu${i}"><button class="menu-item" data-share-log="${i}">${shareIcon} Share this session</button><button class="menu-item" data-del-log="${i}">Delete this session</button></div>`;
+}
+/* Audit (1.16): loading more adds only the next rows after the last one shown, instead of rebuilding the whole
+   Log screen. Rows already on screen keep their DOM (and any open menu). Falls back to a full renderLog if the
+   list is not in the expected shape. Returns true when rows were appended. */
+function logAppendMore116() {
+  if (screen !== "log" || state.logView === "graph" || state.logView === "board") return false;
+  const box = document.getElementById("logMore116");
+  if (!box) return false;
+  const card = box.parentNode;
+  if (!card) return false;
+  const rows = card.querySelectorAll(":scope > .log");
+  if (!rows.length) return false;
+  const ordered = logSource().slice().sort((a, b) => state.logOrder === "asc" ? a.t - b.t : b.t - a.t);
+  const had = rows.length;
+  const idx = [...card.querySelectorAll(":scope > .log [data-row-more]")].map(x => Number(x.getAttribute("data-row-more")));
+  if (idx.length !== had || idx.some((v, i) => v !== i) || had >= ordered.length) return false;
+  logCapFor116(ordered.length);
+  logCap116 = Math.max(60, logCap116 || 60) + 60;
+  const upto = Math.min(ordered.length, Math.max(60, logCap116));
+  if (upto <= had) return false;
+  let html = "";
+  for (let i = had; i < upto; i++) html += logRowHtml116(ordered[i], i);
+  /* each row is a .log plus its sibling .menu-pop, so work on the new nodes themselves */
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  const nodes = [...tpl.content.children];
+  const fresh = nodes.filter(n => n.classList.contains("log"));
+  if (fresh.length !== upto - had || nodes.length !== 2 * fresh.length) return false;
+  box.before(...nodes);
+  const inNew = sel => nodes.flatMap(n => (n.matches(sel) ? [n] : []).concat([...n.querySelectorAll(sel)]));
+  inNew("[data-row-more]").forEach(btn => btn.onclick = () => toggleMenuPop(btn, "rowMenu" + btn.getAttribute("data-row-more")));
+  inNew("[data-del-log]").forEach(btn => btn.onclick = () => {
+    const l = ordered[Number(btn.getAttribute("data-del-log"))];
+    if (!l) return;
+    if (!confirm("Delete this session? Plan progress is worked out again without it.")) return;
+    deleteLogByKey(l.t, l.label);
+    save();
+    renderLog();
+  });
+  inNew("[data-share-log]").forEach(btn => btn.onclick = () => {
+    const l = ordered[Number(btn.getAttribute("data-share-log"))];
+    if (!l) return;
+    const payload = { kind: "log", from: state.nickname || "Me", plan: l.plan || planName(), log: l, units: state.units, distMi: !!state.distMi };
+    const day = localYmd(new Date());
+    const who = String(state.nickname || "me").toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    if (window.AndroidExport && AndroidExport.shareJson) AndroidExport.shareJson(JSON.stringify(payload), who + "-" + day + "-session.json", "Share session", shareCaption(l));
+    else alert("Sharing works in the installed app.");
+  });
+  /* Share as picture (1.13) goes next to Share this session, as the renderLog hook does */
+  if (typeof sharePicLog113 === "function") {
+    inNew("[data-share-log]").forEach(btn => {
+      const i = btn.getAttribute("data-share-log");
+      if (btn.parentNode.querySelector(`[data-share-pic113="${i}"]`)) return;
+      btn.insertAdjacentHTML("afterend", `<button class="menu-item" data-share-pic113="${i}">${picIcon113} Share as picture</button>`);
+    });
+    inNew("[data-share-pic113]").forEach(b => b.onclick = () => { const l = ordered[Number(b.getAttribute("data-share-pic113"))]; if (l) sharePicLog113(l, state.nickname || "Me", { plan: l.plan || planName() }); });
+  }
+  if (upto >= ordered.length) { if (logObs116) { try { logObs116.disconnect(); } catch (e) {} logObs116 = null; } box.remove(); }
+  else {
+    const note = document.getElementById("logMoreNote116");
+    if (note) note.textContent = "Showing " + upto + " of " + ordered.length + " sessions";
+    /* re-arm the observer so a box still on screen loads the next page */
+    if (logObs116) { try { logObs116.unobserve(box); logObs116.observe(box); } catch (e) {} }
+  }
+  return { had, fresh };
+}
+function logLoadMore116(fromButton) {
+  if (logBusy116 || screen !== "log") return;
+  logBusy116 = true;
+  try {
+    let appended = false;
+    const y0 = window.scrollY;
+    try { appended = logAppendMore116(); } catch (e) { appended = false; }
+    if (appended) {
+      window.scrollTo({ top: y0, behavior: "instant" });   /* the browser's scroll anchoring would follow the moved button */
+      if (fromButton) {
+        const r = appended.fresh[0];
+        if (r) { r.setAttribute("tabindex", "-1"); try { r.focus({ preventScroll: true }); } catch (e) {} }
+      }
+      return;
+    }
+    const y = window.scrollY, had = document.querySelectorAll("#app [data-row-more]").length;
+    logCap116 = Math.max(60, logCap116 || 60) + 60;
+    renderLog();
+    window.scrollTo({ top: y, behavior: "instant" });
+    if (fromButton) {
+      const rows = document.querySelectorAll("#app [data-row-more]");
+      const r = rows[had] && rows[had].closest ? rows[had].closest(".log") : null;
+      if (r) { r.setAttribute("tabindex", "-1"); try { r.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  } finally { logBusy116 = false; }
+}
+(function () {
+  /* While more rows are loaded, rows already shown are not worked out again: their HTML is reused until the next normal render or save().
+     Any render that is not a "load more", and every save(), starts a fresh cache, so edits, deletes and unit changes always show. */
+  const logHtml116p = logHtml;
+  logHtml = function (l) {
+    if (!logMemo116 || screen !== "log" || !l || typeof l !== "object" || l.t == null) return logHtml116p.apply(this, arguments);
+    const k = l.t + "|" + l.label + "|" + (l.plan || "") + "|" + (l.nok211 ? 1 : 0);
+    let h = logMemo116.get(k);
+    if (h === undefined) { h = logHtml116p.apply(this, arguments); logMemo116.set(k, h); }
+    return h;
+  };
+  const save116p = save;
+  save = function () { logMemo116 = null; return save116p.apply(this, arguments); };
+  const renderLog116p = renderLog;
+  renderLog = function () {
+    if (!logBusy116 || !logMemo116) logMemo116 = new Map();
+    const r = renderLog116p.apply(this, arguments);
+    try { if (screen === "log") logMoreSetup116(); } catch (e) {}
+    return r;
+  };
+})();
+/* ===== end HTFU 1.16 log paging ===== */
+/* ===== HTFU 1.16 audit fixes (PurpleCrow). search "audit116" =====
+   Whole-app logic audit (Dec 11, 2026).
+   - Export Excel: the detail column used logLine, which shows a weighted exercise's weight but not its reps,
+     and only the first set of a distance exercise. It now lists the reps (and every distance set). */
+(function () {
+  function exportLine116(g) {
+    if (!g) return "";
+    const m = metricFor(g.name, g.metric);
+    const reps = (g.reps || []).map(n => Number(n) || 0);
+    if (Number(g.w) > 0 && (m === "weight" || m === "reps" || g.unit === "lb" || g.unit === "kg") && m !== "time" && m !== "dist") {
+      const rt = !reps.length ? "" : reps.length > 1 && reps.every(r => r === reps[0]) ? reps.length + "x" + reps[0] : reps.join(" · ");
+      return (g.name || "") + ": " + weightLabel(g.w, g.unit || "lb") + (rt ? " " + rt : "");
+    }
+    if (m === "dist" && reps.length > 1) return (g.name || "") + ": " + reps.map(v => g.unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit()).join(" · ");
+    return logLine(g);
+  }
+  const exportDetail116 = exportDetail;
+  exportDetail = function (l) {
+    try {
+      if (l && l.lifts && l.lifts.length) { const h = timeHead(l); return (h ? h + "; " : "") + l.lifts.map(exportLine116).join("; "); }
+      if (l && l.weights && l.weights.length) return slLogLines(l).map(exportLine116).join("; ");
+    } catch (e) {}
+    return exportDetail116.apply(this, arguments);
+  };
+})();
+/* - Share as picture: a distance exercise with several sets lists every set, and a weighted fitness-test event shows
+     its reps ("200 lb × 3"), the same as the log. Only while the picture lines are being built, so nothing else changes.
+   - Fitness test history: a weighted event shows its reps too. */
+(function () {
+  let inPic = false;
+  const logLine116 = logLine;
+  logLine = function (g) {
+    try {
+      if (inPic && g) {
+        const m = metricFor(g.name, g.metric), reps = (g.reps || []).map(n => Number(n) || 0);
+        if (m === "dist" && reps.length > 1) return (g.name || "") + ": " + reps.map(v => g.unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit()).join(" · ");
+        if (m !== "time" && m !== "dist" && m !== "flex" && Number(g.w) > 0 && reps.length) return (g.name || "") + ": " + weightLabel(g.w, g.unit || "lb") + " × " + (reps.length > 1 ? reps.join(" · ") : reps[0]);
+      }
+    } catch (e) {}
+    return logLine116.apply(this, arguments);
+  };
+  if (typeof picLines113 === "function") {
+    const pic116 = picLines113;
+    picLines113 = function () { const was = inPic; inPic = true; try { return pic116.apply(this, arguments); } finally { inPic = was; } };
+  }
+  if (typeof eventLine === "function") {
+    const ev116 = eventLine;
+    eventLine = function (ev) {
+      try {
+        if (ev && ev.metric === "weight" && ev.w != null && Number(ev.w) > 0 && Number(ev.value) > 0) return (ev.name || "") + ": " + showWeight(ev.w) + " " + weightUnit() + " × " + Number(ev.value) + (ev.pts != null ? " · " + ev.pts + " pts" : "");
+      } catch (e) {}
+      return ev116.apply(this, arguments);
+    };
+  }
+})();
+/* ===== end HTFU 1.16 audit fixes ===== */
 </script>
 <script id="boot114">
 /* ===== HTFU 1.14: workout history in IndexedDB. search "store114" =====

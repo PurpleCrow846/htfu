@@ -1,0 +1,4 @@
+- Log: a line is red only when a planned workout's set fell short of its target. Imported Strong and free workouts show real reps, never red.
+- Records: "Best workout volume" is the total weight x reps of an exercise in one workout; it also shows in pictures and CSV.
+- Log: scroll or tap Show older to see your whole history; it stopped at 60 sessions.
+- Excel export and pictures show reps and every distance set.

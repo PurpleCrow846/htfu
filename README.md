@@ -13,7 +13,7 @@ HTFU is an offline workout tracker for Android. Pick a program (Stronglifts 5x5,
 - Automatic progression and deloads, a rest timer that keeps running in a notification, and optional voice cues
 - Hands-free rep counter using the proximity or motion sensor
 - Plate calculator and % of 1RM calculator, exercise how-to guides
-- Charts, personal records (weight, estimated 1RM, volume, reps, distance, pace, time) with trophy badges, streaks, a calendar and achievements
+- Charts, personal records (heaviest weight, estimated 1RM, best workout volume, reps, distance, pace, time) with trophy badges, streaks, a calendar and achievements
 - Body weight, measurements and optional progress photos
 - Nutrition: a food log by meal with an offline food list (Canadian products first) and an offline barcode reader, your own foods, calorie and macro targets from your profile and goal, and daily, weekly and macro charts
 - Workout-day reminders (re-armed after a reboot) and a home-screen widget with Scan and Add food buttons
@@ -49,13 +49,13 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties   # or set ANDROID_HOME
 ./gradlew assembleRelease
 ```
 
-The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.15.apk`. Sign it with your own key:
+The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.16.apk`. Sign it with your own key:
 
 ```sh
-apksigner sign --ks my.jks --out HTFU-1.15-signed.apk app/build/outputs/apk/release/HTFU-1.15.apk
+apksigner sign --ks my.jks --out HTFU-1.16-signed.apk app/build/outputs/apk/release/HTFU-1.16.apk
 ```
 
-`./gradlew assembleDebug` builds a debug-signed `HTFU-1.15-debug.apk` you can install directly.
+`./gradlew assembleDebug` builds a debug-signed `HTFU-1.16-debug.apk` you can install directly.
 
 ## Food data
 
