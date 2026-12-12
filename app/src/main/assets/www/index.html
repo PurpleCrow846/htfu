@@ -3146,7 +3146,7 @@ function load() {
   if (!s && raw && raw !== "null") { try { localStorage.setItem(KEY + "-unreadable", raw); } catch (e) {} }
   // 2.24: a fresh install (nothing saved) starts on the Iron & Blood theme. Saved data and backups keep what they had:
   // a saved state without a theme was Classic, and still is.
-  return s || Object.assign(fresh(), { look216: DEFAULT_LOOK224 });
+  return s || Object.assign(fresh(), { look216: DEFAULT_LOOK224, lookAuto117: true });
 }
 const DEFAULT_LOOK224 = "iron";
 function fresh() {
@@ -9711,6 +9711,28 @@ const THEMES216 = [
     dark: pal216("#07080C #0D0F16 #12151F #2A3042 #F0F3FF #98A0BC #C6FF00 #00E5FF #07080C #39FF88 #03140A #39FF88 #FF4D8D #FFE14D #05060A #10131C #2A3042 #0C2418 #1F6B45 #24331A #2A3042"),
     light: pal216("#F4F6FB #E8ECF5 #FFFFFF #B9C0D4 #07080C #4A5068 #3F8A00 #0068B3 #07080C #0B8A47 #FFFFFF #087A3E #C2185B #7A6000 #FFFFFF #E8ECF5 #DDE2EE #D4F2E0 #0B8A47 #E3F5C8 #B9C0D4") }
 ];
+/* ===== HTFU 1.17 theme data (PurpleCrow). Four themes designed for both light and dark; added here, before the saved-theme check runs, so a saved choice survives a restart. ===== */
+(function () {
+  const NEW117 = [
+    { id: "rose", name: "Rose Blush", vibe: "Blush pink and deep rose, soft and rounded.",
+      light: "#FFF3F6 #FBE4EA #FFFFFF #EBC9D3 #2B1820 #70495A #C2185B #A3144B #FFFFFF #2E7D5B #FFFFFF #1F6B4A #B3261E #8A5A00 #FFFFFF #FBE4EA #EBC9D3 #DDF1E6 #2E7D5B #F9D6E1 #2B1820",
+      dark: "#1D1116 #26171E #2F1D26 #4B3140 #FCEBF1 #C9A5B4 #F06292 #FF9DBB #2B0A16 #7BD6A4 #0C2418 #7BD6A4 #FF8A8A #F2C94C #150B10 #241419 #4B3140 #1F3328 #3A7A58 #4F2236 #4B3140" },
+    { id: "lavender", name: "Lavender Plum", vibe: "Lavender and plum, calm and rounded.",
+      light: "#F6F2FC #ECE5F8 #FFFFFF #D8CCEF #1F1530 #5D4E76 #7E57C2 #5E35B1 #FFFFFF #2E7D5B #FFFFFF #1F6B4A #B3261E #7A5200 #FFFFFF #ECE5F8 #D8CCEF #DDF1E6 #2E7D5B #E4D9F6 #1F1530",
+      dark: "#17111F #1F1729 #281E35 #43345A #F2ECFB #BCAED2 #B39DDB #D1C4E9 #1B0F2E #7BD6A4 #0C2418 #7BD6A4 #FF8A8A #F2C94C #110C18 #1D1527 #43345A #1F3328 #3A7A58 #3B2A5C #43345A" },
+    { id: "coral", name: "Coral Peach", vibe: "Warm coral and peach, friendly and rounded.",
+      light: "#FFF5EF #FDE8DD #FFFFFF #F1D1C2 #2E1A13 #7A5445 #C4442B #A5341D #FFFFFF #2E7D5B #FFFFFF #1F6B4A #B3261E #7F5200 #FFFFFF #FDE8DD #F1D1C2 #DDF1E6 #2E7D5B #FBD9CB #2E1A13",
+      dark: "#1F1411 #291B16 #33221C #543A31 #FFEEE6 #CFAC9F #FF8A70 #FFB4A0 #3A0F05 #7BD6A4 #0C2418 #7BD6A4 #FF9A8A #F2C94C #170D0A #261813 #543A31 #1F3328 #3A7A58 #5A2C20 #543A31" },
+    { id: "mint", name: "Teal Mint", vibe: "Fresh teal and mint, clean and rounded.",
+      light: "#EFF9F6 #DEF1ED #FFFFFF #C0DED8 #10211F #456660 #0B7A6F #09665C #FFFFFF #2E7D4B #FFFFFF #1F6B3A #B3261E #7A5200 #FFFFFF #DEF1ED #C0DED8 #D8F0E0 #2E7D4B #CDEEE8 #10211F",
+      dark: "#0E1B1A #142625 #1B3130 #2F4F4C #E7F7F4 #9EC4BE #4FD1C0 #8DE8DB #03211D #7BD6A4 #0C2418 #7BD6A4 #FF8A8A #F2C94C #09100F #132322 #2F4F4C #1B3A2C #3A7A58 #164540 #2F4F4C" }
+  ];
+  NEW117.forEach(t => {
+    if (THEMES216.some(x => x.id === t.id)) return;
+    THEMES216.push({ id: t.id, name: t.name, native: "dark", soft: true, both: true, vibe: t.vibe, light: pal216(t.light), dark: pal216(t.dark) });
+  });
+})();
+/* ===== end HTFU 1.17 theme data ===== */
 /* scheme accents as in the 2.15 CSS: [dark accent, dark accent2, light accent, light accent2] */
 const ACC216 = { blue: ["#4C8DF6", "#9CC3FF", "#1D5BD6", "#1849B0"], green: ["#2FBF62", "#8BE3A8", "#16773A", "#14612F"], purple: ["#A68AF9", "#C9B9FD", "#6D35E0", "#5B25C7"], red: ["#F0645F", "#FFA9A3", "#C8232A", "#A51C22"], teal: ["#22BFAE", "#7FE3D6", "#0D6E67", "#0B5953"] };
 function theme216() { const id = state && state.look216; return THEMES216.find(t => t.id === id) || THEMES216[0]; }
@@ -17038,6 +17060,108 @@ function logLoadMore116(fromButton) {
   }
 })();
 /* ===== end HTFU 1.16 audit fixes ===== */
+/* ===== HTFU 1.17 themes and fixes (PurpleCrow). search "v117" =====
+   1. Four new themes (Rose Blush, Lavender Plum, Coral Peach, Teal Mint): soft rounded style, each designed for BOTH light and dark,
+      every text pair checked at WCAG AA. They sit in the Theme picker for everyone, after the existing ones.
+   2. Default by sex: only on a fresh 1.17 install that has never picked a theme (state.lookAuto117, set at first launch). Entering or
+      changing Sex (profile step or Settings) then sets Rose Blush for Female and the usual default (Iron & Blood) for Male. Tapping any theme
+      clears the flag for good, so a choice is never overridden. Saved data, backups and upgrades never have the flag: their theme is untouched.
+   3. Fitness test history and the log show every distance set of a test event, not only the last. */
+(function () {
+  /* style: soft rounded corners, sentence-case headings, a soft glow under cards, a gentle gradient on the main button */
+  const st = document.createElement("style");
+  st.id = "theme117";
+  st.textContent = ':root.soft117 { --r216: 16px; --fdisp: system-ui, "Roboto", "Segoe UI", sans-serif; --fbody: system-ui, "Roboto", "Segoe UI", sans-serif; }\n' +
+    ':root.soft117[data-look]:not([data-look="classic"]) :is(.title, h1, h2, .stat b, .btn, .kicker, .tag) { text-transform: none; font-family: var(--fdisp); }\n' +
+    ':root.soft117 :is(.kicker, .tag) { letter-spacing: 0.03em; }\n' +
+    ':root.soft117 .card { box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 10%, transparent); }\n' +
+    ':root.soft117 .btn.primary { background-image: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--accent2))); }\n';
+  document.head.appendChild(st);
+  const applyTheme116 = applyTheme;
+  applyTheme = function () {
+    applyTheme116.apply(this, arguments);
+    try { document.documentElement.classList.toggle("soft117", !!theme216().soft); } catch (e) {}
+  };
+
+  /* default by sex (fresh 1.17 installs that have not picked a theme) */
+  const FEMALE_LOOK117 = "rose";
+  function autoLook117(sex) {
+    if (!state || state.lookAuto117 !== true) return false;
+    const want = sex === "f" ? FEMALE_LOOK117 : sex === "m" ? DEFAULT_LOOK224 : null;
+    if (!want || state.look216 === want || !THEMES216.some(t => t.id === want)) return false;
+    state.look216 = want;
+    return true;
+  }
+  function applyAuto117(sex) {
+    if (!autoLook117(sex)) return;
+    try { save(); } catch (e) {}
+    try { applyTheme(); } catch (e) {}
+    try { pushWidget(); } catch (e) {}
+  }
+  const renderProfile116 = renderProfile;
+  renderProfile = function () {
+    renderProfile116.apply(this, arguments);
+    [["profM", "m"], ["profF", "f"]].forEach(([id, sex]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      const old = b.onclick;
+      b.onclick = function (e) { const r = old ? old.call(this, e) : undefined; applyAuto117(sex); return r; };
+    });
+  };
+  const renderSettings116 = renderSettings;
+  renderSettings = function () {
+    renderSettings116.apply(this, arguments);
+    [["setM", "m"], ["setF", "f"]].forEach(([id, sex]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      const old = b.onclick;
+      /* the theme changes first, so the re-render inside the old handler already shows it */
+      b.onclick = function (e) { if (autoLook117(sex)) { try { applyTheme(); } catch (e2) {} try { pushWidget(); } catch (e2) {} } return old ? old.call(this, e) : undefined; };
+    });
+    document.querySelectorAll("[data-look216]").forEach(b => {
+      const old = b.onclick;
+      b.onclick = function (e) { state.lookAuto117 = false; return old ? old.call(this, e) : undefined; };
+    });
+    const sel = theme216();
+    const note = document.getElementById("themeNote216");
+    if (note && sel.both) note.textContent = sel.vibe + " Light, Dark and System below work with every theme; " + sel.name + " looks good in both. Colour scheme changes the accent.";
+  };
+
+  /* fitness test history: every distance set of an event */
+  const showSets117 = (sets, unit) => sets.map(v => unit === "raw" ? v + " (unit unknown)" : showDist(v) + " " + distUnit()).join(" · ");
+  const multiDist117 = g => !!(g && metricFor(g.name, g.metric) === "dist" && (g.reps || []).length > 1);
+  const testEntry116 = testEntry;
+  testEntry = function (l) {
+    const e = testEntry116.apply(this, arguments);
+    try {
+      if (e && l && !l.events && Array.isArray(l.lifts) && Array.isArray(e.events)) {
+        e.events.forEach((ev, i) => { const g = l.lifts[i]; if (ev && ev.metric === "dist" && multiDist117(g)) ev.sets = g.reps.map(n => Number(n) || 0); });
+      }
+    } catch (err) {}
+    return e;
+  };
+  const eventLine116 = eventLine;
+  eventLine = function (ev) {
+    try {
+      if (ev && ev.metric === "dist" && Array.isArray(ev.sets) && ev.sets.length > 1) return (ev.name || "") + ": " + showSets117(ev.sets, ev.unit) + (ev.pts != null ? " · " + ev.pts + " pts" : "");
+    } catch (err) {}
+    return eventLine116.apply(this, arguments);
+  };
+  const logHtml0_116 = logHtml0;
+  logHtml0 = function (l) {
+    try {
+      if (l && l.kind === "test" && Array.isArray(l.lifts) && l.lifts.some(multiDist117)) {
+        return l.lifts.map(g => {
+          const text = multiDist117(g) ? (g.name || "") + ": " + showSets117(g.reps.map(n => Number(n) || 0), g.unit) : logLine(g);
+          return '<div class="' + (metricFor(g.name, g.metric) === "time" && timeLine(g).short ? "miss" : "hit") + '">' + esc(text) + "</div>";
+        }).join("");
+      }
+    } catch (err) {}
+    return logHtml0_116.apply(this, arguments);
+  };
+  try { applyTheme(); } catch (e) {}
+})();
+/* ===== end HTFU 1.17 themes and fixes ===== */
 </script>
 <script id="boot114">
 /* ===== HTFU 1.14: workout history in IndexedDB. search "store114" =====

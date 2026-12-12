@@ -19,7 +19,7 @@ HTFU is an offline workout tracker for Android. Pick a program (Stronglifts 5x5,
 - Workout-day reminders (re-armed after a reboot) and a home-screen widget with Scan and Add food buttons
 - Backup and restore to a single file; Excel and CSV export; share plans and sessions with friends as files
 - Import your workout history from the Strong app (its CSV export), previewed before anything is saved; offline
-- Imperial or metric units, six themes and a high-contrast colour scheme
+- Imperial or metric units, ten themes (four soft rose, lavender, coral and teal styles, each in light and dark) and a high-contrast colour scheme
 
 ## Permissions
 
@@ -49,19 +49,19 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties   # or set ANDROID_HOME
 ./gradlew assembleRelease
 ```
 
-The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.16.apk`. Sign it with your own key:
+The unsigned APK is written to `app/build/outputs/apk/release/HTFU-1.17.apk`. Sign it with your own key:
 
 ```sh
-apksigner sign --ks my.jks --out HTFU-1.16-signed.apk app/build/outputs/apk/release/HTFU-1.16.apk
+apksigner sign --ks my.jks --out HTFU-1.17-signed.apk app/build/outputs/apk/release/HTFU-1.17.apk
 ```
 
-`./gradlew assembleDebug` builds a debug-signed `HTFU-1.16-debug.apk` you can install directly.
+`./gradlew assembleDebug` builds a debug-signed `HTFU-1.17-debug.apk` you can install directly.
 
 ## Food data
 
 The Nutrition tab works fully offline. Its food list is built into the page and the barcode is read from a photo on the phone (the camera app takes the photo; HTFU has no camera permission). Barcode photos are not saved.
 
-- **Open Food Facts** (<https://world.openfoodfacts.org/>): packaged foods. Contains information from Open Food Facts, made available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); individual contents under the [Database Contents License](https://opendatacommons.org/licenses/dbcl/1-0/). HTFU 1.15 uses the official export of 5 December 2026 (until 1.14: a 1 December 2026 export), with English names for products listed only in French (the French names still find them in search), reduced to name, brand, barcode, calories, protein, fat, carbohydrate, sugars and serving size for products sold in Canada plus US products scanned by at least two people. The reduced list is a derivative database shared under the same ODbL terms (the `foodcat110` block inside `index.html`).
+- **Open Food Facts** (<https://world.openfoodfacts.org/>): packaged foods. Contains information from Open Food Facts, made available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); individual contents under the [Database Contents License](https://opendatacommons.org/licenses/dbcl/1-0/). Since HTFU 1.15 the app uses the official export of 5 December 2026 (until 1.14: a 1 December 2026 export), with English names for products listed only in French (the French names still find them in search), reduced to name, brand, barcode, calories, protein, fat, carbohydrate, sugars and serving size for products sold in Canada plus US products scanned by at least two people. The reduced list is a derivative database shared under the same ODbL terms (the `foodcat110` block inside `index.html`).
 - **Canadian Nutrient File 2026** (Health Canada, <https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109>; CNF 2015 until 1.14): generic and whole foods. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
 Food values are a guide; labels vary and Open Food Facts is filled in by volunteers, so some barcodes are missing.

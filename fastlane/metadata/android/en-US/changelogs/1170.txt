@@ -1,0 +1,3 @@
+- Four new themes in the Theme picker for everyone: Rose Blush, Lavender Plum, Coral Peach and Teal Mint, each in light and dark.
+- A new install starts on Rose Blush when you enter Female (Male keeps Iron & Blood). Pick any theme yourself and it is never changed; updates keep your theme.
+- Fitness test history and the log show every distance set of a test event.
