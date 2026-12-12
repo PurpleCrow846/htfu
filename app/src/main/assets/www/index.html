@@ -8662,6 +8662,7 @@ window.openFromWidget = function (what) {
   nutDay110 = nutToday110();
   render();
   window.scrollTo(0, 0);
+  if (what === "nutrition") return; /* 1.17: tapping the Nutrition widget just opens the Nutrition tab */
   const h = new Date().getHours();
   const meal = h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3;
   setTimeout(() => {
@@ -17158,6 +17159,20 @@ function logLoadMore116(fromButton) {
       }
     } catch (err) {}
     return logHtml0_116.apply(this, arguments);
+  };
+  /* HTFU Nutrition widget: today's food for the macro pie (grams, the app's colours and calorie total). The widget does the same split as
+     nutPieSvg110: protein x4, fat x9, carbs x4 kcal per gram. The colours are the page's own --nutP110/--nutF110/--nutC110 for the current
+     light or dark mode, and --line for the empty ring. */
+  const widgetTheme216_117 = widgetTheme216;
+  widgetTheme216 = function (json) {
+    const out = widgetTheme216_117.apply(this, arguments);
+    try {
+      const o = JSON.parse(out);
+      const d = nutToday110(), t = nutSum110(nutDayLog110(d)), tg = nutTargets110();
+      const cs = getComputedStyle(document.documentElement), cv = k => String(cs.getPropertyValue(k) || "").trim();
+      o.nut = { day: d, kcal: t[0], goal: tg ? tg.k : 0, p: t[1], f: t[2], c: t[3], colP: cv("--nutP110"), colF: cv("--nutF110"), colC: cv("--nutC110"), line: cv("--line") };
+      return JSON.stringify(o);
+    } catch (e) { return out; }
   };
   try { applyTheme(); } catch (e) {}
 })();

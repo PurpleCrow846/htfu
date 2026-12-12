@@ -103,6 +103,7 @@
         </receiver>
         <receiver
             android:name=".TodayWidget"
+            android:label="HTFU Workouts"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -110,6 +111,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".NutritionWidget"
+            android:label="HTFU Nutrition"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_nutrition_info"/>
         </receiver>
     </application>
 </manifest>

@@ -28,9 +28,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * HTFU home-screen widget: plan, today's workout and its exercises, streak,
- * a Start button that opens the app on today's workout, and Scan / Add food
- * buttons that open the in-app barcode scanner or the add-food screen.
+ * "HTFU Workouts" home-screen widget (the original HTFU widget; the class keeps its name so a widget already on the home screen survives
+ * the update): plan, today's workout and its exercises, streak, and a Start button that opens the app on today's workout.
+ * 1.17: the Scan / Add food buttons moved to the new "HTFU Nutrition" widget (NutritionWidget). The deep links stay here and are shared.
  * 2.07: adds the exercise list line ("detail") and follows the colour scheme
  * the page sends ("accent", "onAccent"). Older pages that send neither still work.
  * 1.14 (unreleased): Scan and Add food deep links (ACTION_SCAN, ACTION_ADD).
@@ -40,6 +40,7 @@ public class TodayWidget extends AppWidgetProvider {
     static final String ACTION_START = "app.htfu.START";
     static final String ACTION_SCAN = "app.htfu.SCAN_FOOD";
     static final String ACTION_ADD = "app.htfu.ADD_FOOD";
+    static final String ACTION_NUTRITION = NutritionWidget.ACTION_NUTRITION;
     static final String EXTRA_OPEN = "app.htfu.WIDGET";
     static final int REQ_START = 9;
     static final int REQ_SCAN = 12;
@@ -73,15 +74,16 @@ public class TodayWidget extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_MIDNIGHT.equals(intent == null ? null : intent.getAction())) {
-            AppWidgetManager m = AppWidgetManager.getInstance(context);
-            onUpdate(context, m, m.getAppWidgetIds(new ComponentName(context, TodayWidget.class)));
+            updateAll(context);
             scheduleMidnight(context);
         }
     }
 
+    /** Refreshes both widgets (workouts and nutrition): called when the page sends new data, on boot, at midnight. */
     static void updateAll(Context context) {
         AppWidgetManager m = AppWidgetManager.getInstance(context);
         for (int id : m.getAppWidgetIds(new ComponentName(context, TodayWidget.class))) update(context, m, id);
+        NutritionWidget.updateAll(context);
     }
 
     static int color(JSONObject o, String key, int fallback) {
@@ -116,8 +118,9 @@ public class TodayWidget extends AppWidgetProvider {
         String a = intent.getAction();
         if (ACTION_SCAN.equals(a)) return "scan";
         if (ACTION_ADD.equals(a)) return "add";
+        if (ACTION_NUTRITION.equals(a)) return "nutrition";
         String extra = intent.getStringExtra(EXTRA_OPEN);
-        if ("scan".equals(extra) || "add".equals(extra)) return extra;
+        if ("scan".equals(extra) || "add".equals(extra) || "nutrition".equals(extra)) return extra;
         return null;
     }
 
@@ -168,17 +171,10 @@ public class TodayWidget extends AppWidgetProvider {
         v.setInt(R.id.widget_start, "setBackgroundColor", accent);
         v.setTextColor(R.id.widget_start, onAccent);
         v.setTextViewText(R.id.widget_start, workoutDay ? "Start workout" : "Open HTFU");
-        int muted = mix(bg, ink, dark ? 0.14f : 0.10f);
-        v.setInt(R.id.widget_scan, "setBackgroundColor", muted);
-        v.setTextColor(R.id.widget_scan, ink);
-        v.setInt(R.id.widget_add, "setBackgroundColor", muted);
-        v.setTextColor(R.id.widget_add, ink);
 
         PendingIntent pi = openApp(context, ACTION_START, null, REQ_START);
         v.setOnClickPendingIntent(R.id.widget_start, pi);
         v.setOnClickPendingIntent(R.id.widget_root, pi);
-        v.setOnClickPendingIntent(R.id.widget_scan, openApp(context, ACTION_SCAN, "scan", REQ_SCAN));
-        v.setOnClickPendingIntent(R.id.widget_add, openApp(context, ACTION_ADD, "add", REQ_ADD));
         manager.updateAppWidget(widgetId, v);
     }
 

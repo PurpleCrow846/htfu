@@ -1,3 +1,3 @@
-- Four new themes in the Theme picker for everyone: Rose Blush, Lavender Plum, Coral Peach and Teal Mint, each in light and dark.
-- A new install starts on Rose Blush when you enter Female (Male keeps Iron & Blood). Pick any theme yourself and it is never changed; updates keep your theme.
-- Fitness test history and the log show every distance set of a test event.
+- Two home-screen widgets now: HTFU Workouts (as before) and new HTFU Nutrition with today's calories, the macro pie and Add food / Scan barcode buttons. An old widget stays as Workouts.
+- Four new themes for everyone: Rose Blush, Lavender Plum, Coral Peach, Teal Mint. A fresh install picks Rose Blush for Female; your own choice or an update never changes it.
+- Fitness test history shows every distance set.
