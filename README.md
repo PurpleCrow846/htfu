@@ -16,7 +16,8 @@ HTFU is an offline workout tracker for Android. Pick a program (Stronglifts 5x5,
 - Charts, personal records (heaviest weight, estimated 1RM, best workout volume, reps, distance, pace, time) with trophy badges, streaks, a calendar and achievements
 - Body weight, measurements and optional progress photos
 - Nutrition: a food log by meal with an offline food list (Canadian products first) and an offline barcode reader, your own foods, calorie and macro targets from your profile and goal, and daily, weekly and macro charts
-- Plan Builder: build custom circuit plans mixing mobility, functional fitness, weights, and cardio by goals, duration (15–90 min), equipment, days/week, focus areas, and flexible shift-worker rotation, plus external YouTube form-video links under exercise form guides
+- Plan Builder: build custom circuit plans mixing mobility, functional fitness, weights, and cardio by goals, duration (15–90 min), equipment, days/week, focus areas, and flexible shift-worker rotation
+- Streamlined 4-tab layout (Today, Plans with My Plans / Build / Browse and equipment filters, Log with History & Progress, Nutrition) with a top-right Settings gear, action-first Today with collapsible blocks and an at-a-glance streak/macro strip, and optional external YouTube form-video links (toggleable in Settings) under exercise form guides
 - Workout-day reminders (re-armed after a reboot) and two home-screen widgets you add separately: HTFU Workouts (today's workout and streak) and HTFU Nutrition (today's calories, the macro pie, Add food and Scan barcode)
 - Backup and restore to a single file; Excel and CSV export; share plans and sessions with friends as files
 - Import your workout history from the Strong app (its CSV export), previewed before anything is saved; offline

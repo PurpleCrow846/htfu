@@ -18332,6 +18332,432 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
   };
 })();
 /* ===== end HTFU 1.18 Plan Builder ===== */
+
+
+
+
+/* ===== HTFU 1.18 layout: 4-tab nav, Settings gear, Log | Progress, action-first Today, glance strip, Plans hub, YouTube toggle (PurpleCrow) ===== */
+(function () {
+  const $id = id => document.getElementById(id);
+  const app = () => $id("app");
+
+  /* ---------- CSS (theme tokens only) ---------- */
+  function css118() {
+    if ($id("ui118css")) return;
+    const st = document.createElement("style");
+    st.id = "ui118css";
+    st.textContent =
+      ".nav button.ui118hide{display:none!important}" +
+      ".ui118gear.on{color:var(--accent2)}" +
+      ".ui118seg{display:flex;gap:4px;margin:12px 0 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}" +
+      ".ui118seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
+      ".ui118seg button.on{background:var(--accent);color:var(--onaccent,#fff)}" +
+      ".ui118seg.sub{margin-top:10px}" +
+      ".ui118glance{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;min-height:56px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}" +
+      ".ui118glance .g1{flex:1;min-width:0}" +
+      ".ui118glance b{display:block;font-size:15px}" +
+      ".ui118glance .note{display:block;margin-top:1px}" +
+      ".ui118glance svg{flex:none;display:block}" +
+      ".ui118glance .go{color:var(--muted);font-size:20px;flex:none}" +
+      ".ui118fold{margin-top:10px;border-top:1px solid var(--line)}" +
+      ".ui118fold>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent2)}" +
+      ".ui118fold>summary::-webkit-details-marker{display:none}" +
+      ".ui118fold>summary::before{content:'\\25B8';display:inline-block;transition:transform .15s}" +
+      ".ui118fold[open]>summary::before{transform:rotate(90deg)}" +
+      ".ui118fold .pb118blk{border-top:0;margin-top:0;padding-top:0}" +
+      ".ui118fold .pb118blkh{display:none}" +
+      ".ui118chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}" +
+      ".ui118tourgear{display:flex;align-items:center;justify-content:center;border-radius:12px}" +
+      ".ui118tourgear .ico{display:flex}" +
+      ".ui118tourgear svg{width:24px;height:24px}" +
+      ".ui118hubnote{margin-top:8px}" +
+      ".ui118build .card{margin-top:12px}";
+    document.head.appendChild(st);
+  }
+
+  /* ---------- 1. Bottom nav: Today, Plans, Log, Nutrition ---------- */
+  const NAVMAP = { today: "today", form: "today", wychome: "today", plans: "plan", plan: "plan", log: "log", progress: "log", ms217: "log", tests: "log", body: "log", nutrition: "nutrition" };
+  function setupNav() {
+    const nav = document.querySelector("nav.nav");
+    if (!nav || nav.getAttribute("data-ui118")) return;
+    nav.setAttribute("data-ui118", "1");
+    const plan = $id("tab-plan"), log = $id("tab-log"), prog = $id("tab-progress"), set = $id("tab-settings");
+    if (prog && log) {
+      const ico = prog.querySelector(".ico");
+      const old = log.querySelector(".ico");
+      if (ico && old) old.replaceWith(ico.cloneNode(true)); /* Log gets the Progress tab's icon, unchanged */
+    }
+    if (plan) {
+      [...plan.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = "Plans"; });
+    }
+    if (prog) { prog.classList.add("ui118hide"); prog.setAttribute("aria-hidden", "true"); prog.tabIndex = -1; }
+    if (set) { set.classList.add("ui118hide"); set.setAttribute("aria-hidden", "true"); set.tabIndex = -1; }
+  }
+  function syncNav() {
+    const want = NAVMAP[screen];
+    document.querySelectorAll("nav.nav button").forEach(b => {
+      const on = !!want && b.id === "tab-" + want && !b.classList.contains("ui118hide");
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    const g = $id("ui118gear");
+    if (g) g.classList.toggle("on", screen === "settings");
+  }
+  function go(scr) {
+    try { pauseDisplay(); } catch (e) {}
+    state.logOrderOpen = false; state.logMenu = false;
+    screen = scr; render(); window.scrollTo(0, 0);
+  }
+  setupNav();
+  const tp = $id("tab-plan");
+  if (tp) tp.onclick = () => { state.planPicker = false; state.pickerOverview = ""; hub118.seg = "mine"; go("plans"); };
+  const tl = $id("tab-log");
+  if (tl) tl.onclick = () => go("log");
+
+  /* ---------- Settings gear on every main screen ---------- */
+  const GEAR_SKIP = () => SESSION_SCREENS.includes(screen) || !hasProfile() || screen === "profile" || screen === "guide";
+  function gearHtml() {
+    const set = $id("tab-settings");
+    const ico = set && set.querySelector("svg");
+    return '<button class="iconbtn ui118gear" id="ui118gear" aria-label="Settings">' + (ico ? ico.outerHTML : "&#9881;") + '</button>';
+  }
+  function addGear() {
+    const a = app();
+    if (!a || GEAR_SKIP()) return;
+    const top = a.querySelector(".top");
+    if (!top || $id("ui118gear")) return;
+    const done = $id("closeSettings");
+    if (done && done.parentNode === top) done.insertAdjacentHTML("beforebegin", gearHtml());
+    else top.insertAdjacentHTML("beforeend", gearHtml());
+    $id("ui118gear").onclick = () => { if (screen === "settings") { settingsBack118(); return; } settingsFrom118 = screen; go("settings"); };
+  }
+  let settingsFrom118 = "today";
+
+  /* ---------- Log: History | Progress sub-tabs ---------- */
+  const LOGSET = ["log", "progress", "ms217", "tests", "body"];
+  function addLogSeg() {
+    if (LOGSET.indexOf(screen) < 0 || !hasProfile()) return;
+    const a = app(); if (!a || $id("ui118logseg")) return;
+    const top = a.querySelector(".top"); if (!top) return;
+    const hist = screen === "log";
+    top.insertAdjacentHTML("afterend",
+      '<div class="ui118seg sub" id="ui118logseg" role="tablist" aria-label="Log sections">' +
+      '<button type="button" role="tab" id="ui118hist" aria-selected="' + hist + '" class="' + (hist ? "on" : "") + '">History</button>' +
+      '<button type="button" role="tab" id="ui118prog" aria-selected="' + !hist + '" class="' + (!hist ? "on" : "") + '">Progress</button></div>');
+    $id("ui118hist").onclick = () => { if (screen !== "log") go("log"); };
+    $id("ui118prog").onclick = () => { if (screen === "log") go("progress"); };
+  }
+
+  /* ---------- 3. At-a-glance strip ---------- */
+  function glanceHtml() {
+    let cur = 0; try { cur = streaks207().cur || 0; } catch (e) {}
+    let t = [0, 0, 0, 0], tg = null, pie = null;
+    try { t = nutSum110(nutDayLog110(nutToday110())); tg = nutTargets110(); pie = nutPieSvg110(t); } catch (e) {}
+    const kcal = Math.round(t[0] || 0);
+    const nut = tg ? (kcal.toLocaleString("en-US") + " / " + Math.round(tg.k).toLocaleString("en-US") + " kcal") : (kcal ? kcal.toLocaleString("en-US") + " kcal eaten today" : "No food logged yet");
+    const svg = pie ? pie.svg.replace('width="130" height="130"', 'width="44" height="44"').replace('<circle cx="60" cy="60" r="33" fill="var(--card)"/>', '') : "";
+    return '<button type="button" class="ui118glance" id="ui118glance" aria-label="Streak ' + cur + ' day' + (cur === 1 ? "" : "s") + '. Nutrition today: ' + nut + '. Open Nutrition">' +
+      '<span class="g1"><b>Streak ' + cur + ' day' + (cur === 1 ? "" : "s") + '</b><span class="note">Nutrition today · ' + nut + '</span></span>' + svg + '<span class="go" aria-hidden="true">›</span></button>';
+  }
+  function addGlance() {
+    if (screen !== "today" || !hasProfile()) return;
+    const a = app(); if (!a || $id("ui118glance")) return;
+    const top = a.querySelector(".top"); if (!top) return;
+    let anchor = top;
+    const sub = top.nextElementSibling;
+    if (sub && sub.matches("p.sub")) anchor = sub;
+    anchor.insertAdjacentHTML("afterend", glanceHtml());
+    $id("ui118glance").onclick = () => { try { nutDay110 = nutToday110(); } catch (e) {} go("nutrition"); };
+  }
+
+  /* ---------- 2. Action-first Today + collapsible blocks ---------- */
+  function foldState() { if (!state.fold118 || typeof state.fold118 !== "object" || Array.isArray(state.fold118)) state.fold118 = {}; return state.fold118; }
+  function planKey() { try { return String(state.plan || ""); } catch (e) { return ""; } }
+  function mkFold(key, label, open) {
+    const d = document.createElement("details");
+    d.className = "ui118fold"; d.setAttribute("data-fold", key);
+    if (open) d.open = true;
+    const s = document.createElement("summary"); s.textContent = label;
+    d.appendChild(s);
+    d.addEventListener("toggle", () => { const f = foldState(); if (d.open) delete f[key]; else f[key] = 1; save(); });
+    return d;
+  }
+  function isOpen(key) { return !foldState()[key]; }
+  function todayLayout() {
+    if (screen !== "today" || !hasProfile()) return;
+    const a = app(); if (!a || a.getAttribute("data-ui118today") === "1" && $id("ui118todaydone")) return;
+    const start = $id("pbStart") || $id("start");
+    if (!start) return;
+    const card = start.closest(".card"); if (!card) return;
+    const startRow = start.closest(".btn-row") || start;
+    const h2 = card.querySelector("h2");
+    const anchor = h2 || card.querySelector(".tag");
+    if (anchor) anchor.insertAdjacentElement("afterend", startRow); else card.insertBefore(startRow, card.firstChild);
+    startRow.style.marginTop = "10px";
+    /* PB quick actions right under Start */
+    let last = startRow;
+    ["pbShort", "pbSwapDay"].forEach(id => { const b = $id(id); const r = b && b.closest(".btn-row"); if (r && r !== startRow) { last.insertAdjacentElement("afterend", r); last = r; } });
+    const sk = $id("pbSkip"), ed = $id("pbEdit");
+    if (sk) { const r = sk.closest(".btn-row"); if (r) { last.insertAdjacentElement("afterend", r); last = r; } }
+    if (ed) { const r = ed.closest(".btn-row"); if (r && r !== last) { last.insertAdjacentElement("afterend", r); last = r; } }
+    /* collapsible blocks */
+    const pk = planKey();
+    const blocks = [...card.querySelectorAll(".pb118blk")];
+    if (blocks.length) {
+      blocks.forEach((blk, i) => {
+        const hd = blk.querySelector(".pb118blkh");
+        const label = hd ? hd.textContent.trim() : "Block " + (i + 1);
+        const key = pk + "|" + label.split(" · ")[0];
+        const d = mkFold(key, label, isOpen(key));
+        blk.parentNode.insertBefore(d, blk);
+        d.appendChild(blk);
+      });
+    } else {
+      const kids = [...card.children];
+      const ex = kids.filter(e => e.matches("p.note") && e.querySelector("b") && (startRow.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+      if (ex.length) {
+        const key = pk + "|exercises";
+        const d = mkFold(key, "Exercises · " + ex.length, isOpen(key));
+        ex[0].parentNode.insertBefore(d, ex[0]);
+        ex.forEach(e => d.appendChild(e));
+      }
+    }
+    const mark = document.createElement("span"); mark.id = "ui118todaydone"; mark.hidden = true; card.appendChild(mark);
+  }
+
+  /* ---------- 4. Plans hub ---------- */
+  const hub118 = { seg: "mine", eq: "" };
+  const EQF = [["", "All"], ["bw", "Bodyweight"], ["db", "Dumbbells"], ["bb", "Barbell"], ["kb", "Kettlebell"], ["ru", "Running"]];
+  function eqMatch(id, f) {
+    if (!f) return true;
+    let cat = ""; try { cat = p7Cat(id); } catch (e) {}
+    const name = String(id).replace(/^c:/, "");
+    if (f === "bw") return cat === "bw" || name === "circbw" || name === "murph";
+    if (f === "db") return cat === "db" || name === "circdb";
+    if (f === "bb") return ["st", "pb", "ol"].indexOf(cat) >= 0 || ["ppl", "ul", "slawson", "brosplit", "specarms", "speclegs", "specback", "specshoulders", "specchest", "glutes"].indexOf(name) >= 0;
+    if (f === "kb") return cat === "kb";
+    if (f === "ru") return cat === "ru";
+    return true;
+  }
+  function applyEq() {
+    if (!hub118.eq) { document.querySelectorAll("details.p7grp").forEach(d => { if (d.getAttribute("data-ui118hide")) { d.style.display = ""; d.removeAttribute("data-ui118hide"); } d.querySelectorAll(".p7row").forEach(r => { if (r.getAttribute("data-ui118hide")) { r.style.display = ""; r.removeAttribute("data-ui118hide"); } }); }); try { p7Filter(); } catch (e) {} return; }
+    document.querySelectorAll("details.p7grp").forEach(d => {
+      let n = 0;
+      d.querySelectorAll(".p7row").forEach(r => {
+        const btn = r.querySelector("[data-pick]");
+        const id = btn ? btn.getAttribute("data-pick") : "";
+        if (!eqMatch(id, hub118.eq)) { r.style.display = "none"; r.setAttribute("data-ui118hide", "1"); }
+        else if (r.style.display !== "none") n++;
+      });
+      if (!n) { d.style.display = "none"; d.setAttribute("data-ui118hide", "1"); }
+    });
+  }
+  function hubOk() {
+    if (screen !== "plans" || !hasProfile()) return false;
+    try { if (onboardingStep() === 2) return false; } catch (e) {}
+    return true;
+  }
+  function plansHub() {
+    if (!hubOk()) return;
+    const a = app(); if (!a || $id("ui118hubseg")) return;
+    const top = a.querySelector(":scope > .top"); if (!top) return;
+    const seg = hub118.seg;
+    top.insertAdjacentHTML("afterend",
+      '<div class="ui118seg" id="ui118hubseg" role="tablist" aria-label="Plans sections">' +
+      [["mine", "My Plans"], ["build", "Build"], ["browse", "Browse"]].map(([k, t]) => '<button type="button" role="tab" data-ui118seg="' + k + '" aria-selected="' + (seg === k) + '" class="' + (seg === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>');
+    document.querySelectorAll("[data-ui118seg]").forEach(b => b.onclick = () => {
+      const k = b.getAttribute("data-ui118seg");
+      hub118.seg = k;
+      state.pickerOverview = "";
+      state.planPicker = k === "browse";
+      render(); window.scrollTo(0, 0);
+    });
+    const kids = [...a.children].filter(e => e !== top && e.id !== "ui118hubseg" && !e.classList.contains("ov"));
+    const isBuild = e => e.id === "pbPlansCard118" || e.id === "wycPlansCard109" || e.id === "split112card";
+    const isBrowse = e => !!e.querySelector("#p7q") || !!e.querySelector("#browseAll");
+    if (seg === "browse" && !state.planPicker && !state.pickerOverview) { state.planPicker = true; render(); return; }
+    kids.forEach(e => {
+      let show;
+      if (seg === "build") show = isBuild(e);
+      else if (seg === "browse") show = isBrowse(e);
+      else show = !isBuild(e) && !isBrowse(e);
+      e.hidden = !show;
+    });
+    const segEl = $id("ui118hubseg");
+    if (seg === "build") {
+      if (!$id("ui118blank")) {
+        segEl.insertAdjacentHTML("afterend", '<div class="card" id="ui118blank"><div class="tag">Blank custom plan</div><p class="note" style="margin:6px 0">Start from an empty plan and add your own days and exercises.</p><div class="btn-row"><button class="btn ghost" id="ui118blankGo">Create custom workout</button></div></div>');
+        $id("ui118blankGo").onclick = () => { state.customDraft = { name: "", count: 3, days: [{ name: "Day 1", exercises: [] }, { name: "Day 2", exercises: [] }, { name: "Day 3", exercises: [] }], i: 0, adding: false }; screen = "custom"; render(); };
+      }
+    }
+    if (seg === "mine") {
+      const gearNote = null;
+      if (planOnHome() && !$id("ui118viewplan")) {
+        const first = kids.find(e => !e.hidden);
+        const html = '<div class="btn-row" id="ui118viewplan"><button class="btn ghost" id="ui118viewplanGo">View current plan (' + esc(planName()) + ')</button></div>';
+        if (first) first.insertAdjacentHTML("beforeend", html); else segEl.insertAdjacentHTML("afterend", '<div class="card">' + html + '</div>');
+        $id("ui118viewplanGo").onclick = () => go("plan");
+      }
+    }
+    if (seg === "browse") {
+      const q = $id("p7q");
+      const host = q && q.closest(".card");
+      if (host && !$id("ui118eqchips")) {
+        const chips = '<div class="ui118chips2" id="ui118eqchips" role="group" aria-label="Equipment">' + EQF.map(([k, t]) => '<button type="button" class="pb118chip' + (hub118.eq === k ? " on" : "") + '" data-ui118eq="' + k + '" aria-pressed="' + (hub118.eq === k) + '">' + t + '</button>').join("") + '</div>';
+        q.insertAdjacentHTML("afterend", chips);
+        document.querySelectorAll("[data-ui118eq]").forEach(b => b.onclick = () => {
+          hub118.eq = b.getAttribute("data-ui118eq");
+          document.querySelectorAll("[data-ui118eq]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+          try { p7Filter(); } catch (e) {}
+          applyEq();
+        });
+        /* keep the equipment filter when the search or type chips re-filter */
+        const re = () => setTimeout(applyEq, 0);
+        q.addEventListener("input", re);
+        host.querySelectorAll("[data-p7g]").forEach(b => b.addEventListener("click", re));
+      }
+      applyEq();
+    }
+    /* the header + toggles the list: send it to Browse */
+    const op = $id("openPicker");
+    if (op) op.onclick = () => { hub118.seg = state.planPicker && seg === "browse" ? "mine" : "browse"; state.planPicker = hub118.seg === "browse"; state.pickerOverview = ""; render(); };
+  }
+
+  /* ---------- 5. YouTube links toggle ---------- */
+  function ytOn() { return state.ytLinks118 !== false; }
+  function applyYt() {
+    const off = !ytOn();
+    document.querySelectorAll(".pb118vidrow").forEach(e => { e.hidden = off; });
+    document.querySelectorAll("p.note").forEach(p => { if (/^Form videos open YouTube/.test(p.textContent.trim())) p.hidden = off; });
+  }
+  function addYtToggle() {
+    if (screen !== "settings") return;
+    const w = $id("sect-work");
+    if (!w || $id("ytLinks118")) return;
+    w.insertAdjacentHTML("beforeend",
+      '<div class="switch" style="margin-top:10px"><div><b id="ytLinks118Lbl">Show YouTube form video links</b><div class="note" id="ytLinks118Note">Adds a "Watch form video" link under each form guide. Links open YouTube outside HTFU.</div></div>' +
+      '<button class="switchbtn" id="ytLinks118" role="switch" aria-checked="' + ytOn() + '" aria-labelledby="ytLinks118Lbl" aria-describedby="ytLinks118Note"></button></div>');
+    $id("ytLinks118").onclick = () => { state.ytLinks118 = !ytOn(); save(); render(); };
+  }
+  function fixYtState() { if (state && state.ytLinks118 != null && typeof state.ytLinks118 !== "boolean") state.ytLinks118 = state.ytLinks118 !== "false" && state.ytLinks118 !== 0; }
+
+  /* ---------- render hook ---------- */
+  const render_ui118 = render;
+  render = function () {
+    const r = render_ui118.apply(this, arguments);
+    try {
+      css118(); setupNav(); fixYtState();
+      addGear(); addLogSeg(); addGlance(); todayLayout(); plansHub(); addYtToggle(); applyYt();
+      syncNav();
+    } catch (e) { try { console.warn("ui118", e); } catch (x) {} }
+    return r;
+  };
+  /* How-to overlays open outside render() */
+  const showHowTo_ui = showHowTo;
+  showHowTo = function () { const r = showHowTo_ui.apply(this, arguments); try { applyYt(); } catch (e) {} return r; };
+  const showHowToList_ui = showHowToList;
+  showHowToList = function () { const r = showHowToList_ui.apply(this, arguments); try { applyYt(); } catch (e) {} return r; };
+
+  /* Back: Progress sub-screens return to Progress; Back from Settings returns to where the gear was tapped */
+  const hb_ui = window.handleBack;
+  function settingsBack118() { const to = settingsFrom118 && settingsFrom118 !== "settings" ? settingsFrom118 : "today"; settingsFrom118 = "today"; screen = to; render(); window.scrollTo(0, 0); }
+  window.handleBack = function () {
+    if (hasProfile() && !document.querySelector(".ov") && !(typeof tour221 !== "undefined" && tour221)) {
+      if (screen === "settings") {
+        const open = [...document.querySelectorAll("#app details[open], #app button[aria-expanded=\"true\"]")];
+        if (!open.length) { settingsBack118(); return true; }
+      }
+      if (hubOk() && hub118.seg !== "mine" && !state.pickerOverview) {
+        const open = [...document.querySelectorAll("#app details[open]:not(.p7grp), #app button[aria-expanded=\"true\"]")].filter(el => el.id !== "openPicker");
+        if (!open.length) { hub118.seg = "mine"; state.planPicker = false; render(); window.scrollTo(0, 0); return true; }
+      }
+    }
+    return hb_ui.apply(this, arguments);
+  };
+  /* Done (✓) in Settings returns to the screen the gear was tapped on */
+  const renderSettings_ui = renderSettings;
+  renderSettings = function () {
+    const r = renderSettings_ui.apply(this, arguments);
+    const c = $id("closeSettings");
+    if (c) c.onclick = () => { try { saveProf(); } catch (e) {} settingsBack118(); };
+    return r;
+  };
+
+  /* Tour: highlight the tab that now holds each screen */
+  try {
+    TOUR_TAB226.progress = "log"; TOUR_TAB226.ms217 = "log"; TOUR_TAB226.tests = "log"; TOUR_TAB226.body = "log"; TOUR_TAB226.plans = "plan";
+    TOUR_TABNAME226.plan = "Plans"; TOUR_TABNAME226.log = "Log";
+  } catch (e) {}
+
+  /* Tour: Build steps live in the Build segment, the + step in Browse; Settings steps highlight the gear */
+  try {
+    const tourFind_ui = tourFind221;
+    tourFind221 = function (step) {
+      if (step && step.s === "plans" && screen === "plans" && hubOk()) {
+        const t = (step.t || []).join(" ");
+        let want = "mine";
+        if (/split112|pbPlansCard|wycPlansCard/.test(t)) want = "build";
+        else if (/openPicker|p7q|browseAll/.test(t)) want = "browse";
+        if (hub118.seg !== want || (want === "browse" && !state.planPicker)) {
+          hub118.seg = want; state.planPicker = want === "browse"; state.pickerOverview = "";
+          render();
+        }
+      }
+      return tourFind_ui.apply(this, arguments);
+    };
+    const tourTabPlace_ui = tourTabPlace226;
+    tourTabPlace226 = function () {
+      const ov = $id("tour221");
+      const st = tour221 && tour221.steps[tour221.i];
+      if (ov && st && st.s === "settings") {
+        const g = $id("ui118gear");
+        let c = ov.querySelector(".tour226-tab");
+        if (!c || c.getAttribute("data-tab") !== "settings") {
+          if (c) c.remove();
+          c = document.createElement("div");
+          c.className = "tour226-tab ui118tourgear"; c.setAttribute("aria-hidden", "true"); c.setAttribute("data-tab", "settings");
+          const set = $id("tab-settings");
+          c.innerHTML = set ? set.querySelector(".ico").outerHTML : "";
+          ov.insertBefore(c, ov.querySelector(".tour221-tip"));
+        }
+        ov.setAttribute("data-tab226", "settings");
+        const src = g || $id("closeSettings");
+        if (!src) { c.remove(); return; }
+        const r = src.getBoundingClientRect();
+        Object.assign(c.style, { top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px" });
+        return;
+      }
+      return tourTabPlace_ui.apply(this, arguments);
+    };
+    TOUR_TABNAME226.settings = "Settings";
+    TOUR_STEPS221.forEach(st => {
+      if (st.t && st.t.indexOf(".nav") >= 0) { st.h = "Four tabs"; st.b = "Today, Plans, Log and Nutrition. Log also holds Progress (History | Progress at the top). Settings is the gear at the top right of every main screen. You can jump between them at any time."; }
+      if (st.s === "plans" && st.t && st.t.indexOf("#openPicker") >= 0) { st.b = "Tap + (or the Browse section) to see every program, filtered by equipment or type. The Build section has Plan Builder, WYCWYC, Muscle split and Create custom workout."; }
+      if (st.s === "today" && st.t && st.t.indexOf("#menu") >= 0) { st.b = "This button, and the Plans tab, open your plans: My Plans, Build and Browse. Switch between the programs you have added, or build a new one."; }
+    });
+  } catch (e) {}
+
+  /* Widget Start button: lands on Today and starts Plan Builder (#pbStart, incl. flexible mode) or standard plans (#start) */
+  window.startFromWidget = function () {
+    try { pauseDisplay(); } catch (e) {}
+    try { state.logOrderOpen = false; state.logMenu = false; } catch (e) {}
+    if (typeof hasProfile === "function" && !hasProfile()) { screen = "profile"; render(); return; }
+    screen = "today";
+    render();
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      const pb = $id("pbStart");
+      if (pb) { pb.click(); return; }
+      if (typeof isWorkoutDay === "function" && (!isWorkoutDay() || state.mode === "test")) return;
+      const btn = $id("start");
+      if (btn) btn.click();
+    }, 50);
+  };
+
+  try { css118(); render(); } catch (e) {}
+  window.ui118 = { hub: hub118, ytOn, navmap: NAVMAP };
+})();
+/* ===== end HTFU 1.18 layout ===== */
 </script>
 <script id="boot114">
 /* ===== HTFU 1.14: workout history in IndexedDB. search "store114" =====
