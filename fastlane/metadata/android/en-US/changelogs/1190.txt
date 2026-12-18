@@ -1,0 +1,3 @@
+- App tour updated for the new layout, with steps for Plan Builder, the Today buttons, the at-a-glance strip, foldable blocks and form videos.
+- What's new in 1.19: a short one-time tour of the new features for existing users.
+- Every exercise now has a verified YouTube form-video link, favouring short clips from Jeff Nippard and Squat University.
