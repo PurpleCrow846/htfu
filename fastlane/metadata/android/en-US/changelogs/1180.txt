@@ -1,0 +1,3 @@
+- New Plan Builder: create circuit plans mixing mobility, functional fitness, weight training and cardio tailored to your goals, duration (15–90 min), equipment, days/week and focus areas.
+- Flexible shift-worker mode: ordered rotation with no fixed weekdays, plus swap/skip session, exercise swap and a short-on-time workout option.
+- Expanded exercise library and verified YouTube form-video links under form guides (open in your browser; HTFU stays offline with 4 permissions).

@@ -17177,6 +17177,1161 @@ function logLoadMore116(fromButton) {
   try { applyTheme(); } catch (e) {}
 })();
 /* ===== end HTFU 1.17 themes and fixes ===== */
+
+
+
+
+/* ===== HTFU 1.18: Plan Builder, Circuit Generator, Flexible Mode, Expanded Library & Form Videos (PurpleCrow) ===== */
+(function () {
+  /* 1. Data injected at build time: PB118_VIDEOS, PB118_NEW_EX, PB118_NEW_FORMS, PB118_POOL */
+  const PB118_NEW_MUSC = {"inchworm":{"p":["abs","hamstrings"],"s":["deltf","triceps"]},"banded squat":{"p":["quads","glutes"],"s":["adductors","abs"]},"banded row":{"p":["upperback","lats"],"s":["biceps","deltr"]},"banded face pull":{"p":["deltr","upperback"],"s":["traps"]},"banded chest press":{"p":["chest"],"s":["deltf","triceps"]},"banded good morning":{"p":["hamstrings","glutes"],"s":["lowerback"]},"skater hops":{"p":["glutes","quads"],"s":["calves","abductors"]},"hip cars":{"p":["glutes"],"s":["abductors","adductors"]}};
+const PB118_VIDEOS = {"Barbell squat":"my0tLDaWyDU","Front squat":"_qv0m3tPd3s","Deadlift":"ZaTM37cfiDs","Romanian deadlift":"5rIqP63yWFg","Sumo deadlift":"k_jHUVBU-T0","Bench press":"hWbUlkb5Ms4","Incline bench":"98HWfiRonkE","Overhead press":"zoN5EH50Dro","Barbell row":"qXrTDQG1oUQ","Hip thrust":"W86oVlnLqY4","Good morning":"f23vXjoG2e8","Goblet squat":"7-80HiXX1K8","Dumbbell bench press":"mTaiQemkEpU","Incline dumbbell press":"8fXfwG4ftaQ","Dumbbell row":"gfUg6qWohTk","Dumbbell shoulder press":"k6tzKisR3NY","Dumbbell Romanian deadlift":"hQgFixeXdZo","Dumbbell walking lunge":"Pbmj6xPo-Hw","Dumbbell Bulgarian split squat":"hiLF_pF3EJM","Dumbbell step-up":"7AtIjR-QqVA","Dumbbell curl":"XE_pHwbst04","Hammer curl":"Hy5L3-QJETc","Lateral raise":"Kl3LEzQ5Zqs","Rear delt fly":"LsT-bR_zxLo","Renegade row":"4qEIChzM4ZA","Dumbbell thruster":"-rHJkjHUbmo","Farmer carry":"1uOs1hP3u4A","Kettlebell swing":"3lMRRqyTuK8","Kettlebell press":"Tr31MZxZ5o0","Kettlebell row":"JEC5QU-_t1Q","Kettlebell deadlift":"PrELOSH4E5s","Turkish get-up":"XVEMTDlNLyU","Kettlebell halo":"13SFATc-mJ4","Kettlebell clean and press":"ckjR4jYtuYc","Goblet reverse lunge":"niq8QoGEXfE","Pushup":"I9fsqKE5XHo","Diamond pushup":"PPTj-MW2tcs","Pike pushup":"lIZ_C4VJnmc","Incline pushup":"cfns5VDVVvk","Pullup":"eGo4IYlbE5g","Chinup":"e1YSApl-QcM","Inverted row":"vZy_Eu_Z0WA","Dip":"ci5tcFgIntI","Bodyweight squat":"dVjfUlXK93k","Reverse lunge":"Ry-wqegeKlE","Bulgarian split squat":"hiLF_pF3EJM","Glute bridge":"L9KZfxT654Y","Single leg glute bridge":"n1IZ168x2Bw","Step up":"8q9LVgN2RD4","Calf raise":"fZYTVO9-Ggk","Wall sit":"mDdLC-yKudY","Cossack squat":"nLNqEQ4B6XI","Superman":"jTNpZIl1qU0","Back extension":"9XN23dIEqLE","Dead hang":"dOCQjaasbGs","Scapular pull":"9M8ylnbriB0","Plank":"3QZlgJ40LfU","Side plank":"BFOyHDlY2UE","Dead bug":"zechBkcIMf0","Bird dog":"QABW99qPiNM","Hollow hold":"Gkh7ZF_lcGw","Hanging knee raise":"Fl8rJJ7mZJM","Leg raise":"3oIpxsn6FxQ","Bear crawl":"780CAAkwjMo","Inchworm":"0HFXsIMKqUg","Plank shoulder taps":"8rgurWd-PB8","Copenhagen plank":"5Hs7AfiMXgs","Bicycle crunch":"NWzlS1Lp1e8","Suitcase carry":"y-hn_Ha1-RE","Band pull-apart":"stwYTTPXubo","Banded squat":"6rE0IYlMPZA","Banded row":"LSkyinhmA8k","Banded face pull":"JBpj9-3tP0c","Banded chest press":"Rn-hf5iauTc","Banded good morning":"CTRaCzE8pWU","Pallof press":"aqh6L6s3ZhI","Lat pulldown":"bNmvKpJSWKM","Cable row":"q7Fn27BfIHU","Face pull":"IeOqdw9WI90","Cable crossover":"I-Ue34qLxc4","Triceps pushdown":"1FjkhpZsaxc","Cable woodchop":"90Qh5XG6mqs","Cable curl":"CrbTqNOlFgE","Burpee":"qLBImHhCXSw","Mountain climber":"ZhiCSdOVJp0","Jumping jacks":"XR0xeuK5zBU","High knees":"GjTALVhkSuw","Jump squat":"h5TmdMMtIT4","Box jump":"HJZh-12p6vg","Jump rope":"VLC6YO9w5iU","Rowing machine":"4zWu1yuJ0_g","Assault bike":"rp6DB13iWqw","Stationary bike":"csNeUKYBW0E","Run":"79GqXjM8ArQ","Incline walk":"HwXYMPGjlUg","Sled push":"Qw8q55JR5VY","Battle ropes":"X5g7P_M8Wo4","Shadowboxing":"J4j3AOVWuHE","Skater hops":"qM5jviFhw9U","Cat-cow":"LIVJZZyZ2qM","World's greatest stretch":"-CiWQ2IvY34","90/90 hip switch":"FM7-7-a0FLg","Deep squat hold":"poKi7JPfuxE","Thoracic open book":"SKapoHxQxuk","Thread the needle":"gyew25Vaqj8","Couch stretch":"TIJu5aWPke0","Child's pose":"kH12QrSGedM","Standing quad stretch":"aNXGOpP37CY","Seated hamstring stretch":"aJvfeuu71gw","Kneeling hip flexor stretch":"ktgtEWGhFd8","Figure-4 glute stretch":"E6sqUHFt6Ng","Doorway chest stretch":"M850sCj9LHQ","Pigeon stretch":"AI5A1PRYX7E","Downward dog":"Y0GDgQqt-bA","Cobra stretch":"jwoTJNgh8BY","Shoulder dislocates":"oODkM045KHg","Ankle mobility":"OmJ6vNfZwYQ","Wall slides":"i_0zLUcE-zk","Calf stretch":"dEJgPRgsnnY","Supine spinal twist":"mNdJti7ZwKI","Frog stretch":"1wpyPsr0Rx0","Hip CARs":"hRMrq6G81p8","Box breathing":"tEmt1Znux58","Farmer's walk":"1uOs1hP3u4A","Thruster":"-rHJkjHUbmo"};
+const PB118_NEW_EX = [["Inchworm",["MO","CO","FB"],0,"reps",0,["inchworms","walkout"]],["Banded squat",["LG","GL"],0,"reps",0,["resistance band squat","band squat"]],["Banded row",["BK"],0,"reps",0,["resistance band row","band row"]],["Banded face pull",["SH","BK"],0,"reps",0,["resistance band face pull","band face pull"]],["Banded chest press",["CH"],0,"reps",0,["resistance band chest press","band press"]],["Banded good morning",["LG","GL","BK"],0,"reps",0,["resistance band good morning","band hinge"]],["Skater hops",["CA","PL","LG"],0,"reps",0,["lateral skater hop"]],["Hip CARs",["MO","GL"],0,"reps",1,["hip controlled articular rotations","hip circles"]]];
+const PB118_NEW_FORMS = {"Inchworm":"Hinge at the hips with soft knees, walk your hands out to a strong plank, pause with ribs tucked, then walk hands back to your feet and stand tall.","Banded squat":"Stand on the band with feet shoulder-width apart and loop the other end over your shoulders. Sit back and down to parallel, driving knees out, then stand tall against band tension.","Banded row":"Anchor the band at chest height or loop it around your feet seated. Pull elbows back close to your ribs, squeeze shoulder blades together, and control the return.","Banded face pull":"Anchor a band at face height, grip with thumbs back, and pull toward your forehead while externally rotating your shoulders. Pause at the squeeze.","Banded chest press":"Loop the band behind your upper back under your armpits. Press forward with elbows at roughly 45 degrees until arms are extended, then return under control.","Banded good morning":"Stand on the band and loop it across the back of your neck/traps. With a flat back and slight knee bend, hinge hips back until you feel a hamstring stretch, then drive hips forward.","Skater hops":"Bound laterally from one foot to the other, landing softly with knee tracking over toes and trailing leg sweeping behind. Keep chest up and hips loaded.","Hip CARs":"Hold a wall or rack for balance. Lift one knee high, open the hip out to the side, internally rotate the foot up behind you, and sweep smoothly back to the start without twisting your low back."};
+const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","core"],"bw","reps",10,0,1],["World's greatest stretch","warmup","mob",["bw"],["hips","thoracic","hamstrings","ankles"],"bw","reps",6,0,1],["90/90 hip switch","warmup","mob",["bw"],["hips","glutes"],"bw","reps",8,0,1],["Thoracic open book","warmup","mob",["bw"],["thoracic","shoulders","upper"],"bw","reps",8,0,1],["Thread the needle","warmup","mob",["bw"],["thoracic","shoulders","upper"],"bw","reps",8,0,1],["Ankle mobility","warmup","mob",["bw"],["ankles","legs"],"bw","reps",10,0,1],["Wall slides","warmup","mob",["bw"],["shoulders","thoracic","upper"],"bw","reps",10,0,1],["Shoulder dislocates","warmup","mob",["bands"],["shoulders","thoracic","upper"],"bw","reps",10,0,1],["Hip CARs","warmup","mob",["bw"],["hips","glutes"],"bw","reps",6,0,1],["Inchworm","warmup","mob",["bw"],["hamstrings","shoulders","core"],"bw","reps",6,0,1],["Deep squat hold","warmup","mob",["bw"],["hips","ankles","lower_back"],"time","time",30,0,1],["Cossack squat","warmup","mob",["bw"],["hips","ankles","legs","hamstrings"],"bw","reps",8,0,2],["Band pull-apart","warmup","mob",["bands"],["shoulders","thoracic","back","upper"],"bw","reps",15,0,1],["Kettlebell halo","warmup","mob",["kb"],["shoulders","thoracic","core"],"weight","weight",8,18,1],["Dead hang","warmup","mob",["pullup"],["shoulders","thoracic","back","upper"],"time","time",25,0,1],["Scapular pull","warmup","mob",["pullup"],["shoulders","back","upper"],"bw","reps",10,0,1],["Child's pose","cooldown","mob",["bw"],["lower_back","shoulders","hips","thoracic"],"time","time",40,0,1],["Couch stretch","cooldown","mob",["bw"],["hips","legs"],"time","time",35,0,1],["Pigeon stretch","cooldown","mob",["bw"],["hips","glutes"],"time","time",40,0,1],["Figure-4 glute stretch","cooldown","mob",["bw"],["glutes","hips","lower_back"],"time","time",35,0,1],["Seated hamstring stretch","cooldown","mob",["bw"],["hamstrings","lower_back"],"time","time",35,0,1],["Kneeling hip flexor stretch","cooldown","mob",["bw"],["hips","lower_back"],"time","time",35,0,1],["Doorway chest stretch","cooldown","mob",["bw"],["shoulders","thoracic","upper"],"time","time",35,0,1],["Supine spinal twist","cooldown","mob",["bw"],["lower_back","thoracic","hips"],"time","time",35,0,1],["Calf stretch","cooldown","mob",["bw"],["ankles","legs"],"time","time",35,0,1],["Standing quad stretch","cooldown","mob",["bw"],["legs","hips"],"time","time",30,0,1],["Downward dog","cooldown","mob",["bw"],["hamstrings","ankles","shoulders","thoracic"],"time","time",35,0,1],["Cobra stretch","cooldown","mob",["bw"],["lower_back","core","thoracic"],"time","time",30,0,1],["Frog stretch","cooldown","mob",["bw"],["hips","glutes"],"time","time",35,0,1],["Box breathing","cooldown","mob",["bw"],["core","lower_back"],"time","time",45,0,1],["Barbell squat","strength","squat",["bb"],["legs","glutes","core"],"weight","weight",8,95,2],["Front squat","strength","squat",["bb"],["legs","core","thoracic"],"weight","weight",8,75,3],["Goblet squat","strength","squat",["db"],["legs","glutes","core"],"weight","weight",10,30,1],["Dumbbell Bulgarian split squat","strength","squat",["db","bench"],["legs","glutes","hips"],"weight","weight",10,20,2],["Dumbbell walking lunge","strength","squat",["db"],["legs","glutes","hips"],"weight","weight",10,20,1],["Dumbbell step-up","strength","squat",["db","bench"],["legs","glutes","hips"],"weight","weight",10,20,1],["Goblet reverse lunge","strength","squat",["kb"],["legs","glutes","hips"],"weight","weight",10,25,1],["Banded squat","strength","squat",["bands"],["legs","glutes"],"bw","reps",15,0,1],["Bodyweight squat","strength","squat",["bw"],["legs","glutes"],"bw","reps",15,0,1],["Reverse lunge","strength","squat",["bw"],["legs","glutes","hips"],"bw","reps",12,0,1],["Bulgarian split squat","strength","squat",["bw"],["legs","glutes","hips"],"bw","reps",10,0,2],["Step up","strength","squat",["bw"],["legs","glutes"],"bw","reps",12,0,1],["Wall sit","strength","squat",["bw"],["legs"],"time","time",40,0,1],["Calf raise","strength","iso",["bw"],["legs","ankles"],"bw","reps",18,0,1],["Deadlift","strength","hinge",["bb"],["legs","glutes","back","lower_back","hamstrings"],"weight","weight",6,135,2],["Romanian deadlift","strength","hinge",["bb"],["hamstrings","glutes","lower_back"],"weight","weight",8,95,2],["Sumo deadlift","strength","hinge",["bb"],["legs","glutes","hips","back"],"weight","weight",6,135,2],["Hip thrust","strength","hinge",["bb","bench"],["glutes","hips","hamstrings"],"weight","weight",10,95,2],["Good morning","strength","hinge",["bb"],["hamstrings","lower_back","glutes"],"weight","weight",10,65,3],["Dumbbell Romanian deadlift","strength","hinge",["db"],["hamstrings","glutes","lower_back"],"weight","weight",10,30,1],["Kettlebell deadlift","strength","hinge",["kb"],["hamstrings","glutes","lower_back","legs"],"weight","weight",10,35,1],["Banded good morning","strength","hinge",["bands"],["hamstrings","glutes","lower_back"],"bw","reps",15,0,1],["Glute bridge","strength","hinge",["bw"],["glutes","hips","lower_back"],"bw","reps",15,0,1],["Single leg glute bridge","strength","hinge",["bw"],["glutes","hips","hamstrings"],"bw","reps",10,0,2],["Back extension","strength","hinge",["bw"],["lower_back","glutes","back"],"bw","reps",12,0,1],["Superman","strength","hinge",["bw"],["lower_back","back","glutes"],"bw","reps",12,0,1],["Bench press","strength","push_h",["bb","bench"],["upper","shoulders"],"weight","weight",8,95,2],["Incline bench","strength","push_h",["bb","bench"],["upper","shoulders"],"weight","weight",8,85,2],["Overhead press","strength","push_v",["bb"],["shoulders","upper","core"],"weight","weight",8,65,2],["Dumbbell bench press","strength","push_h",["db","bench"],["upper","shoulders"],"weight","weight",10,30,1],["Incline dumbbell press","strength","push_h",["db","bench"],["upper","shoulders"],"weight","weight",10,25,1],["Dumbbell shoulder press","strength","push_v",["db"],["shoulders","upper"],"weight","weight",10,20,1],["Kettlebell press","strength","push_v",["kb"],["shoulders","upper","core"],"weight","weight",8,25,2],["Cable crossover","strength","push_h",["cable"],["upper"],"weight","weight",12,25,1],["Banded chest press","strength","push_h",["bands"],["upper","shoulders"],"bw","reps",15,0,1],["Pushup","strength","push_h",["bw"],["upper","core","shoulders"],"bw","reps",12,0,1],["Incline pushup","strength","push_h",["bw"],["upper","shoulders"],"bw","reps",12,0,1],["Diamond pushup","strength","push_h",["bw"],["upper"],"bw","reps",10,0,2],["Pike pushup","strength","push_v",["bw"],["shoulders","upper"],"bw","reps",8,0,2],["Dip","strength","push_h",["bw"],["upper","shoulders"],"bw","reps",8,0,3],["Lateral raise","strength","iso",["db"],["shoulders","upper"],"weight","weight",12,12.5,1],["Triceps pushdown","strength","iso",["cable"],["upper"],"weight","weight",12,35,1],["Barbell row","strength","pull_h",["bb"],["back","upper","lower_back"],"weight","weight",8,95,2],["Dumbbell row","strength","pull_h",["db"],["back","upper"],"weight","weight",10,30,1],["Kettlebell row","strength","pull_h",["kb"],["back","upper"],"weight","weight",10,30,1],["Lat pulldown","strength","pull_v",["cable"],["back","upper"],"weight","weight",10,80,1],["Cable row","strength","pull_h",["cable"],["back","upper"],"weight","weight",10,80,1],["Face pull","strength","pull_h",["cable"],["shoulders","back","upper"],"weight","weight",15,30,1],["Pullup","strength","pull_v",["pullup"],["back","upper"],"bw","reps",6,0,2],["Chinup","strength","pull_v",["pullup"],["back","upper"],"bw","reps",6,0,2],["Inverted row","strength","pull_h",["bw"],["back","upper","core"],"bw","reps",10,0,1],["Banded row","strength","pull_h",["bands"],["back","upper"],"bw","reps",15,0,1],["Banded face pull","strength","pull_h",["bands"],["shoulders","back","upper"],"bw","reps",15,0,1],["Rear delt fly","strength","iso",["db"],["shoulders","back","upper"],"weight","weight",12,12.5,1],["Dumbbell curl","strength","iso",["db"],["upper"],"weight","weight",12,20,1],["Hammer curl","strength","iso",["db"],["upper"],"weight","weight",12,20,1],["Cable curl","strength","iso",["cable"],["upper"],"weight","weight",12,30,1],["Kettlebell swing","functional","hinge",["kb"],["glutes","hamstrings","hips","core","lower_back"],"weight","weight",15,35,1],["Turkish get-up","functional","carry",["kb"],["shoulders","core","hips","upper"],"weight","weight",4,18,3],["Kettlebell clean and press","functional","push_v",["kb"],["shoulders","legs","core","upper"],"weight","weight",8,25,2],["Thruster","functional","squat",["db"],["legs","shoulders","core","upper"],"weight","weight",10,20,2],["Renegade row","functional","pull_h",["db"],["core","back","upper"],"weight","weight",8,20,2],["Farmer carry","functional","carry",["db"],["core","upper","back","legs"],"time","time",40,0,1],["Suitcase carry","functional","carry",["db"],["core","lower_back","hips"],"time","time",30,0,1],["Pallof press","functional","core",["bands"],["core","lower_back"],"bw","reps",12,0,1],["Cable woodchop","functional","core",["cable"],["core","thoracic"],"weight","weight",12,25,1],["Bear crawl","functional","carry",["bw"],["core","shoulders","legs"],"time","time",30,0,1],["Dead bug","functional","core",["bw"],["core","lower_back"],"bw","reps",12,0,1],["Bird dog","functional","core",["bw"],["core","lower_back","glutes"],"bw","reps",12,0,1],["Plank","functional","core",["bw"],["core","lower_back","shoulders"],"time","time",45,0,1],["Side plank","functional","core",["bw"],["core","hips"],"time","time",30,0,1],["Copenhagen plank","functional","core",["bw"],["hips","core","legs"],"time","time",25,0,3],["Plank shoulder taps","functional","core",["bw"],["core","shoulders"],"bw","reps",16,0,1],["Hollow hold","functional","core",["bw"],["core"],"time","time",30,0,2],["Hanging knee raise","functional","core",["pullup"],["core","hips"],"bw","reps",10,0,2],["Leg raise","functional","core",["bw"],["core","hips"],"bw","reps",12,0,1],["Bicycle crunch","functional","core",["bw"],["core"],"bw","reps",20,0,1],["Run","cardio","cardio",["treadmill"],["legs","ankles"],"time","time",90,0,1],["Incline walk","cardio","cardio",["treadmill"],["legs","glutes","ankles"],"time","time",120,0,1],["Rowing machine","cardio","cardio",["rower"],["back","legs","core"],"time","time",90,0,1],["Assault bike","cardio","cardio",["bike"],["legs","upper"],"time","time",60,0,2],["Stationary bike","cardio","cardio",["bike"],["legs"],"time","time",120,0,1],["Jump rope","cardio","cardio",["jumprope"],["ankles","legs","shoulders"],"time","time",60,0,1],["Burpee","cardio","cardio",["bw"],["legs","upper","core"],"bw","reps",10,0,2],["Mountain climber","cardio","cardio",["bw"],["core","shoulders","hips"],"time","time",40,0,1],["Jumping jacks","cardio","cardio",["bw"],["shoulders","ankles","legs"],"time","time",45,0,1],["High knees","cardio","cardio",["bw"],["hips","legs","ankles"],"time","time",40,0,1],["Jump squat","cardio","cardio",["bw"],["legs","glutes"],"bw","reps",12,0,2],["Skater hops","cardio","cardio",["bw"],["hips","glutes","legs","ankles"],"bw","reps",16,0,1],["Shadowboxing","cardio","cardio",["bw"],["shoulders","upper","core"],"time","time",60,0,1]];
+
+
+  /* 2. Expand EX219, EX219_BY, MET219 and FORM cleanly */
+  try {
+    PB118_NEW_EX.forEach(e => {
+      const k = e[0].toLowerCase();
+      if (!EX219_BY[k]) {
+        EX219.push(e);
+        EX219_BY[k] = e;
+        if (typeof RULES225 === "object" && typeof rule225 === "function" && !RULES225[k]) RULES225[k] = rule225(e);
+        if (typeof MUSC217 === "object" && PB118_NEW_MUSC[k] && !MUSC217[k]) MUSC217[k] = PB118_NEW_MUSC[k];
+      }
+      if (typeof MET219 === "object" && !MET219[k]) {
+        MET219[k] = e[1].indexOf("MO") >= 0 ? "stretch" : (e[1].indexOf("CA") >= 0 ? "calvig" : (e[2] ? "weights" : "cal"));
+      }
+    });
+    Object.keys(PB118_NEW_FORMS).forEach(k => { if (!FORM[k]) FORM[k] = PB118_NEW_FORMS[k]; });
+  } catch (e) {}
+
+  /* 3. Verified YouTube form video helpers */
+  const PB118_VID_LC = {};
+  Object.keys(PB118_VIDEOS).forEach(k => { PB118_VID_LC[k.toLowerCase()] = PB118_VIDEOS[k]; });
+  function pb118VideoId(name) {
+    if (!name) return "";
+    const raw = String(name).trim();
+    if (PB118_VIDEOS[raw]) return PB118_VIDEOS[raw];
+    const lc = raw.toLowerCase();
+    if (PB118_VID_LC[lc]) return PB118_VID_LC[lc];
+    try {
+      const al = typeof liftAlias207 === "function" ? liftAlias207(raw) : "";
+      if (al && PB118_VIDEOS[al]) return PB118_VIDEOS[al];
+      if (al && PB118_VID_LC[al.toLowerCase()]) return PB118_VID_LC[al.toLowerCase()];
+    } catch (e) {}
+    return "";
+  }
+  function pb118VideoUrl(name) {
+    const id = pb118VideoId(name);
+    return id ? ("https://www.youtube.com/watch?v=" + id) : "";
+  }
+  function pb118VideoHtml(name) {
+    const url = pb118VideoUrl(name);
+    if (!url) return "";
+    return '<div class="pb118vidrow"><a class="btn ghost pb118vid" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">&#9654; Watch form video (YouTube)</a></div>';
+  }
+
+  /* 4. Inject scoped CSS using HTFU's theme tokens */
+  function pb118EnsureCss() {
+    if (document.getElementById("pb118css")) return;
+    const st = document.createElement("style");
+    st.id = "pb118css";
+    st.textContent =
+      ".pb118chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}" +
+      ".pb118chip{padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;line-height:1.2}" +
+      ".pb118chip.on{background:var(--accent);color:var(--onaccent,#fff);border-color:var(--accent)}" +
+      ".pb118chip.pri{box-shadow:0 0 0 2px var(--ink)}" +
+      ".pb118blk{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}" +
+      ".pb118blkh{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accentText,var(--accent));margin-bottom:4px}" +
+      ".pb118exrow{display:flex;align-items:center;gap:8px;margin-top:6px}" +
+      ".pb118exrow .pb118exmain{flex:1;min-width:0}" +
+      ".pb118swapbtn{padding:5px 9px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}" +
+      ".pb118vidrow{margin-top:8px}" +
+      ".pb118vid{display:inline-block;text-decoration:none;font-size:13px;padding:7px 12px;width:auto}" +
+      ".pb118badge{display:inline-block;padding:3px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin:2px 4px 2px 0;color:var(--sub)}" +
+      ".pb118tog{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}" +
+      ".pb118smallbtn{padding:6px 10px;font-size:13px}";
+    document.head.appendChild(st);
+  }
+  try { pb118EnsureCss(); } catch (e) {}
+
+  /* 5. Plan Builder constants */
+  const PB118_GOALS = [
+    ["general", "General fitness"],
+    ["strength", "Strength"],
+    ["muscle", "Muscle"],
+    ["fatloss", "Fat loss"],
+    ["endurance", "Endurance"],
+    ["mobility", "Mobility & flexibility"],
+    ["athletic", "Athletic / functional"]
+  ];
+  const PB118_DURATIONS = [15, 20, 30, 45, 60, 75, 90];
+  const PB118_EQUIP = [
+    ["bw", "Bodyweight only"],
+    ["db", "Dumbbells"],
+    ["kb", "Kettlebell"],
+    ["bb", "Barbell + rack"],
+    ["bench", "Bench"],
+    ["pullup", "Pull-up bar"],
+    ["bands", "Resistance bands"],
+    ["cable", "Cable machine"],
+    ["treadmill", "Treadmill"],
+    ["rower", "Rowing machine"],
+    ["bike", "Bike / Assault bike"],
+    ["jumprope", "Jump rope"]
+  ];
+  const PB118_STR_REGIONS = [
+    ["upper", "Upper body"],
+    ["legs", "Legs"],
+    ["glutes", "Glutes"],
+    ["core", "Core"],
+    ["shoulders", "Shoulders"],
+    ["back", "Back"],
+    ["lower_back", "Lower back"],
+    ["hips", "Hips"]
+  ];
+  const PB118_MOB_REGIONS = [
+    ["hips", "Hips"],
+    ["hamstrings", "Hamstrings"],
+    ["shoulders", "Shoulders"],
+    ["thoracic", "Thoracic spine"],
+    ["ankles", "Ankles"],
+    ["lower_back", "Lower back"],
+    ["glutes", "Glutes"],
+    ["core", "Core / trunk"]
+  ];
+  const PB118_LEVELS = [
+    ["beginner", "Beginner"],
+    ["intermediate", "Intermediate"],
+    ["advanced", "Advanced"]
+  ];
+
+  const POOL = PB118_POOL.map(r => ({
+    name: r[0], role: r[1], pat: r[2], eq: r[3], regions: r[4],
+    kind: r[5], metric: r[6], baseReps: r[7], baseW: r[8], lvl: r[9]
+  }));
+  const POOL_BY = {};
+  POOL.forEach(p => { POOL_BY[p.name] = p; });
+
+  /* Deterministic PRNG (Mulberry32) */
+  function mulberry32(a) {
+    a = (a >>> 0) || 1180;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+
+  function pb118DefaultCfg() {
+    return {
+      name: "",
+      goals: ["general", "strength"],
+      primaryGoal: "general",
+      duration: 45,
+      equipment: ["bw", "db"],
+      daysPerWeek: 4,
+      flexible: true,
+      strengthFocus: ["core", "glutes"],
+      mobilityFocus: ["hips", "thoracic"],
+      level: "intermediate",
+      seed: 1
+    };
+  }
+
+  function pb118NormCfg(raw) {
+    const d = pb118DefaultCfg();
+    const c = Object.assign({}, d, raw || {});
+    c.goals = Array.isArray(c.goals) && c.goals.length ? c.goals.filter(g => PB118_GOALS.some(x => x[0] === g)) : ["general"];
+    if (!c.goals.length) c.goals = ["general"];
+    if (!c.primaryGoal || c.goals.indexOf(c.primaryGoal) < 0) c.primaryGoal = c.goals[0];
+    c.duration = Math.max(15, Math.min(90, Number(c.duration) || 45));
+    const eq = Array.isArray(c.equipment) ? c.equipment.filter(e => PB118_EQUIP.some(x => x[0] === e)) : ["bw"];
+    if (eq.indexOf("bw") < 0) eq.unshift("bw");
+    c.equipment = eq;
+    c.daysPerWeek = Math.max(1, Math.min(7, Math.round(Number(c.daysPerWeek) || 4)));
+    c.flexible = !!c.flexible;
+    c.strengthFocus = Array.isArray(c.strengthFocus) ? c.strengthFocus.filter(r => PB118_STR_REGIONS.some(x => x[0] === r)) : [];
+    c.mobilityFocus = Array.isArray(c.mobilityFocus) ? c.mobilityFocus.filter(r => PB118_MOB_REGIONS.some(x => x[0] === r)) : [];
+    c.level = ["beginner", "intermediate", "advanced"].indexOf(c.level) >= 0 ? c.level : "intermediate";
+    c.seed = Math.max(1, Math.round(Number(c.seed) || 1));
+    c.name = String(c.name || "").trim();
+    return c;
+  }
+
+  /* Estimate session duration in minutes from exercises + circuit groups */
+  function pb118EstMin(day) {
+    if (!day || !Array.isArray(day.exercises)) return 0;
+    const g = day.g118 || {};
+    let sec = 0;
+    const seenG = {};
+    day.exercises.forEach(ex => {
+      const sets = Math.max(1, Number(ex.sets) || 1);
+      const reps = Math.max(1, Number(ex.reps) || 10);
+      const perSet = (ex.metric === "time" || ex.kind === "time") ? (reps + 10) : (reps * 3 + 12);
+      sec += sets * perSet;
+      const gk = ex.g118;
+      if (gk && g[gk]) {
+        if (!seenG[gk]) seenG[gk] = { rounds: sets, rest: Number(g[gk].rest) || 45 };
+        else if (sets > seenG[gk].rounds) seenG[gk].rounds = sets;
+      } else {
+        sec += Math.max(0, sets - 1) * 45;
+      }
+    });
+    Object.keys(seenG).forEach(gk => {
+      sec += Math.max(0, seenG[gk].rounds - 1) * seenG[gk].rest;
+      sec += 30; // block transition
+    });
+    return Math.max(5, Math.round(sec / 60));
+  }
+
+  function pb118Eligible(item, eqSet, lvlNum) {
+    if (item.lvl > lvlNum + 1) return false;
+    return item.eq.every(e => eqSet.has(e));
+  }
+
+  function pb118DayTemplates(n) {
+    if (n === 1) return [
+      { title: "Full Body Circuit", pats: ["squat", "push_h", "pull_h", "hinge", "core", "push_v"] }
+    ];
+    if (n === 2) return [
+      { title: "Full Body A (Squat & Push)", pats: ["squat", "push_h", "pull_h", "core", "hinge", "carry"] },
+      { title: "Full Body B (Hinge & Pull)", pats: ["hinge", "push_v", "pull_v", "squat", "core", "carry"] }
+    ];
+    if (n === 3) return [
+      { title: "Full Body A (Strength)", pats: ["squat", "push_h", "pull_h", "core", "hinge", "iso"] },
+      { title: "Full Body B (Posterior & Overhead)", pats: ["hinge", "push_v", "pull_v", "core", "squat", "carry"] },
+      { title: "Athletic & Functional Circuit", pats: ["squat", "push_h", "pull_h", "carry", "hinge", "core"] }
+    ];
+    if (n === 4) return [
+      { title: "Upper Push & Pull Circuit", pats: ["push_h", "pull_h", "push_v", "pull_v", "core", "iso"] },
+      { title: "Lower Squat & Hinge Circuit", pats: ["squat", "hinge", "squat", "core", "hinge", "iso"] },
+      { title: "Functional & Athletic Circuit", pats: ["squat", "push_v", "pull_h", "carry", "hinge", "core"] },
+      { title: "Full Body & Mobility Circuit", pats: ["hinge", "push_h", "pull_v", "squat", "core", "carry"] }
+    ];
+    if (n === 5) return [
+      { title: "Push & Core Circuit", pats: ["push_h", "push_v", "squat", "core", "iso", "carry"] },
+      { title: "Pull & Hinge Circuit", pats: ["hinge", "pull_h", "pull_v", "core", "hinge", "iso"] },
+      { title: "Legs & Glutes Circuit", pats: ["squat", "hinge", "squat", "core", "iso", "carry"] },
+      { title: "Athletic & Functional Circuit", pats: ["squat", "push_h", "pull_h", "carry", "core", "push_v"] },
+      { title: "Full Body Conditioning", pats: ["hinge", "push_v", "pull_v", "squat", "core", "carry"] }
+    ];
+    if (n === 6) return [
+      { title: "Push Circuit", pats: ["push_h", "push_v", "core", "iso", "push_h", "carry"] },
+      { title: "Pull Circuit", pats: ["pull_h", "pull_v", "hinge", "core", "iso", "carry"] },
+      { title: "Legs & Glutes Circuit", pats: ["squat", "hinge", "squat", "core", "hinge", "iso"] },
+      { title: "Athletic & Functional Circuit", pats: ["squat", "push_v", "pull_h", "carry", "hinge", "core"] },
+      { title: "Upper Balanced Circuit", pats: ["push_h", "pull_h", "push_v", "pull_v", "core", "iso"] },
+      { title: "Lower & Conditioning Circuit", pats: ["hinge", "squat", "carry", "core", "hinge", "iso"] }
+    ];
+    return [
+      { title: "Push Circuit", pats: ["push_h", "push_v", "core", "iso", "push_h", "carry"] },
+      { title: "Pull Circuit", pats: ["pull_h", "pull_v", "hinge", "core", "iso", "carry"] },
+      { title: "Legs & Glutes Circuit", pats: ["squat", "hinge", "squat", "core", "hinge", "iso"] },
+      { title: "Athletic & Functional Circuit", pats: ["squat", "push_v", "pull_h", "carry", "hinge", "core"] },
+      { title: "Upper Balanced Circuit", pats: ["push_h", "pull_h", "push_v", "pull_v", "core", "iso"] },
+      { title: "Lower & Conditioning Circuit", pats: ["hinge", "squat", "carry", "core", "hinge", "iso"] },
+      { title: "Active Recovery & Mobility Flow", pats: [], recovery: true }
+    ];
+  }
+
+  function pb118Pick(candidates, usedSet, focusArr, preferWeighted, rng) {
+    const avail = candidates.filter(x => !usedSet.has(x.name));
+    if (!avail.length) return null;
+    const focusSet = new Set(focusArr || []);
+    let bestScore = -1e9, best = [];
+    avail.forEach(item => {
+      let sc = 10;
+      const matches = item.regions.filter(r => focusSet.has(r)).length;
+      sc += matches * 30;
+      if (preferWeighted && (item.eq.some(e => e !== "bw"))) sc += 14;
+      sc += rng() * 8;
+      if (sc > bestScore + 1e-6) { bestScore = sc; best = [item]; }
+      else if (Math.abs(sc - bestScore) <= 1e-6) best.push(item);
+    });
+    const pick = best[Math.floor(rng() * best.length)];
+    usedSet.add(pick.name);
+    return pick;
+  }
+
+  function pb118MakeEx(item, sets, cfg, gKey, goal) {
+    const lvlMult = cfg.level === "beginner" ? 0.75 : (cfg.level === "advanced" ? 1.25 : 1.0);
+    let reps = item.baseReps;
+    let w = item.baseW ? Math.max(5, Math.round((item.baseW * lvlMult) / 2.5) * 2.5) : 0;
+    if (item.role === "strength" || item.role === "functional") {
+      if (item.metric !== "time") {
+        if (goal === "strength") { reps = Math.max(5, Math.round(reps * 0.75)); if (w) w = Math.round((w * 1.1) / 2.5) * 2.5; }
+        else if (goal === "muscle") { reps = Math.max(8, Math.round(reps * 1.05)); }
+        else if (goal === "fatloss" || goal === "endurance") { reps = Math.max(10, Math.round(reps * 1.25)); if (w) w = Math.max(5, Math.round((w * 0.85) / 2.5) * 2.5); }
+      } else {
+        if (goal === "endurance" || goal === "fatloss") reps = Math.min(60, Math.round(reps * 1.2));
+      }
+    }
+    return {
+      name: item.name,
+      kind: item.kind,
+      metric: item.metric,
+      sets: Math.max(1, sets),
+      reps: Math.max(1, reps),
+      weight: item.kind === "weight" ? w : 0,
+      g118: gKey,
+      pbRole: item.role,
+      pbPat: item.pat,
+      pbEq: item.eq.slice(),
+      pbRegions: item.regions.slice()
+    };
+  }
+
+  function pb118Generate(rawCfg, existingId) {
+    const cfg = pb118NormCfg(rawCfg);
+    const eqSet = new Set(cfg.equipment);
+    const hasWeights = cfg.equipment.some(e => ["db", "kb", "bb", "cable", "bands"].indexOf(e) >= 0);
+    const hasCardioEq = cfg.equipment.some(e => ["treadmill", "rower", "bike", "jumprope"].indexOf(e) >= 0);
+    const lvlNum = cfg.level === "beginner" ? 1 : (cfg.level === "advanced" ? 3 : 2);
+    const rng = mulberry32(hashStr(JSON.stringify([cfg.goals, cfg.primaryGoal, cfg.duration, cfg.equipment, cfg.daysPerWeek, cfg.strengthFocus, cfg.mobilityFocus, cfg.level, cfg.seed])));
+
+    const eligible = POOL.filter(p => pb118Eligible(p, eqSet, lvlNum));
+    const warmPool = eligible.filter(p => p.role === "warmup");
+    const coolPool = eligible.filter(p => p.role === "cooldown");
+    const strPool = eligible.filter(p => p.role === "strength" || p.role === "functional");
+    const funcPool = eligible.filter(p => p.role === "functional");
+    const cardioPool = eligible.filter(p => p.role === "cardio");
+
+    const goal = cfg.primaryGoal;
+    const hasGoal = g => cfg.goals.indexOf(g) >= 0;
+    const D = cfg.duration;
+
+    // Rest between rounds by primary goal
+    const mainRest = goal === "strength" ? 75 : (goal === "muscle" ? 60 : (goal === "fatloss" || goal === "endurance" ? 35 : 50));
+    const condRest = goal === "endurance" ? 30 : 40;
+
+    // Structure sizing by target duration D (15..90 min)
+    let warmCount = D <= 20 ? 2 : (D <= 45 ? 3 : 4);
+    let warmRounds = (hasGoal("mobility") && D >= 30) ? 2 : 1;
+    let coolCount = D <= 20 ? 2 : (D <= 60 ? 3 : 4);
+    let coolRounds = (goal === "mobility" && D >= 45) ? 2 : 1;
+    let mainCircuits = D <= 25 ? 1 : (D <= 65 ? 2 : 3);
+    let exPerCircuit = D <= 20 ? 3 : (D >= 60 ? 4 : 3);
+    let mainRounds = D <= 15 ? 2 : (D <= 35 ? 3 : (D <= 65 ? 3 : 4));
+    if (cfg.level === "beginner" && mainRounds > 3) mainRounds = 3;
+    if (cfg.level === "advanced" && D >= 45 && mainRounds < 4) mainRounds = 4;
+    let condCount = D <= 15 ? 1 : (D <= 45 ? 2 : 3);
+    let condRounds = (goal === "fatloss" || goal === "endurance") ? (D >= 45 ? 4 : 3) : (D <= 20 ? 2 : 3);
+    if (goal === "mobility") { warmCount = Math.min(5, warmCount + 1); coolCount = Math.min(5, coolCount + 1); condCount = 1; condRounds = 2; }
+
+    const templates = pb118DayTemplates(cfg.daysPerWeek);
+    const days = templates.map((tpl, di) => {
+      const used = new Set();
+      const exs = [];
+      const g118 = {};
+
+      if (tpl.recovery) {
+        g118.w = { mode: "circuit", label: "Mobility Flow A", rest: 15 };
+        for (let i = 0; i < Math.min(5, warmCount + 2); i++) {
+          const p = pb118Pick(warmPool, used, cfg.mobilityFocus, false, rng);
+          if (p) exs.push(pb118MakeEx(p, 2, cfg, "w", "mobility"));
+        }
+        g118.cool = { mode: "circuit", label: "Deep Stretch & Recovery", rest: 15 };
+        for (let i = 0; i < Math.min(5, coolCount + 2); i++) {
+          const p = pb118Pick(coolPool, used, cfg.mobilityFocus, false, rng);
+          if (p) exs.push(pb118MakeEx(p, 2, cfg, "cool", "mobility"));
+        }
+        const dayObj = { name: "Day " + (di + 1) + " · " + tpl.title, focus: "Mobility & active recovery", exercises: exs, g118 };
+        dayObj.estMin = pb118EstMin(dayObj);
+        return dayObj;
+      }
+
+      // 1. Warm-up Mobility Circuit
+      g118.w = { mode: "circuit", label: "Warm-up Mobility", rest: 15 };
+      for (let i = 0; i < warmCount; i++) {
+        const p = pb118Pick(warmPool, used, cfg.mobilityFocus, false, rng);
+        if (p) exs.push(pb118MakeEx(p, warmRounds, cfg, "w", goal));
+      }
+
+      // 2. Main Strength & Functional Circuits
+      const pats = tpl.pats.slice();
+      for (let ci = 0; ci < mainCircuits; ci++) {
+        const gk = "c" + (ci + 1);
+        const isFuncBlock = ci === 1 || goal === "athletic";
+        g118[gk] = {
+          mode: "circuit",
+          label: ci === 0 ? "Strength Circuit A" : (ci === 1 ? "Functional & Strength Circuit B" : "Strength & Accessory Circuit C"),
+          rest: mainRest
+        };
+        for (let si = 0; si < exPerCircuit; si++) {
+          const wantPat = pats[(ci * exPerCircuit + si) % pats.length];
+          let cand = (isFuncBlock && si === exPerCircuit - 1 ? funcPool : strPool).filter(p => p.pat === wantPat);
+          if (!cand.filter(x => !used.has(x.name)).length) cand = strPool.filter(p => p.pat === wantPat);
+          if (!cand.filter(x => !used.has(x.name)).length) cand = strPool;
+          const p = pb118Pick(cand, used, cfg.strengthFocus, hasWeights, rng);
+          if (p) exs.push(pb118MakeEx(p, mainRounds, cfg, gk, goal));
+        }
+      }
+
+      // 3. Cardio / Conditioning Circuit
+      g118.cond = { mode: "circuit", label: "Cardio & Conditioning", rest: condRest };
+      for (let i = 0; i < condCount; i++) {
+        const p = pb118Pick(cardioPool, used, cfg.strengthFocus, hasCardioEq, rng);
+        if (p) exs.push(pb118MakeEx(p, condRounds, cfg, "cond", goal));
+      }
+
+      // 4. Cooldown Mobility Circuit
+      g118.cool = { mode: "circuit", label: "Cooldown Mobility", rest: 10 };
+      for (let i = 0; i < coolCount; i++) {
+        const p = pb118Pick(coolPool, used, cfg.mobilityFocus, false, rng);
+        if (p) exs.push(pb118MakeEx(p, coolRounds, cfg, "cool", goal));
+      }
+
+      const dayObj = { name: "Day " + (di + 1) + " · " + tpl.title, focus: tpl.title, exercises: exs, g118 };
+
+      // Fine-tune rounds to closely fit target duration D
+      let est = pb118EstMin(dayObj);
+      let guard = 0;
+      while (est > D * 1.12 && guard++ < 8) {
+        let trimmed = false;
+        ["cond", "c3", "c2", "c1", "w", "cool"].forEach(gk => {
+          if (trimmed) return;
+          const list = dayObj.exercises.filter(x => x.g118 === gk);
+          if (list.length && list[0].sets > (gk === "w" || gk === "cool" ? 1 : 2)) {
+            list.forEach(x => { x.sets = Math.max(1, x.sets - 1); });
+            trimmed = true;
+          }
+        });
+        if (!trimmed) {
+          // trim timed cardio duration slightly
+          dayObj.exercises.forEach(x => { if (x.g118 === "cond" && x.metric === "time" && x.reps > 30) x.reps = Math.max(30, x.reps - 15); });
+          break;
+        }
+        est = pb118EstMin(dayObj);
+      }
+      guard = 0;
+      while (est < D * 0.85 && guard++ < 8) {
+        let added = false;
+        ["c1", "c2", "cond", "c3"].forEach(gk => {
+          if (added) return;
+          const list = dayObj.exercises.filter(x => x.g118 === gk);
+          if (list.length && list[0].sets < 5) {
+            list.forEach(x => { x.sets += 1; });
+            added = true;
+          }
+        });
+        if (!added) break;
+        est = pb118EstMin(dayObj);
+      }
+      dayObj.estMin = pb118EstMin(dayObj);
+      return dayObj;
+    });
+
+    const goalName = (PB118_GOALS.find(g => g[0] === cfg.primaryGoal) || ["", "Custom"])[1];
+    const planName = cfg.name || (goalName + " Circuit Plan");
+    return {
+      id: existingId || ("pb118_" + Date.now().toString(36)),
+      name: planName,
+      days,
+      next: 0,
+      rep: 0,
+      started: true,
+      pb118: Object.assign({}, cfg, { week: 1, doneInWeek: 0, deload: false, shortMode: false })
+    };
+  }
+
+  /* Short-on-time version of a day (~55% duration, min ~10-15 min) */
+  function pb118ShortDay(day, cfg) {
+    const copy = JSON.parse(JSON.stringify(day));
+    const keep = [];
+    const byG = {};
+    copy.exercises.forEach(ex => {
+      const gk = ex.g118 || "c1";
+      byG[gk] = byG[gk] || [];
+      byG[gk].push(ex);
+    });
+    const order = ["w", "c1", "c2", "cond", "cool"];
+    order.forEach(gk => {
+      let arr = byG[gk];
+      if (!arr || !arr.length) return;
+      if (gk === "w" || gk === "cool") arr = arr.slice(0, 2).map(x => Object.assign({}, x, { sets: 1 }));
+      else if (gk === "c3") return; // skip 3rd circuit when short on time
+      else if (gk === "cond") arr = arr.slice(0, 1).map(x => Object.assign({}, x, { sets: Math.max(1, Math.min(2, x.sets - 1)) }));
+      else arr = arr.map(x => Object.assign({}, x, { sets: Math.max(2, x.sets - 1) }));
+      arr.forEach(x => keep.push(x));
+    });
+    copy.exercises = keep;
+    copy.name = day.name + " (Short)";
+    copy.estMin = pb118EstMin(copy);
+    return copy;
+  }
+
+  /* Find equipment-compatible equivalent exercises for Swap */
+  function pb118Alternatives(exName, cfg, excludeNames) {
+    const c = pb118NormCfg(cfg);
+    const eqSet = new Set(c.equipment);
+    const lvlNum = c.level === "beginner" ? 1 : (c.level === "advanced" ? 3 : 2);
+    const cur = POOL_BY[exName];
+    const exSet = new Set(excludeNames || []);
+    exSet.add(exName);
+    const pool = POOL.filter(p => !exSet.has(p.name) && pb118Eligible(p, eqSet, lvlNum));
+    if (!cur) return pool.slice(0, 10);
+    // Prefer exact role + pat, then same role + overlapping region, then same role
+    const scored = pool.filter(p => p.role === cur.role || (cur.role === "strength" && p.role === "functional") || (cur.role === "functional" && p.role === "strength")).map(p => {
+      let sc = 0;
+      if (p.role === cur.role) sc += 20;
+      if (p.pat === cur.pat) sc += 30;
+      sc += p.regions.filter(r => cur.regions.indexOf(r) >= 0).length * 10;
+      return { p, sc };
+    }).sort((a, b) => b.sc - a.sc);
+    return scored.slice(0, 10).map(x => x.p);
+  }
+
+  /* Weekly progression (and automatic deload every 4th week) */
+  function pb118ProgressWeek(plan) {
+    if (!plan || !plan.pb118 || !Array.isArray(plan.days)) return;
+    const pb = plan.pb118;
+    pb.week = (Number(pb.week) || 1) + 1;
+    const enteringDeload = pb.week % 4 === 0;
+    const leavingDeload = !!pb.deload && !enteringDeload;
+    pb.deload = enteringDeload;
+    const lowerPats = { squat: 1, hinge: 1 };
+    plan.days.forEach(day => {
+      (day.exercises || []).forEach(ex => {
+        if (ex.g118 === "w" || ex.g118 === "cool") return;
+        if (enteringDeload) {
+          ex._normSets118 = ex.sets;
+          if (ex.sets > 2) ex.sets -= 1;
+        } else {
+          if (leavingDeload && ex._normSets118) { ex.sets = ex._normSets118; delete ex._normSets118; }
+          if (ex.kind === "weight" && Number(ex.weight) > 0) {
+            const inc = lowerPats[ex.pbPat] ? 5 : 2.5;
+            ex.weight = Math.round((Number(ex.weight) + inc) * 2) / 2;
+          } else if (ex.metric === "time") {
+            ex.reps = Math.min(90, (Number(ex.reps) || 30) + 5);
+          } else {
+            ex.reps = Math.min(30, (Number(ex.reps) || 10) + 1);
+          }
+        }
+      });
+      day.estMin = pb118EstMin(day);
+    });
+  }
+
+  /* Migration / restore safety for pb118 plans */
+  function pb118Migrate() {
+    try {
+      if (!state || !Array.isArray(state.customs)) return;
+      state.customs.forEach(c => {
+        if (!c || !c.pb118) return;
+        const norm = pb118NormCfg(c.pb118);
+        c.pb118 = Object.assign(norm, {
+          week: Math.max(1, Number(c.pb118.week) || 1),
+          doneInWeek: Math.max(0, Number(c.pb118.doneInWeek) || 0),
+          deload: !!c.pb118.deload,
+          shortMode: !!c.pb118.shortMode
+        });
+        (c.days || []).forEach(d => { if (d && !d.estMin) d.estMin = pb118EstMin(d); });
+      });
+    } catch (e) {}
+  }
+
+  /* 6. Hook circSegs108 so day.g118 uses HTFU's native circuit runner */
+  const circSegs108_117 = circSegs108;
+  circSegs108 = function (c, day, exs) {
+    if (day && day.g118 && Array.isArray(exs) && exs.length) {
+      const segs = [];
+      let i = 0;
+      while (i < exs.length) {
+        const k = exs[i] && exs[i].g118;
+        if (k && day.g118[k]) {
+          let j = i;
+          while (j + 1 < exs.length && exs[j + 1] && exs[j + 1].g118 === k) j++;
+          if (j > i) segs.push({ a: i, b: j, mode: day.g118[k].mode || "circuit", spec: day.g118[k] });
+          i = j + 1;
+        } else i++;
+      }
+      if (segs.length) return segs;
+    }
+    return circSegs108_117.apply(this, arguments);
+  };
+
+  /* Show circuit block name in active circuit session banner */
+  const renderCustomSet_117 = renderCustomSet;
+  renderCustomSet = function () {
+    const r = renderCustomSet_117.apply(this, arguments);
+    try {
+      const note = document.getElementById("c108note");
+      if (note && session && session.items && session.items[session.i]) {
+        const it = session.items[session.i];
+        const c = customPlan();
+        const day = session.pb118Day || (c && c.days && c.days[c.next % c.days.length]);
+        if (day && day.g118 && it.c108) {
+          const ex = (day.exercises || []).find(e => e.name === it.name);
+          const lbl = ex && ex.g118 && day.g118[ex.g118] && day.g118[ex.g118].label;
+          if (lbl && note.innerHTML.indexOf(lbl) < 0) {
+            note.innerHTML = "<b>" + esc(lbl) + "</b> · " + note.innerHTML;
+          }
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* Hook customAdvance to trigger weekly progression on Plan Builder plans */
+  const customAdvance_117 = customAdvance;
+  customAdvance = function (c) {
+    const r = customAdvance_117.apply(this, arguments);
+    try {
+      if (c && c.pb118 && Array.isArray(c.days) && c.days.length) {
+        c.pb118.doneInWeek = (Number(c.pb118.doneInWeek) || 0) + 1;
+        c.pb118.shortMode = false;
+        if (c.pb118.doneInWeek >= c.days.length) {
+          c.pb118.doneInWeek = 0;
+          pb118ProgressWeek(c);
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* 7. Hook Form Guides & How-To overlays to include verified YouTube links */
+  function pb118OfflineVideoNote() {
+    return '<p class="note" style="margin-top:6px">Form videos open YouTube in your browser. HTFU itself stays completely offline.</p>';
+  }
+
+  const renderCustomForm_117 = renderCustomForm;
+  renderCustomForm = function () {
+    const r = renderCustomForm_117.apply(this, arguments);
+    try {
+      let added = 0;
+      document.querySelectorAll("#app .card").forEach(card => {
+        const tag = card.querySelector(".tag");
+        if (!tag || card.querySelector(".pb118vidrow")) return;
+        const name = tag.textContent.trim();
+        const vh = pb118VideoHtml(name);
+        if (vh) { card.insertAdjacentHTML("beforeend", vh); added++; }
+      });
+      if (added) {
+        const cards = document.querySelectorAll("#app .card");
+        const last = cards[cards.length - 1];
+        if (last) last.insertAdjacentHTML("beforeend", pb118OfflineVideoNote());
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const renderSlForm_117 = renderSlForm;
+  renderSlForm = function () {
+    const r = renderSlForm_117.apply(this, arguments);
+    try {
+      let added = 0;
+      document.querySelectorAll("#app .card").forEach(card => {
+        const tag = card.querySelector(".tag");
+        if (!tag || card.querySelector(".pb118vidrow")) return;
+        const vh = pb118VideoHtml(tag.textContent.trim());
+        if (vh) { card.insertAdjacentHTML("beforeend", vh); added++; }
+      });
+      if (added) {
+        const cards = document.querySelectorAll("#app .card");
+        if (cards.length) cards[cards.length - 1].insertAdjacentHTML("beforeend", pb118OfflineVideoNote());
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const renderSquatForm_117 = renderSquatForm;
+  renderSquatForm = function () {
+    const r = renderSquatForm_117.apply(this, arguments);
+    try {
+      const first = document.querySelector("#app .card");
+      if (first && !first.querySelector(".pb118vidrow")) {
+        const vh = pb118VideoHtml("Bodyweight squat");
+        if (vh) first.insertAdjacentHTML("beforeend", vh);
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const renderForm_117 = renderForm;
+  renderForm = function () {
+    const r = renderForm_117.apply(this, arguments);
+    try {
+      if (!isCustom() && planId() !== "sl" && planId() !== "squat") {
+        const first = document.querySelector("#app .card");
+        if (first && !first.querySelector(".pb118vidrow")) {
+          const vh = pb118VideoHtml(planId() === "pull" ? "Pullup" : "Pushup");
+          if (vh) first.insertAdjacentHTML("beforeend", vh);
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const showHowTo_117 = showHowTo;
+  showHowTo = function (name) {
+    const r = showHowTo_117.apply(this, arguments);
+    try {
+      const ov = document.getElementById("howOv");
+      if (ov && !ov.querySelector(".pb118vidrow")) {
+        const vh = pb118VideoHtml(name);
+        const h2 = ov.querySelector("h2");
+        if (vh && h2 && h2.nextElementSibling) h2.nextElementSibling.insertAdjacentHTML("afterend", vh);
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const showHowToList_117 = showHowToList;
+  showHowToList = function (names) {
+    const r = showHowToList_117.apply(this, arguments);
+    try {
+      const ov = document.getElementById("howOv");
+      if (ov) {
+        ov.querySelectorAll("h2").forEach(h2 => {
+          const vh = pb118VideoHtml(h2.textContent.trim());
+          if (vh && h2.nextElementSibling) h2.nextElementSibling.insertAdjacentHTML("afterend", vh);
+        });
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* 8. Plan Builder UI (screen === "pb118") */
+  let pb118Draft = null;
+  let pb118EditId = null;
+  let pb118ReturnTo = "plans";
+
+  function openPlanBuilder118(editPlan, returnTo) {
+    pb118EnsureCss();
+    pb118EditId = editPlan ? editPlan.id : null;
+    pb118Draft = editPlan && editPlan.pb118 ? pb118NormCfg(editPlan.pb118) : pb118DefaultCfg();
+    if (editPlan && editPlan.name) pb118Draft.name = editPlan.name;
+    pb118ReturnTo = returnTo || "plans";
+    screen = "pb118";
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function renderPlanBuilder118() {
+    pb118EnsureCss();
+    if (!pb118Draft) pb118Draft = pb118DefaultCfg();
+    const d = pb118NormCfg(pb118Draft);
+    const preview = pb118Generate(d, pb118EditId);
+    const avgMin = Math.round(preview.days.reduce((a, x) => a + (x.estMin || 0), 0) / Math.max(1, preview.days.length));
+
+    const chip = (cls, attr, val, label) =>
+      '<button type="button" class="pb118chip ' + cls + '" data-' + attr + '="' + esc(String(val)) + '">' + esc(label) + '</button>';
+
+    const goalChips = PB118_GOALS.map(([id, lbl]) => {
+      const on = d.goals.indexOf(id) >= 0;
+      const pri = d.primaryGoal === id;
+      return chip((on ? "on" : "") + (pri ? " pri" : ""), "pb-goal", id, pri ? ("★ " + lbl) : lbl);
+    }).join("");
+
+    const priOpts = d.goals.map(id => {
+      const lbl = (PB118_GOALS.find(x => x[0] === id) || [id, id])[1];
+      return '<option value="' + esc(id) + '"' + (d.primaryGoal === id ? " selected" : "") + '>' + esc(lbl) + '</option>';
+    }).join("");
+
+    const durChips = PB118_DURATIONS.map(m => chip(d.duration === m ? "on" : "", "pb-dur", m, m + " min")).join("");
+    const eqChips = PB118_EQUIP.map(([id, lbl]) => chip(d.equipment.indexOf(id) >= 0 ? "on" : "", "pb-eq", id, lbl)).join("");
+    const dayChips = [1, 2, 3, 4, 5, 6, 7].map(n => chip(d.daysPerWeek === n ? "on" : "", "pb-days", n, n + (n === 1 ? " day" : " days"))).join("");
+    const lvlChips = PB118_LEVELS.map(([id, lbl]) => chip(d.level === id ? "on" : "", "pb-lvl", id, lbl)).join("");
+    const strChips = PB118_STR_REGIONS.map(([id, lbl]) => chip(d.strengthFocus.indexOf(id) >= 0 ? "on" : "", "pb-sfocus", id, lbl)).join("");
+    const mobChips = PB118_MOB_REGIONS.map(([id, lbl]) => chip(d.mobilityFocus.indexOf(id) >= 0 ? "on" : "", "pb-mfocus", id, lbl)).join("");
+
+    const dayListHtml = preview.days.map(day =>
+      '<p class="note" style="margin-top:4px"><b>' + esc(day.name) + '</b> · ~' + day.estMin + ' min · ' + day.exercises.length + ' exercises</p>'
+    ).join("");
+
+    $(
+      '<div class="top">' +
+        '<button class="iconbtn" id="pbBack" aria-label="Back">&#8592;</button>' +
+        '<div style="flex:1"><div class="kicker">Plan Builder</div><h1 class="title">' + (pb118EditId ? "Edit circuit plan" : "Build a workout plan") + '</h1></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">Plan name (optional)</div>' +
+        '<input id="pbName" type="text" placeholder="e.g. Shift-Work Circuit Plan" value="' + esc(d.name) + '" style="margin-top:6px" />' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">1. Training goals (multi-select)</div>' +
+        '<p class="note" style="margin-top:4px">Pick one or more goals. The starred goal sets the main rep, rest, and conditioning balance.</p>' +
+        '<div class="pb118chips">' + goalChips + '</div>' +
+        '<label style="margin-top:10px;display:block">Primary goal</label>' +
+        '<select id="pbPrimary">' + priOpts + '</select>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">2. Experience level</div>' +
+        '<div class="pb118chips">' + lvlChips + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">3. Workout duration</div>' +
+        '<p class="note" style="margin-top:4px">Includes mobility warm-up, strength &amp; functional circuits, cardio finisher, and cooldown.</p>' +
+        '<div class="pb118chips">' + durChips + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">4. Equipment available</div>' +
+        '<p class="note" style="margin-top:4px">Only exercises matching your checked equipment will be prescribed.</p>' +
+        '<div class="pb118chips">' + eqChips + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">5. Schedule &amp; shift-worker mode</div>' +
+        '<p class="note" style="margin-top:4px">Workouts per week (rotation length):</p>' +
+        '<div class="pb118chips">' + dayChips + '</div>' +
+        '<div class="pb118tog">' +
+          '<div><b>Flexible / shift-worker rotation</b><p class="note" style="margin:2px 0 0">No fixed weekdays. Just do the next session in order whenever you train, with skip, swap, and short-on-time options.</p></div>' +
+          '<button type="button" class="pb118chip ' + (d.flexible ? "on" : "") + '" id="pbFlex">' + (d.flexible ? "ON" : "OFF") + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">6. Focus areas (optional)</div>' +
+        '<p class="note" style="margin-top:4px">Extra attention for <b>strength</b>:</p>' +
+        '<div class="pb118chips">' + strChips + '</div>' +
+        '<p class="note" style="margin-top:10px">Extra attention for <b>mobility</b>:</p>' +
+        '<div class="pb118chips">' + mobChips + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="tag">Preview · ' + preview.days.length + ' sessions · ~' + avgMin + ' min avg</div>' +
+        dayListHtml +
+        '<div class="btn-row" style="margin-top:12px"><button class="btn primary" id="pbSave">' + (pb118EditId ? "Save &amp; update plan" : "Create &amp; start plan") + '</button></div>' +
+        '<div class="btn-row"><button class="btn ghost" id="pbRegen">Shuffle exercises (seed #' + d.seed + ')</button></div>' +
+      '</div>'
+    );
+
+    const o = id => document.getElementById(id);
+    o("pbBack").onclick = () => { screen = pb118ReturnTo || "plans"; render(); };
+    o("pbName").oninput = e => { pb118Draft.name = e.target.value; };
+    o("pbPrimary").onchange = e => { pb118Draft.primaryGoal = e.target.value; renderPlanBuilder118(); };
+    o("pbFlex").onclick = () => { pb118Draft.flexible = !pb118Draft.flexible; renderPlanBuilder118(); };
+
+    document.querySelectorAll("[data-pb-goal]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-pb-goal");
+      const i = pb118Draft.goals.indexOf(id);
+      if (i >= 0) { if (pb118Draft.goals.length > 1) pb118Draft.goals.splice(i, 1); }
+      else pb118Draft.goals.push(id);
+      if (pb118Draft.goals.indexOf(pb118Draft.primaryGoal) < 0) pb118Draft.primaryGoal = pb118Draft.goals[0];
+      renderPlanBuilder118();
+    });
+    document.querySelectorAll("[data-pb-dur]").forEach(b => b.onclick = () => { pb118Draft.duration = Number(b.getAttribute("data-pb-dur")); renderPlanBuilder118(); });
+    document.querySelectorAll("[data-pb-days]").forEach(b => b.onclick = () => { pb118Draft.daysPerWeek = Number(b.getAttribute("data-pb-days")); renderPlanBuilder118(); });
+    document.querySelectorAll("[data-pb-lvl]").forEach(b => b.onclick = () => { pb118Draft.level = b.getAttribute("data-pb-lvl"); renderPlanBuilder118(); });
+    document.querySelectorAll("[data-pb-eq]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-pb-eq");
+      if (id === "bw") return; // bodyweight always available
+      const i = pb118Draft.equipment.indexOf(id);
+      if (i >= 0) pb118Draft.equipment.splice(i, 1);
+      else pb118Draft.equipment.push(id);
+      renderPlanBuilder118();
+    });
+    document.querySelectorAll("[data-pb-sfocus]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-pb-sfocus");
+      const i = pb118Draft.strengthFocus.indexOf(id);
+      if (i >= 0) pb118Draft.strengthFocus.splice(i, 1); else pb118Draft.strengthFocus.push(id);
+      renderPlanBuilder118();
+    });
+    document.querySelectorAll("[data-pb-mfocus]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-pb-mfocus");
+      const i = pb118Draft.mobilityFocus.indexOf(id);
+      if (i >= 0) pb118Draft.mobilityFocus.splice(i, 1); else pb118Draft.mobilityFocus.push(id);
+      renderPlanBuilder118();
+    });
+    o("pbRegen").onclick = () => { pb118Draft.seed = (Number(pb118Draft.seed) || 1) + 1; renderPlanBuilder118(); };
+    o("pbSave").onclick = () => {
+      const built = pb118Generate(pb118Draft, pb118EditId);
+      state.customs = state.customs || [];
+      const idx = state.customs.findIndex(x => x.id === built.id);
+      if (idx >= 0) {
+        built.next = Math.min(state.customs[idx].next || 0, built.days.length - 1);
+        built.pb118.week = (state.customs[idx].pb118 && state.customs[idx].pb118.week) || 1;
+        state.customs[idx] = built;
+      } else {
+        state.customs.push(built);
+      }
+      const pid = "c:" + built.id;
+      state.homePlans = Array.isArray(state.homePlans) ? state.homePlans : [];
+      if (state.homePlans.indexOf(pid) < 0) state.homePlans.push(pid);
+      if (typeof usePlan === "function") usePlan(pid);
+      else { state.plan = "c:" + built.id; save(); }
+      screen = "today";
+      render();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  /* 9. Swap Exercise overlay for Plan Builder days */
+  function pb118OpenSwap(c, dayIdx, exIdx) {
+    const day = c.days[dayIdx];
+    const ex = day && day.exercises && day.exercises[exIdx];
+    if (!ex) return;
+    const alts = pb118Alternatives(ex.name, c.pb118, day.exercises.map(x => x.name));
+    const listHtml = alts.length ? alts.map((p, i) =>
+      '<button type="button" class="menu-item" data-pb-alt="' + i + '" style="margin-top:6px"><span><b>' + esc(p.name) + '</b><span class="note" style="display:block">' + esc(p.eq.join(", ")) + ' · ' + esc(p.regions.slice(0, 3).join(", ")) + '</span></span></button>'
+    ).join("") : '<p class="note">No other equipment-matching exercises found for this slot.</p>';
+    v207Overlay("pbSwapOv", "Swap exercise", '<p class="note">Replacing <b>' + esc(ex.name) + '</b> (same equipment &amp; role):</p>' + listHtml);
+    document.querySelectorAll("[data-pb-alt]").forEach(btn => btn.onclick = () => {
+      const p = alts[Number(btn.getAttribute("data-pb-alt"))];
+      if (!p) return;
+      const rep = pb118MakeEx(p, ex.sets, c.pb118, ex.g118, c.pb118.primaryGoal);
+      day.exercises[exIdx] = rep;
+      day.estMin = pb118EstMin(day);
+      save();
+      const ov = document.getElementById("pbSwapOv"); if (ov) ov.remove();
+      render();
+    });
+  }
+
+  /* Swap today's session overlay (Flexible / Shift-worker mode) */
+  function pb118OpenSwapDay(c) {
+    const cur = c.next % c.days.length;
+    const html = c.days.map((d, i) =>
+      '<button type="button" class="menu-item" data-pb-day="' + i + '" style="margin-top:6px"><span><b>' + esc(d.name) + (i === cur ? " (current)" : "") + '</b><span class="note" style="display:block">~' + (d.estMin || pb118EstMin(d)) + ' min · ' + d.exercises.length + ' exercises</span></span></button>'
+    ).join("");
+    v207Overlay("pbDayOv", "Pick today's session", '<p class="note">Choose any session from your rotation to do today:</p>' + html);
+    document.querySelectorAll("[data-pb-day]").forEach(btn => btn.onclick = () => {
+      c.next = Number(btn.getAttribute("data-pb-day")) % c.days.length;
+      c.pb118.shortMode = false;
+      save();
+      const ov = document.getElementById("pbDayOv"); if (ov) ov.remove();
+      render();
+    });
+  }
+
+  /* 10. Enhance renderCustomToday for Plan Builder plans */
+  const renderCustomToday_117 = renderCustomToday;
+  renderCustomToday = function () {
+    const c = customPlan();
+    if (!c || !c.pb118 || !c.days || !c.days.length) return renderCustomToday_117.apply(this, arguments);
+    pb118EnsureCss();
+    const dayIdx = c.next % c.days.length;
+    const fullDay = c.days[dayIdx];
+    const shortMode = !!c.pb118.shortMode;
+    const day = shortMode ? pb118ShortDay(fullDay, c.pb118) : fullDay;
+    const shortPreview = pb118ShortDay(fullDay, c.pb118);
+    const pb = c.pb118;
+    const goalLbl = (PB118_GOALS.find(g => g[0] === pb.primaryGoal) || ["", pb.primaryGoal])[1];
+
+    // Group exercises by g118 circuit block
+    const blocks = [];
+    day.exercises.forEach((ex, ei) => {
+      const gk = ex.g118 || "c1";
+      let blk = blocks.length && blocks[blocks.length - 1].gk === gk ? blocks[blocks.length - 1] : null;
+      if (!blk) {
+        const spec = (day.g118 && day.g118[gk]) || { label: "Circuit", rest: 45 };
+        blk = { gk, label: spec.label || "Circuit", rest: spec.rest || 45, items: [] };
+        blocks.push(blk);
+      }
+      blk.items.push({ ex, ei });
+    });
+
+    const blocksHtml = blocks.map(blk => {
+      const rounds = blk.items[0] ? blk.items[0].ex.sets : 1;
+      return '<div class="pb118blk">' +
+        '<div class="pb118blkh">' + esc(blk.label) + ' · ' + rounds + (rounds === 1 ? " round" : " rounds") + (rounds > 1 ? (" · " + blk.rest + "s rest") : "") + '</div>' +
+        blk.items.map(({ ex, ei }) =>
+          '<div class="pb118exrow">' +
+            '<div class="pb118exmain"><p class="note" style="margin:0"><b>' + esc(ex.name) + '</b> · ' + engineText(c, day, ex) + '</p></div>' +
+            (shortMode ? "" : '<button type="button" class="pb118swapbtn" data-pb-swap="' + ei + '">Swap</button>') +
+          '</div>'
+        ).join("") +
+      '</div>';
+    }).join("");
+
+    const schedSub = pb.flexible
+      ? ('Flexible shift-worker rotation · Week ' + pb.week + (pb.deload ? ' (Deload)' : '') + ' · no fixed weekdays')
+      : ('Scheduled ' + pb.daysPerWeek + ' days/week · Week ' + pb.week + (pb.deload ? ' (Deload)' : '') + ' · ' + todayShiftText());
+
+    $(
+      '<div class="top">' +
+        '<button class="iconbtn" id="menu" aria-label="Plans">' + ICON_PLANS + '</button>' +
+        '<div style="flex:1"><div class="kicker">' + esc(c.name) + '</div><h1 class="title">Today</h1></div>' +
+        '<button class="iconbtn" id="cog" aria-label="Form guide">' + ICON_FORM + '</button>' +
+      '</div>' +
+      '<p class="sub">' + esc(schedSub) + '</p>' +
+      '<div class="card">' +
+        '<div class="tag">Session ' + (dayIdx + 1) + ' of ' + c.days.length + ' · ~' + (day.estMin || pb118EstMin(day)) + ' min</div>' +
+        '<h2 style="margin-top:6px">' + esc(day.name) + '</h2>' +
+        '<div style="margin-top:4px">' +
+          '<span class="pb118badge">Goal: ' + esc(goalLbl) + '</span>' +
+          '<span class="pb118badge">' + esc(pb.level) + '</span>' +
+          (pb.flexible ? '<span class="pb118badge">Flexible rotation</span>' : '') +
+        '</div>' +
+        blocksHtml +
+        '<div class="btn-row" style="margin-top:14px"><button class="btn primary" id="pbStart">' + (hasActiveForPlan() ? "Resume workout" : (shortMode ? "Start short workout (~" + day.estMin + " min)" : "Start workout")) + '</button></div>' +
+        '<div class="btn-row">' +
+          '<button class="btn ghost pb118smallbtn" id="pbShort">' + (shortMode ? "Full workout (~" + (fullDay.estMin || pb118EstMin(fullDay)) + " min)" : "Short on time (~" + shortPreview.estMin + " min)") + '</button>' +
+          '<button class="btn ghost pb118smallbtn" id="pbSwapDay">Swap session</button>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn ghost pb118smallbtn" id="pbSkip">Skip session</button>' +
+          '<button class="btn ghost pb118smallbtn" id="pbEdit">Edit / Regenerate</button>' +
+        '</div>' +
+      '</div>'
+    );
+
+    const o = id => document.getElementById(id);
+    o("menu").onclick = () => { screen = "plans"; render(); };
+    o("cog").onclick = () => { formFrom = screen; screen = "form"; render(); };
+    o("pbShort").onclick = () => { c.pb118.shortMode = !c.pb118.shortMode; save(); renderCustomToday(); };
+    o("pbSwapDay").onclick = () => pb118OpenSwapDay(c);
+    o("pbSkip").onclick = () => { customSkip(c); save(); renderCustomToday(); };
+    o("pbEdit").onclick = () => openPlanBuilder118(c, "today");
+    document.querySelectorAll("[data-pb-swap]").forEach(btn => btn.onclick = () => pb118OpenSwap(c, dayIdx, Number(btn.getAttribute("data-pb-swap"))));
+
+    o("pbStart").onclick = () => {
+      if (hasActiveForPlan()) {
+        if (sessionStale()) return askStale(resumeSession, () => { clearSession(); o("pbStart").onclick(); });
+        return resumeSession();
+      }
+      const items = buildCustomItems(c, day);
+      if (!items.length) return;
+      const first = items[0];
+      const firstMetric = first.metric || metricNew(first.name, first.metric, first.kind);
+      screen = "cset";
+      beginSession({
+        items,
+        i: 0,
+        reps: first.target,
+        w: first.w || 0,
+        wTarget: first.wTarget || first.w || 0,
+        metric: firstMetric,
+        log: [],
+        dayName: day.name,
+        dayIdx,
+        pb118Day: day,
+        rest: effectiveRest(45)
+      });
+      render();
+    };
+  };
+
+  /* 11. Enhance renderCustomPlan for Plan Builder plans */
+  const renderCustomPlan_117 = renderCustomPlan;
+  renderCustomPlan = function () {
+    const r = renderCustomPlan_117.apply(this, arguments);
+    try {
+      const c = customPlan();
+      if (!c || !c.pb118 || state.planOverview || document.getElementById("pbPlanCtrl118")) return r;
+      const resetBox = document.getElementById("resetBox");
+      if (resetBox) {
+        resetBox.insertAdjacentHTML("beforebegin",
+          '<div class="card" id="pbPlanCtrl118">' +
+            '<div class="tag">Plan Builder · Week ' + c.pb118.week + (c.pb118.deload ? " (Deload)" : "") + '</div>' +
+            '<p class="note" style="margin-top:4px">' + c.pb118.daysPerWeek + ' sessions · ~' + c.pb118.duration + ' min · ' + (c.pb118.flexible ? "Flexible shift-worker rotation" : "Weekly schedule") + '</p>' +
+            '<div class="btn-row"><button class="btn primary" id="pbPlanEdit">Edit Plan Builder settings</button></div>' +
+            '<div class="btn-row"><button class="btn ghost" id="pbPlanRegen">Regenerate workouts (new shuffle)</button></div>' +
+          '</div>'
+        );
+        document.getElementById("pbPlanEdit").onclick = () => openPlanBuilder118(c, "plan");
+        document.getElementById("pbPlanRegen").onclick = () => {
+          c.pb118.seed = (Number(c.pb118.seed) || 1) + 1;
+          const freshPlan = pb118Generate(c.pb118, c.id);
+          c.days = freshPlan.days;
+          c.next = Math.min(c.next || 0, c.days.length - 1);
+          save();
+          render();
+        };
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* 12. Add Plan Builder card on Plans tab */
+  const renderPlans_117 = renderPlans;
+  renderPlans = function () {
+    const r = renderPlans_117.apply(this, arguments);
+    try {
+      if (state.pickerOverview || document.getElementById("pbPlansCard118") || !hasProfile()) return r;
+      const anchor = document.getElementById("wycPlansCard109") || document.querySelector("#app > .top");
+      if (!anchor) return r;
+      const existing = (state.customs || []).find(x => x && x.pb118);
+      anchor.insertAdjacentHTML("afterend",
+        '<div class="card" id="pbPlansCard118">' +
+          '<div class="tag">Plan Builder · Custom circuits</div>' +
+          '<p class="note" style="margin:6px 0">Build a circuit plan with mobility, functional fitness, weights, and cardio — tailored to your goals, time, equipment, focus areas, and flexible shift schedules.</p>' +
+          '<div class="btn-row"><button class="btn primary" id="pbOpen118">' + (existing ? "Build a new circuit plan" : "Build a workout plan") + '</button></div>' +
+          (existing ? '<div class="btn-row"><button class="btn ghost" id="pbEditExisting118">Edit "' + esc(existing.name) + '"</button></div>' : '') +
+        '</div>'
+      );
+      const b1 = document.getElementById("pbOpen118");
+      if (b1) b1.onclick = () => openPlanBuilder118(null, "plans");
+      const b2 = document.getElementById("pbEditExisting118");
+      if (b2) b2.onclick = () => openPlanBuilder118(existing, "plans");
+    } catch (e) {}
+    return r;
+  };
+
+  /* 13. Hook render() and handleBack208() for screen === "pb118" */
+  const render_117 = render;
+  render = function () {
+    if (screen === "pb118") {
+      try {
+        renderPlanBuilder118();
+        document.querySelectorAll(".nav button").forEach(b => { b.classList.remove("on"); b.removeAttribute("aria-current"); });
+        const tab = document.getElementById("tab-plan");
+        if (tab) { tab.classList.add("on"); tab.setAttribute("aria-current", "page"); }
+      } catch (e) {}
+      return;
+    }
+    return render_117.apply(this, arguments);
+  };
+
+  const handleBack208_117 = handleBack208;
+  handleBack208 = function () {
+    if (screen === "pb118") { screen = pb118ReturnTo || "plans"; render(); return true; }
+    return handleBack208_117.apply(this, arguments);
+  };
+
+  /* 14. Hook load() to run pb118Migrate() */
+  try { pb118Migrate(); } catch (e) {}
+  if (typeof load === "function") {
+    const load_117 = load;
+    load = function () {
+      const res = load_117.apply(this, arguments);
+      try {
+        if (res && Array.isArray(res.customs)) {
+          res.customs.forEach(c => {
+            if (!c || !c.pb118) return;
+            const norm = pb118NormCfg(c.pb118);
+            c.pb118 = Object.assign(norm, {
+              week: Math.max(1, Number(c.pb118.week) || 1),
+              doneInWeek: Math.max(0, Number(c.pb118.doneInWeek) || 0),
+              deload: !!c.pb118.deload,
+              shortMode: !!c.pb118.shortMode
+            });
+          });
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  /* 15. Expose deterministic API on window.pb118 for testing & inspection */
+  window.pb118 = {
+    GOALS: PB118_GOALS,
+    DURATIONS: PB118_DURATIONS,
+    EQUIP: PB118_EQUIP,
+    STR_REGIONS: PB118_STR_REGIONS,
+    MOB_REGIONS: PB118_MOB_REGIONS,
+    LEVELS: PB118_LEVELS,
+    POOL,
+    VIDEOS: PB118_VIDEOS,
+    defaultCfg: pb118DefaultCfg,
+    normCfg: pb118NormCfg,
+    generate: pb118Generate,
+    shortDay: pb118ShortDay,
+    estMin: pb118EstMin,
+    alternatives: pb118Alternatives,
+    progressWeek: pb118ProgressWeek,
+    videoUrl: pb118VideoUrl,
+    open: openPlanBuilder118
+  };
+})();
+/* ===== end HTFU 1.18 Plan Builder ===== */
 </script>
 <script id="boot114">
 /* ===== HTFU 1.14: workout history in IndexedDB. search "store114" =====
