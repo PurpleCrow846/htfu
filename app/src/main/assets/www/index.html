@@ -18336,7 +18336,9 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
 
 
 
-/* ===== HTFU 1.18 layout: 4-tab nav, Settings gear, Log | Progress, action-first Today, glance strip, Plans hub, YouTube toggle (PurpleCrow) ===== */
+
+
+/* ===== HTFU 1.18 layout: 5-tab nav, Settings gear, action-first Today, glance strip, Plans hub, YouTube toggle (PurpleCrow) ===== */
 (function () {
   const $id = id => document.getElementById(id);
   const app = () => $id("app");
@@ -18352,7 +18354,6 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
       ".ui118seg{display:flex;gap:4px;margin:12px 0 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}" +
       ".ui118seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
       ".ui118seg button.on{background:var(--accent);color:var(--onaccent,#fff)}" +
-      ".ui118seg.sub{margin-top:10px}" +
       ".ui118glance{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;min-height:56px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}" +
       ".ui118glance .g1{flex:1;min-width:0}" +
       ".ui118glance b{display:block;font-size:15px}" +
@@ -18375,22 +18376,16 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
     document.head.appendChild(st);
   }
 
-  /* ---------- 1. Bottom nav: Today, Plans, Log, Nutrition ---------- */
-  const NAVMAP = { today: "today", form: "today", wychome: "today", plans: "plan", plan: "plan", log: "log", progress: "log", ms217: "log", tests: "log", body: "log", nutrition: "nutrition" };
+  /* ---------- 1. Bottom nav: Today, Plans, Log, Progress, Nutrition (as in 1.17; only Settings moves to the gear) ---------- */
+  const NAVMAP = { today: "today", form: "today", wychome: "today", plans: "plan", plan: "plan", log: "log", progress: "progress", ms217: "progress", tests: "progress", body: "progress", nutrition: "nutrition" };
   function setupNav() {
     const nav = document.querySelector("nav.nav");
     if (!nav || nav.getAttribute("data-ui118")) return;
     nav.setAttribute("data-ui118", "1");
     const plan = $id("tab-plan"), log = $id("tab-log"), prog = $id("tab-progress"), set = $id("tab-settings");
-    if (prog && log) {
-      const ico = prog.querySelector(".ico");
-      const old = log.querySelector(".ico");
-      if (ico && old) old.replaceWith(ico.cloneNode(true)); /* Log gets the Progress tab's icon, unchanged */
-    }
     if (plan) {
       [...plan.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = "Plans"; });
     }
-    if (prog) { prog.classList.add("ui118hide"); prog.setAttribute("aria-hidden", "true"); prog.tabIndex = -1; }
     if (set) { set.classList.add("ui118hide"); set.setAttribute("aria-hidden", "true"); set.tabIndex = -1; }
   }
   function syncNav() {
@@ -18432,21 +18427,6 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
     $id("ui118gear").onclick = () => { if (screen === "settings") { settingsBack118(); return; } settingsFrom118 = screen; go("settings"); };
   }
   let settingsFrom118 = "today";
-
-  /* ---------- Log: History | Progress sub-tabs ---------- */
-  const LOGSET = ["log", "progress", "ms217", "tests", "body"];
-  function addLogSeg() {
-    if (LOGSET.indexOf(screen) < 0 || !hasProfile()) return;
-    const a = app(); if (!a || $id("ui118logseg")) return;
-    const top = a.querySelector(".top"); if (!top) return;
-    const hist = screen === "log";
-    top.insertAdjacentHTML("afterend",
-      '<div class="ui118seg sub" id="ui118logseg" role="tablist" aria-label="Log sections">' +
-      '<button type="button" role="tab" id="ui118hist" aria-selected="' + hist + '" class="' + (hist ? "on" : "") + '">History</button>' +
-      '<button type="button" role="tab" id="ui118prog" aria-selected="' + !hist + '" class="' + (!hist ? "on" : "") + '">Progress</button></div>');
-    $id("ui118hist").onclick = () => { if (screen !== "log") go("log"); };
-    $id("ui118prog").onclick = () => { if (screen === "log") go("progress"); };
-  }
 
   /* ---------- 3. At-a-glance strip ---------- */
   function glanceHtml() {
@@ -18647,7 +18627,7 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
     const r = render_ui118.apply(this, arguments);
     try {
       css118(); setupNav(); fixYtState();
-      addGear(); addLogSeg(); addGlance(); todayLayout(); plansHub(); addYtToggle(); applyYt();
+      addGear(); addGlance(); todayLayout(); plansHub(); addYtToggle(); applyYt();
       syncNav();
     } catch (e) { try { console.warn("ui118", e); } catch (x) {} }
     return r;
@@ -18685,7 +18665,7 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
 
   /* Tour: highlight the tab that now holds each screen */
   try {
-    TOUR_TAB226.progress = "log"; TOUR_TAB226.ms217 = "log"; TOUR_TAB226.tests = "log"; TOUR_TAB226.body = "log"; TOUR_TAB226.plans = "plan";
+    TOUR_TAB226.progress = "progress"; TOUR_TAB226.ms217 = "progress"; TOUR_TAB226.tests = "progress"; TOUR_TAB226.body = "progress"; TOUR_TAB226.plans = "plan";
     TOUR_TABNAME226.plan = "Plans"; TOUR_TABNAME226.log = "Log";
   } catch (e) {}
 
@@ -18731,7 +18711,7 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
     };
     TOUR_TABNAME226.settings = "Settings";
     TOUR_STEPS221.forEach(st => {
-      if (st.t && st.t.indexOf(".nav") >= 0) { st.h = "Four tabs"; st.b = "Today, Plans, Log and Nutrition. Log also holds Progress (History | Progress at the top). Settings is the gear at the top right of every main screen. You can jump between them at any time."; }
+      if (st.t && st.t.indexOf(".nav") >= 0) { st.h = "Five tabs"; st.b = "Today, Plans, Log, Progress and Nutrition. Settings is the gear at the top right of every main screen. You can jump between them at any time."; }
       if (st.s === "plans" && st.t && st.t.indexOf("#openPicker") >= 0) { st.b = "Tap + (or the Browse section) to see every program, filtered by equipment or type. The Build section has Plan Builder, WYCWYC, Muscle split and Create custom workout."; }
       if (st.s === "today" && st.t && st.t.indexOf("#menu") >= 0) { st.b = "This button, and the Plans tab, open your plans: My Plans, Build and Browse. Switch between the programs you have added, or build a new one."; }
     });

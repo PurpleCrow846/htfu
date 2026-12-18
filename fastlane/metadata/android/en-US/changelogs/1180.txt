@@ -1,3 +1,3 @@
 - New Plan Builder: circuit plans mixing mobility, functional fitness, weights & cardio by goals, duration (15–90 min), equipment, days/week, focus areas and flexible shift-worker rotation.
-- 4-tab layout (Today, Plans, Log with History/Progress, Nutrition), top-right Settings gear, action-first Today with collapsible blocks & streak/macro strip, and My Plans / Build / Browse hub with equipment chips.
+- 5-tab layout (Today, Plans, Log, Progress, Nutrition), top-right Settings gear, action-first Today with collapsible blocks & streak/macro strip, and My Plans / Build / Browse hub with equipment chips.
 - Verified YouTube form-video links under form guides, with a Settings toggle to hide them.
