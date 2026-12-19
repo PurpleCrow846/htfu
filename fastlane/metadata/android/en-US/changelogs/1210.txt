@@ -1,0 +1,3 @@
+- Nutrition: chocolate milk and other drinks (milk, plant milks, juices, sodas, broths, oils, syrups and more) now use ml, fl oz and cups instead of grams.
+- Nutrition: solid foods that were listed in ml, such as ice cream, yogurt and coffee beans, now use grams.
+- Nutrition: generic foods from the Canadian Nutrient File, such as evaporated milk and maple syrup, now use ml when they are liquids.
