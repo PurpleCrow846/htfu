@@ -1,0 +1,3 @@
+- Workouts from Plan Builder: the Done button now moves on to the next set or straight to the rest timer, without pressing +1 or -1 first.
+- The rest timer between sets now appears, counts down and can be skipped with Skip rest. Circuit stations marked "no rest" go straight to the next exercise.
+- A Plan Builder workout that was in progress can be resumed after reopening the app.

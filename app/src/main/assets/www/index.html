@@ -3263,18 +3263,22 @@ function sessionStale() {
   const oldTime = session.startedAt && (Date.now() - session.startedAt) > 12 * 3600000;
   return !!(oldDay || oldTime);
 }
+function kindOf122(s) { return s && !s.kind && Array.isArray(s.items) ? "custom" : s ? s.kind : undefined; } // 1.22: Plan Builder sessions saved by 1.18-1.21 have no kind
+function fixPbKind122(s) { if (s && !s.kind && (s.pb118Day || Array.isArray(s.items))) s.kind = "custom"; }
 function sessionProgress() {
   if (!session) return "";
-  if (session.kind === "test") return "Max test";
-  if (session.kind === "sl") {
+  const k122 = kindOf122(session);
+  if (k122 === "test") return "Max test";
+  if (k122 === "sl") {
     const lift = session.lifts && session.lifts[session.li];
     return "Set " + ((session.si || 0) + 1) + " of " + (lift ? lift.sets : "?");
   }
-  if (session.kind === "custom") return "Set " + ((session.i || 0) + 1) + " of " + (session.items ? session.items.length : "?");
+  if (k122 === "custom") return "Set " + ((session.i || 0) + 1) + " of " + (session.items ? session.items.length : "?");
   return "Set " + ((session.i || 0) + 1) + " of " + (session.sets ? session.sets.length : "?");
 }
 function nextWorkScreen() {
-  return session && session.kind === "sl" ? "slset" : session && session.kind === "custom" ? "cset" : session && session.kind === "test" ? "test" : "workout";
+  const k122 = kindOf122(session);
+  return session && k122 === "sl" ? "slset" : session && k122 === "custom" ? "cset" : session && session.kind === "test" ? "test" : "workout";
 }
 function startRest0(seconds) {
   if (!session) return;
@@ -3345,6 +3349,7 @@ function askStale(onResume, onDiscard) {
 }
 function resumeSession() {
   if (!session) return false;
+  fixPbKind122(session);
   screenOn(true);
   if (session.screen === "rest") {
     if (session.restEndsAt && session.restEndsAt > Date.now()) {
@@ -3401,6 +3406,7 @@ function pauseDisplay() {
 }
 syncSession();
 if (session && (!session.screen || !session.plan)) { state.activeSession = null; session = null; }
+if (session) { fixPbKind122(session); state.activeSession = session; } // 1.22
 
 function effectiveRest(planRest) {
   return state.customRest && state.restSeconds > 0 ? state.restSeconds : planRest;
@@ -5508,11 +5514,11 @@ function renderRest() {
   const left = Math.max(0, Math.ceil(((session.restEndsAt || Date.now()) - Date.now()) / 1000));
   let nextTitle = "";
   let nextNote = "";
-  if (session.kind === "custom") {
+  if (kindOf122(session) === "custom") {
     const it = session.items[session.i];
     nextTitle = esc(it.name);
     nextNote = "Set " + (session.i + 1) + " of " + session.items.length;
-  } else if (session.kind === "sl") {
+  } else if (kindOf122(session) === "sl") {
     nextTitle = esc(session.lifts[session.li].name) + " · set " + (session.si + 1);
     nextNote = "5 reps";
   } else {
@@ -9537,7 +9543,7 @@ buildCustomItems = function (c, day) {
 };
 const startRest214 = startRest;
 startRest = function (seconds) {
-  const prev = session && session.kind === "custom" && session.items && session.i > 0 ? session.items[session.i - 1] : null;
+  const prev = session && (session.kind === "custom" || (!session.kind && Array.isArray(session.items))) && session.items && session.i > 0 ? session.items[session.i - 1] : null;
   if (prev && prev.noRest215 && session.items[session.i]) {
     try { saveSession(); } catch (e) {}
     screen = "cset"; render();
@@ -18226,6 +18232,7 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
       const firstMetric = first.metric || metricNew(first.name, first.metric, first.kind);
       screen = "cset";
       beginSession({
+        kind: "custom", // 1.22: without this the rest screen fails to draw after Done
         items,
         i: 0,
         reps: first.target,
