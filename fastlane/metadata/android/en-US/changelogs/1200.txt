@@ -1,0 +1,2 @@
+- Settings: the Done (✓) button now saves age, height and weight you typed just before tapping it.
+- The Settings gear, at-a-glance strip, foldable blocks, Plans sections, YouTube links switch and What's new button now stay in place after using controls on a screen.

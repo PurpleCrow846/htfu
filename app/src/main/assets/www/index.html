@@ -17178,6 +17178,9 @@ function logLoadMore116(fromButton) {
 })();
 /* ===== end HTFU 1.17 themes and fixes ===== */
 
+
+
+
 /* ===== HTFU 1.18: Plan Builder, Circuit Generator, Flexible Mode, Expanded Library & Form Videos (PurpleCrow) ===== */
 (function () {
   /* 1. Data injected at build time: PB118_VIDEOS, PB118_NEW_EX, PB118_NEW_FORMS, PB118_POOL */
@@ -18330,6 +18333,9 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
 })();
 /* ===== end HTFU 1.18 Plan Builder ===== */
 
+
+
+
 /* ===== HTFU 1.18 layout: 5-tab nav, Settings gear, action-first Today, glance strip, Plans hub, YouTube toggle (PurpleCrow) ===== */
 (function () {
   const $id = id => document.getElementById(id);
@@ -18457,7 +18463,7 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
   function isOpen(key) { return !foldState()[key]; }
   function todayLayout() {
     if (screen !== "today" || !hasProfile()) return;
-    const a = app(); if (!a || a.getAttribute("data-ui118today") === "1" && $id("ui118todaydone")) return;
+    const a = app(); if (!a || $id("ui118todaydone")) return; /* 1.20: the marker alone guards against a second layout pass */
     const start = $id("pbStart") || $id("start");
     if (!start) return;
     const card = start.closest(".card"); if (!card) return;
@@ -18614,16 +18620,46 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
   function fixYtState() { if (state && state.ytLinks118 != null && typeof state.ytLinks118 !== "boolean") state.ytLinks118 = state.ytLinks118 !== "false" && state.ytLinks118 !== 0; }
 
   /* ---------- render hook ---------- */
+  /* 1.20: all 1.18 layout decorations in one helper, so screens that re-draw themselves directly
+     (renderSettings, renderPlans, renderCustomToday, renderLog, renderProgress, ...) keep the gear,
+     glance strip, action-first Today, folds, Plans hub and YouTube toggle. Re-entrancy guarded. */
+  let decoDepth120 = 0, decoAgain120 = false;
+  function decorate118() {
+    if (decoDepth120) { decoAgain120 = true; return; }
+    decoDepth120++;
+    try {
+      let guard = 0;
+      do {
+        decoAgain120 = false;
+        try {
+          css118(); setupNav(); fixYtState();
+          addGear(); addGlance(); todayLayout(); plansHub(); addYtToggle(); applyYt();
+          syncNav();
+        } catch (e) { try { console.warn("ui118", e); } catch (x) {} }
+      } while (decoAgain120 && ++guard < 4);
+    } finally { decoDepth120 = 0; decoAgain120 = false; }
+  }
   const render_ui118 = render;
   render = function () {
     const r = render_ui118.apply(this, arguments);
-    try {
-      css118(); setupNav(); fixYtState();
-      addGear(); addGlance(); todayLayout(); plansHub(); addYtToggle(); applyYt();
-      syncNav();
-    } catch (e) { try { console.warn("ui118", e); } catch (x) {} }
+    decorate118();
     return r;
   };
+  /* 1.20: in-screen controls call these renderers directly instead of render() */
+  ["renderSettings", "renderPlans", "renderCustomToday", "renderLog", "renderProgress", "renderNutrition110",
+   "renderBody", "renderTests", "renderToday", "renderSlToday", "renderForm", "renderPlan", "renderCustom"].forEach(name => {
+    try {
+      const fn = window[name];
+      if (typeof fn !== "function" || fn.__ui120) return;
+      const wrapped = function () {
+        const r = fn.apply(this, arguments);
+        decorate118();
+        return r;
+      };
+      wrapped.__ui120 = true;
+      window[name] = wrapped;
+    } catch (e) {}
+  });
   /* How-to overlays open outside render() */
   const showHowTo_ui = showHowTo;
   showHowTo = function () { const r = showHowTo_ui.apply(this, arguments); try { applyYt(); } catch (e) {} return r; };
@@ -18651,7 +18687,17 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
   renderSettings = function () {
     const r = renderSettings_ui.apply(this, arguments);
     const c = $id("closeSettings");
-    if (c) c.onclick = () => { try { saveProf(); } catch (e) {} settingsBack118(); };
+    /* 1.20: saveProf() is local to renderSettings(), so keep and run the original Done handler
+       (it saves age, height and weight), then save and return to the screen the gear was tapped on. */
+    if (c && !c.__ui120done) {
+      const origClose120 = c.onclick;
+      c.__ui120done = true;
+      c.onclick = function (ev) {
+        try { if (typeof origClose120 === "function") origClose120.call(this, ev); } catch (e) {}
+        try { save(); } catch (e) {}
+        settingsBack118();
+      };
+    }
     return r;
   };
 
@@ -18919,6 +18965,20 @@ const PB118_POOL = [["Cat-cow","warmup","mob",["bw"],["thoracic","lower_back","c
     $id("replayWn119").onclick = () => startWhatsNew119(true);
   }
   try { if (screen === "settings") { tourReplayBtn221(); wnReplayBtn119(); } } catch (e) {}
+
+  /* 1.20: Settings controls re-draw Settings directly (renderSettings), which dropped the What's new button */
+  try {
+    const rs_119 = renderSettings;
+    if (typeof rs_119 === "function" && !rs_119.__wn120) {
+      const wrappedRs119 = function () {
+        const r = rs_119.apply(this, arguments);
+        try { if (screen === "settings") wnReplayBtn119(); } catch (e) {}
+        return r;
+      };
+      wrappedRs119.__wn120 = true;
+      renderSettings = wrappedRs119;
+    }
+  } catch (e) {}
 
   window.htfu119 = { startWhatsNew119, wnSteps, wnCanStart };
 })();
